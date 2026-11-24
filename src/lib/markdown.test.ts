@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import { isSafeHref, markdownToPlainText, parseInline, parseMarkdown } from './markdown';
+import { type InlineNode, isSafeHref, parseInline, parseMarkdown } from './markdown';
+
+/** Visible text of inline nodes (for assertions). */
+function text(nodes: InlineNode[]): string {
+  return nodes
+    .map((node) => {
+      if (node.kind === 'text') return node.value;
+      if (node.kind === 'break') return ' ';
+      return text(node.children);
+    })
+    .join('');
+}
 
 describe('parseMarkdown', () => {
   it('splits paragraphs on blank lines', () => {
@@ -56,13 +67,12 @@ describe('parseInline', () => {
   });
 
   it('leaves lone asterisks, snake_case and brackets alone', () => {
-    expect(markdownToPlainText('*Note: see [enter date] and snake_case_name')).toBe(
-      '*Note: see [enter date] and snake_case_name',
-    );
+    const source = '*Note: see [enter date] and snake_case_name';
+    expect(parseInline(source)).toEqual([{ kind: 'text', value: source }]);
   });
 
   it('supports backslash escapes', () => {
-    expect(markdownToPlainText('\\*not italic\\*')).toBe('*not italic*');
+    expect(text(parseInline('\\*not italic\\*'))).toBe('*not italic*');
   });
 });
 
@@ -75,11 +85,5 @@ describe('isSafeHref', () => {
     expect(isSafeHref('#x')).toBe(true);
     expect(isSafeHref('//evil.example')).toBe(false);
     expect(isSafeHref('JavaScript:alert(1)')).toBe(false);
-  });
-});
-
-describe('markdownToPlainText', () => {
-  it('flattens formatting and lists', () => {
-    expect(markdownToPlainText('**A** [b](/x)\n\n- c\n- d')).toBe('A b c d');
   });
 });

@@ -143,31 +143,3 @@ export function parseInline(source: string): InlineNode[] {
   pushText();
   return nodes;
 }
-
-/** Plain-text version of Markdown (for meta descriptions and JSON-LD). */
-export function markdownToPlainText(source: string): string {
-  const inlineText = (nodes: InlineNode[]): string =>
-    nodes
-      .map((node) => {
-        switch (node.kind) {
-          case 'text':
-            return node.value;
-          case 'break':
-            return ' ';
-          case 'strong':
-          case 'em':
-          case 'link':
-            return inlineText(node.children);
-        }
-      })
-      .join('');
-  return parseMarkdown(source)
-    .map((block) =>
-      block.kind === 'paragraph'
-        ? inlineText(block.children)
-        : block.items.map((item) => inlineText(item)).join(' '),
-    )
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}

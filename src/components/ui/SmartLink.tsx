@@ -9,7 +9,7 @@ interface SmartLinkProps {
 }
 
 /** True for links that leave the site (http(s) URLs). */
-export function isExternal(href: string): boolean {
+function isExternal(href: string): boolean {
   return /^https?:\/\//i.test(href);
 }
 

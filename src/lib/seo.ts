@@ -104,5 +104,5 @@ export function breadcrumbJsonLd(
  * can never close the script element early.
  */
 export function serializeJsonLd(data: unknown): string {
-  return JSON.stringify(data).replace(/</g, '\u003c');
+  return JSON.stringify(data).replace(/</g, '\\u003c');
 }

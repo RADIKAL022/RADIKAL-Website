@@ -1,0 +1,33 @@
+import type { NextConfig } from 'next';
+
+import { legacyRedirects } from './src/lib/redirects';
+import { securityHeaders } from './src/lib/security/headers';
+
+const dev = process.env.NODE_ENV === 'development';
+
+const nextConfig: NextConfig = {
+  reactStrictMode: true,
+  poweredByHeader: false,
+  images: {
+    formats: ['image/avif', 'image/webp'],
+    // Content images are large originals; cap generated widths to what layouts need.
+    deviceSizes: [360, 640, 828, 1080, 1280, 1600, 1920],
+    imageSizes: [64, 128, 256, 384],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
+  },
+  headers() {
+    return Promise.resolve(securityHeaders({ dev }));
+  },
+  redirects() {
+    return Promise.resolve(legacyRedirects());
+  },
+  rewrites() {
+    // Decap CMS is a static page in public/admin; serve it at /admin and /admin/.
+    return Promise.resolve([
+      { source: '/admin', destination: '/admin/index.html' },
+      { source: '/admin/', destination: '/admin/index.html' },
+    ]);
+  },
+};
+
+export default nextConfig;

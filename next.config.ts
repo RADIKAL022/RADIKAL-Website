@@ -4,6 +4,8 @@ import { legacyRedirects } from './src/lib/redirects';
 import { securityHeaders } from './src/lib/security/headers';
 
 const dev = process.env.NODE_ENV === 'development';
+// The Decap local backend (localhost:8081) is reachable from /admin only outside Vercel.
+const localCms = process.env.VERCEL !== '1';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -16,7 +18,7 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
   headers() {
-    return Promise.resolve(securityHeaders({ dev }));
+    return Promise.resolve(securityHeaders({ dev, localCms }));
   },
   redirects() {
     return Promise.resolve(legacyRedirects());

@@ -58,9 +58,10 @@ export function siteCsp({ dev = false } = {}): string {
  * CSP for Decap CMS at `/admin`: only what Decap needs. Its bundle comes from unpkg (exact
  * version, SRI-checked); it calls the GitHub REST/GraphQL API, shows avatars and repository
  * images from GitHub, uses inline styles (emotion), `blob:` previews and an `about:blank`
- * preview iframe. `localhost:8081` is the local `decap-server` used only in development.
+ * preview iframe. `localhost:8081` is the local `decap-server`, allowed only in builds that are
+ * not Vercel deployments (local development, local production builds, CI).
  */
-export function adminCsp({ dev = false } = {}): string {
+export function adminCsp({ localCms = false } = {}): string {
   return serializeCsp({
     'default-src': ["'self'"],
     'script-src': ["'self'", DECAP_CDN_ORIGIN],
@@ -74,7 +75,11 @@ export function adminCsp({ dev = false } = {}): string {
     ],
     'media-src': ["'self'", 'blob:'],
     'font-src': ["'self'", 'data:'],
-    'connect-src': ["'self'", 'https://api.github.com', ...(dev ? ['http://localhost:8081'] : [])],
+    'connect-src': [
+      "'self'",
+      'https://api.github.com',
+      ...(localCms ? ['http://localhost:8081'] : []),
+    ],
     'frame-src': ["'self'", 'blob:'],
     'child-src': ["'self'", 'blob:'],
     'worker-src': ["'self'", 'blob:'],
@@ -102,7 +107,7 @@ export function baseHeaders(): Header[] {
 }
 
 /** All header rules for `next.config.ts`. Later rules override earlier ones per key. */
-export function securityHeaders({ dev = false } = {}): HeaderRule[] {
+export function securityHeaders({ dev = false, localCms = false } = {}): HeaderRule[] {
   return [
     { source: '/:path*', headers: baseHeaders() },
     {
@@ -116,7 +121,7 @@ export function securityHeaders({ dev = false } = {}): HeaderRule[] {
     {
       source: '/admin/:path*',
       headers: [
-        { key: 'Content-Security-Policy', value: adminCsp({ dev }) },
+        { key: 'Content-Security-Policy', value: adminCsp({ localCms }) },
         // Decap opens the GitHub login in a popup and needs to keep a handle on it.
         { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
         { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
@@ -126,7 +131,7 @@ export function securityHeaders({ dev = false } = {}): HeaderRule[] {
     {
       source: '/admin',
       headers: [
-        { key: 'Content-Security-Policy', value: adminCsp({ dev }) },
+        { key: 'Content-Security-Policy', value: adminCsp({ localCms }) },
         { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
         { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
         { key: 'Cache-Control', value: 'no-store' },

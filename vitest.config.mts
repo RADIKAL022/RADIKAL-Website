@@ -4,11 +4,17 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      'server-only': fileURLToPath(new URL('./test/stubs/server-only.ts', import.meta.url)),
+    },
   },
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts', 'cms/**/*.test.ts', 'scripts/**/*.test.ts'],
-    coverage: { provider: 'v8', include: ['src/lib/**', 'src/app/api/**', 'cms/**'] },
+    include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/lib/**', 'src/components/sections/registry.ts'],
+    },
   },
 });

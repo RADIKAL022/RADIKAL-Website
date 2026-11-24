@@ -34,7 +34,12 @@ export function TextBlock({
       {section.subheading ? <p className="text-lead">{section.subheading}</p> : null}
       {section.body ? <Markdown source={section.body} tone={tone} className="max-w-prose" /> : null}
       {section.button ? (
-        <Button link={section.button} tone={tone} className={centered ? '' : 'self-start'} />
+        <Button
+          link={section.button}
+          tone={tone}
+          context={section.heading}
+          className={centered ? '' : 'self-start'}
+        />
       ) : null}
     </div>
   );

@@ -6,7 +6,13 @@ import { GalleryLightbox } from './GalleryLightbox';
 import type { SectionProps } from './types';
 
 /** A grid of photos; selecting one opens it full size. */
-export function Gallery({ section, headingLevel, headingId, context }: SectionProps<'gallery'>) {
+export function Gallery({
+  section,
+  headingLevel,
+  headingId,
+  isFirst,
+  context,
+}: SectionProps<'gallery'>) {
   const { ui } = context.site;
   return (
     <Section
@@ -22,6 +28,7 @@ export function Gallery({ section, headingLevel, headingId, context }: SectionPr
         ) : null}
         <GalleryLightbox
           images={section.images}
+          eager={isFirst}
           labels={{ close: ui.galleryClose, previous: ui.galleryPrevious, next: ui.galleryNext }}
         />
       </Container>

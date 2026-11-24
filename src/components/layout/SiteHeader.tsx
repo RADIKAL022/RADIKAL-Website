@@ -27,7 +27,7 @@ export function SiteHeader({ site }: { site: Site }) {
             alt={site.logo.alt}
             width={78}
             height={64}
-            priority
+            preload
             className="h-14 w-auto object-contain"
           />
         </Link>

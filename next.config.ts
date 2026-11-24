@@ -10,6 +10,10 @@ const localCms = process.env.VERCEL !== '1';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  experimental: {
+    // Inline the (small) stylesheet so it does not block the first paint.
+    inlineCss: true,
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
     // Content images are large originals; cap generated widths to what layouts need.

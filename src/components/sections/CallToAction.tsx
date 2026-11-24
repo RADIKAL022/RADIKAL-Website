@@ -46,7 +46,7 @@ export function CallToAction({ section, headingLevel, headingId }: SectionProps<
           {section.body ? (
             <Markdown source={section.body} tone={section.tone} className="max-w-prose" />
           ) : null}
-          <Button link={section.button} tone={section.tone} />
+          <Button link={section.button} tone={section.tone} context={section.heading} />
         </div>
       </Container>
     </Section>

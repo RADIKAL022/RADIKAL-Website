@@ -176,3 +176,14 @@ test('structured data: Organization and WebSite everywhere, breadcrumbs on subpa
   await page.goto('/faq');
   expect((await types()).sort()).toEqual(['BreadcrumbList', 'Organization', 'WebSite']);
 });
+
+test('no horizontal scrolling at 320px on any page', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const route of ROUTES) {
+    await page.goto(route);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, route).toBeLessThanOrEqual(0);
+  }
+});

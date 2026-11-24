@@ -8,13 +8,15 @@ import type { ImageData } from '@/types/content';
 interface GalleryLightboxProps {
   images: ImageData[];
   labels: { close: string; previous: string; next: string };
+  /** Load the first row with high priority (the gallery opens the page). */
+  eager: boolean;
 }
 
 /**
  * Thumbnail grid that opens a full-size viewer. Uses the native <dialog> element, which traps
  * focus, closes on Escape and returns focus to the thumbnail that opened it.
  */
-export function GalleryLightbox({ images, labels }: GalleryLightboxProps) {
+export function GalleryLightbox({ images, labels, eager }: GalleryLightboxProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [current, setCurrent] = useState<number | null>(null);
 
@@ -73,6 +75,8 @@ export function GalleryLightbox({ images, labels }: GalleryLightboxProps) {
                 alt={image.alt}
                 fill
                 sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                preload={eager && index < 2}
+                fetchPriority={eager && index < 2 ? 'high' : undefined}
                 className="object-cover transition-transform duration-300 group-hover:scale-105"
               />
             </button>

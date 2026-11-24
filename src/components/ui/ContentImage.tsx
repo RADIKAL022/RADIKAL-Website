@@ -32,7 +32,8 @@ export function ContentImage({
         alt={image.alt}
         fill
         sizes={sizes}
-        priority={priority}
+        preload={priority}
+        fetchPriority={priority ? 'high' : undefined}
         className={fit === 'cover' ? 'object-cover' : 'object-contain'}
       />
     </div>

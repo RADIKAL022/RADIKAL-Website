@@ -1,0 +1,38 @@
+{
+  "title": "Take Action",
+  "seo": {
+    "title": "Take Action",
+    "description": "Be the first to know. Subscribe to our newsletter to receive news and updates."
+  },
+  "sections": [
+    {
+      "type": "textBlock",
+      "tone": "sage",
+      "align": "left",
+      "imagePosition": "left",
+      "heading": "Be the first to know",
+      "body": "Subscribe to our newsletter to receive news and updates.",
+      "button": {
+        "label": "Sign Up",
+        "href": "mailto:info@radikal.co?subject=Newsletter%20sign-up"
+      },
+      "image": {
+        "src": "/images/take-action.jpg",
+        "alt": "A street food vendor serving from cooking pots at a busy market"
+      }
+    },
+    {
+      "type": "socialProfile",
+      "tone": "cream",
+      "heading": "Podcast",
+      "name": "therootingproject",
+      "description": "The Rooting Project\n@radikal.coop 🎙 : an afrodiasporic sanctuary + arsenal for ancestral healing, radical action and collective liberation. Host 🎧 @norajeannej",
+      "links": [
+        {
+          "label": "The Rooting Project",
+          "href": "https://podcasts.apple.com/us/podcast/the-rooting-project/id1498319102"
+        }
+      ]
+    }
+  ]
+}

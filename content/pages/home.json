@@ -1,0 +1,89 @@
+{
+  "title": "Home",
+  "seo": {
+    "title": "Home",
+    "description": "Empowering women to lead, RADIKAL cultivates sovereignty and resilience across Haiti and its diaspora."
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "tone": "moss",
+      "heading": "Welcome to RADIKAL",
+      "body": "a pioneering social enterprise at the intersection of **technology**, **food systems**, and community empowerment.\n\nwe are building sustainable futures by investing in **local communities**, fostering economic self-sufficiency, and championing **environmental resilience** in Haiti and beyond.",
+      "image": {
+        "src": "/images/home-street-food-vendor.jpg",
+        "alt": "Two women talking at a street food stall, one holding a blue basin"
+      }
+    },
+    {
+      "type": "textBlock",
+      "tone": "sage",
+      "align": "center",
+      "imagePosition": "right",
+      "heading": "Rooting Livelihoods. Cultivating Sovereignty.",
+      "body": "Empowering women to lead, RADIKAL cultivates sovereignty and resilience across Haiti and its diaspora. We're transforming communities through sustainable micro-enterprise, planting the seeds for a self-determined future."
+    },
+    {
+      "type": "textBlock",
+      "tone": "cream",
+      "align": "left",
+      "imagePosition": "right",
+      "heading": "The Power of the Madan Sara: The Origin",
+      "image": {
+        "src": "/images/madan-sara-bird.png",
+        "alt": "A yellow and grey bird in flight"
+      }
+    },
+    {
+      "type": "textBlock",
+      "tone": "sage",
+      "align": "center",
+      "imagePosition": "right",
+      "heading": "Our Aspiration. Their Legacy.",
+      "body": "At RADIKAL, our work is built upon the fierce, indispensable legacy of the Madan Sara; the legendary women traders who serve as the economic and literal backbone of Haiti.",
+      "button": {
+        "label": "Learn More",
+        "href": "/invest-in-saradi"
+      }
+    },
+    {
+      "type": "callToAction",
+      "tone": "cream",
+      "style": "statement",
+      "image": {
+        "src": "/images/home-our-aspiration.jpg",
+        "alt": "A woman vendor at her stall, with red and blue containers on a painted wall"
+      },
+      "heading": "Invest in Women",
+      "body": "Cultivating Sovereignty. Empowering Women. Building Resilience.",
+      "button": {
+        "label": "Start Now",
+        "href": "/invest-in-saradi"
+      }
+    },
+    {
+      "type": "socialProfile",
+      "tone": "sage",
+      "heading": "Follow us on Instagram",
+      "links": [
+        {
+          "label": "@radikal.coop",
+          "href": "https://www.instagram.com/radikal.coop"
+        }
+      ]
+    },
+    {
+      "type": "socialProfile",
+      "tone": "cream",
+      "heading": "Our Podcast",
+      "name": "therootingproject",
+      "description": "The Rooting Project\n@radikal.coop 🎙 : an afrodiasporic sanctuary + arsenal for ancestral healing, radical action and collective liberation. Host 🎧 @norajeannej",
+      "links": [
+        {
+          "label": "The Rooting Project",
+          "href": "https://podcasts.apple.com/us/podcast/the-rooting-project/id1498319102"
+        }
+      ]
+    }
+  ]
+}

@@ -10,9 +10,8 @@ import type { SectionProps } from './types';
 /**
  * A prompt to act, with an optional photo above.
  * - `banner` centres a heading, text and button.
- * - `statement` follows the old home page: a large photo flush with the left edge of the window,
- *   the heading as one very large line under it, then the text on the left and the button on
- *   the right.
+ * - `statement`: a wide photo, the heading as one very large line under it (like the old home
+ *   page), then the text and the button on a row under a thin rule, all in the site's column.
  */
 export function CallToAction(props: SectionProps<'callToAction'>) {
   return props.section.style === 'statement' ? <Statement {...props} /> : <Banner {...props} />;
@@ -44,31 +43,26 @@ function Banner({ section, headingLevel, headingId }: SectionProps<'callToAction
 
 function Statement({ section, headingLevel, headingId, isFirst }: SectionProps<'callToAction'>) {
   return (
-    <Section
-      tone={section.tone}
-      anchor={section.anchor}
-      labelledBy={headingId}
-      spacing="none"
-      className="pb-16 sm:pb-20"
-    >
-      {section.image ? (
-        <ContentImage
-          image={section.image}
-          sizes="(min-width: 768px) 70vw, 100vw"
-          frame="aspect-square w-full md:w-[69%]"
-          priority={isFirst}
-        />
-      ) : null}
-      <Container className="flex flex-col gap-8 pt-6 sm:pt-8">
+    <Section tone={section.tone} anchor={section.anchor} labelledBy={headingId} spacing="large">
+      <Container className="flex flex-col gap-8 sm:gap-10">
+        {section.image ? (
+          <ContentImage
+            image={section.image}
+            sizes="(min-width: 1200px) 1200px, 100vw"
+            frame="aspect-[4/3] w-full sm:aspect-[16/9]"
+            className="rounded-card"
+            priority={isFirst}
+          />
+        ) : null}
         <Heading level={headingLevel} size="statement" id={headingId} className="text-center">
           {section.heading}
         </Heading>
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-6 border-t border-current/30 pt-8 sm:flex-row sm:items-center sm:justify-between">
           {section.body ? (
             <Markdown
               source={section.body}
               tone={section.tone}
-              className="max-w-prose font-display"
+              className="max-w-prose font-display text-lead"
             />
           ) : null}
           <Button link={section.button} tone={section.tone} context={section.heading} />

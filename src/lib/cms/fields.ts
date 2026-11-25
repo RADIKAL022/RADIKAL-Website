@@ -66,7 +66,7 @@ export function textField(name: string, label: string, options: TextOptions): Cm
 
 /**
  * Formatted text. Only the formatting the site can display is offered (bold, italic, links,
- * lists), so nothing an editor does here can break the page.
+ * headings, quotes, lists), so nothing an editor does here can break the page.
  */
 export function markdownField(name: string, label: string, options: TextOptions): CmsField {
   return {
@@ -74,11 +74,22 @@ export function markdownField(name: string, label: string, options: TextOptions)
     label,
     widget: 'markdown',
     required: options.required ?? true,
-    buttons: ['bold', 'italic', 'link', 'bulleted-list', 'numbered-list'],
+    buttons: [
+      'bold',
+      'italic',
+      'link',
+      'heading-two',
+      'heading-three',
+      'quote',
+      'bulleted-list',
+      'numbered-list',
+    ],
     editor_components: [],
     modes: ['rich_text', 'raw'],
     pattern: lengthPattern(options.max, true),
-    hint: options.hint ?? 'Leave an empty line between paragraphs.',
+    hint:
+      options.hint ??
+      'Leave an empty line between paragraphs. In Markdown mode a heading needs a space after the #, e.g. "## Our team".',
   };
 }
 

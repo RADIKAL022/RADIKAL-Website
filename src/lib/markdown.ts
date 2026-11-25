@@ -1,7 +1,7 @@
 /**
  * A deliberately small Markdown parser for CMS copy. It supports exactly what the Decap
- * editor is configured to produce (paragraphs, bullet and numbered lists, links, bold, italic,
- * line breaks) and returns a tree that React renders without `dangerouslySetInnerHTML`,
+ * editor is configured to produce (paragraphs, headings, quotes, bullet and numbered lists,
+ * links, bold, italic, line breaks) and returns a tree that React renders without `dangerouslySetInnerHTML`,
  * so CMS content can never inject HTML or scripts.
  */
 
@@ -14,11 +14,16 @@ export type InlineNode =
 
 export type BlockNode =
   | { kind: 'paragraph'; children: InlineNode[] }
+  | { kind: 'heading'; level: number; children: InlineNode[] }
+  | { kind: 'quote'; children: InlineNode[] }
   | { kind: 'list'; ordered: boolean; items: InlineNode[][] };
 
 const SAFE_HREF = /^(\/(?!\/)|https?:\/\/|mailto:|tel:|#)/i;
 const BULLET = /^\s*[-*+]\s+/;
 const NUMBERED = /^\s*\d+[.)]\s+/;
+/** ATX heading: up to three spaces, 1–6 `#`, a space, the text, optional closing `#`s. */
+const HEADING = /^ {0,3}(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/;
+const QUOTE = /^ {0,3}>\s?/;
 
 /** Returns true when `href` is a link target we are willing to render. */
 export function isSafeHref(href: string): boolean {
@@ -32,11 +37,18 @@ export function parseMarkdown(source: string): BlockNode[] {
   let paragraph: string[] = [];
   // Declared via `as` so TypeScript does not narrow it to `null` (the closures reassign it).
   let list = null as { ordered: boolean; items: string[] } | null;
+  let quote: string[] = [];
 
   const flushParagraph = () => {
     if (paragraph.length > 0) {
       blocks.push({ kind: 'paragraph', children: parseInline(paragraph.join('\n')) });
       paragraph = [];
+    }
+  };
+  const flushQuote = () => {
+    if (quote.length > 0) {
+      blocks.push({ kind: 'quote', children: parseInline(quote.join('\n')) });
+      quote = [];
     }
   };
   const flushList = () => {
@@ -54,8 +66,28 @@ export function parseMarkdown(source: string): BlockNode[] {
     if (line.trim() === '') {
       flushParagraph();
       flushList();
+      flushQuote();
       continue;
     }
+    const heading = HEADING.exec(line);
+    if (heading) {
+      flushParagraph();
+      flushList();
+      flushQuote();
+      blocks.push({
+        kind: 'heading',
+        level: heading[1]?.length ?? 1,
+        children: parseInline(heading[2] ?? ''),
+      });
+      continue;
+    }
+    if (QUOTE.test(line)) {
+      flushParagraph();
+      flushList();
+      quote.push(line.replace(QUOTE, '').trim());
+      continue;
+    }
+    flushQuote();
     const ordered = NUMBERED.test(line);
     if (ordered || BULLET.test(line)) {
       flushParagraph();
@@ -74,6 +106,7 @@ export function parseMarkdown(source: string): BlockNode[] {
   }
   flushParagraph();
   flushList();
+  flushQuote();
   return blocks;
 }
 

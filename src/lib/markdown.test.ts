@@ -40,6 +40,32 @@ describe('parseMarkdown', () => {
   it('handles Windows line endings', () => {
     expect(parseMarkdown('a\r\n\r\nb')).toHaveLength(2);
   });
+
+  it('parses headings (indented up to three spaces, optional closing #s)', () => {
+    const blocks = parseMarkdown('# One\n   ## Two ##\n###### Six\nText');
+    expect(blocks.map((block) => block.kind)).toEqual([
+      'heading',
+      'heading',
+      'heading',
+      'paragraph',
+    ]);
+    expect(blocks[1]).toMatchObject({ kind: 'heading', level: 2 });
+    expect(blocks[1]?.kind === 'heading' && text(blocks[1].children)).toBe('Two');
+    expect(blocks[2]).toMatchObject({ level: 6 });
+  });
+
+  it('needs a space after # (so "#tag" stays text)', () => {
+    expect(parseMarkdown('#therootingproject')).toMatchObject([{ kind: 'paragraph' }]);
+  });
+
+  it('parses block quotes over several lines', () => {
+    const blocks = parseMarkdown('> The solution\n> is in the roots.\n\nAfter');
+    expect(blocks[0]).toMatchObject({ kind: 'quote' });
+    expect(blocks[0]?.kind === 'quote' && text(blocks[0].children)).toBe(
+      'The solution is in the roots.',
+    );
+    expect(blocks[1]).toMatchObject({ kind: 'paragraph' });
+  });
 });
 
 describe('parseInline', () => {

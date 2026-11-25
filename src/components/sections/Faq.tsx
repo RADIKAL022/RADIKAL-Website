@@ -37,7 +37,7 @@ export function Faq({ section, headingLevel, headingId }: SectionProps<'faq'>) {
                   +
                 </span>
               </summary>
-              <Markdown source={item.answer} tone={tone} className="pt-4" />
+              <Markdown source={item.answer} tone={tone} headingBase={4} className="pt-4" />
             </details>
           ))}
         </div>

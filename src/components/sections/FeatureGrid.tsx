@@ -91,7 +91,7 @@ export function FeatureGrid({ section, headingLevel, headingId }: SectionProps<'
                   {item.subtitle ? (
                     <p className={`text-eyebrow uppercase ${TONES[tone].muted}`}>{item.subtitle}</p>
                   ) : null}
-                  {item.body ? <Markdown source={item.body} tone={tone} /> : null}
+                  {item.body ? <Markdown source={item.body} tone={tone} headingBase={4} /> : null}
                 </div>
               </Card>
             );

@@ -59,6 +59,21 @@ describe('securityHeaders', () => {
     expect(matcher.test('/admin')).toBe(false);
     expect(matcher.test('/api/auth')).toBe(false);
   });
+
+  it('lets only this origin frame the CMS live preview; other pages refuse framing', () => {
+    expect(siteCsp()).toContain("frame-ancestors 'none'");
+    const preview = find('/cms-preview')?.headers ?? [];
+    expect(preview).toContainEqual({
+      key: 'Content-Security-Policy',
+      value: siteCsp({ embeddable: true }),
+    });
+    expect(siteCsp({ embeddable: true })).toContain("frame-ancestors 'self'");
+    expect(preview).toContainEqual({ key: 'X-Frame-Options', value: 'SAMEORIGIN' });
+    expect(preview).toContainEqual({ key: 'X-Robots-Tag', value: 'noindex, nofollow' });
+    // The preview rule comes after the site rule, so its values win.
+    const order = rules.map((rule) => rule.source);
+    expect(order.indexOf('/cms-preview')).toBeGreaterThan(order.indexOf('/:path*'));
+  });
 });
 
 describe('legacyRedirects', () => {

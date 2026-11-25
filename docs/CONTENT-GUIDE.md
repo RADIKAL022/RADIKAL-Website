@@ -29,8 +29,10 @@ collaborator.
    Google shows; click it to open).
 4. Below: **Page sections (top to bottom)**. Each grey bar is one section of the page, labelled
    with its heading (for example "Text block … About"). Click a bar to open it.
-5. Change the text. In longer texts you can use **B** (bold), _I_ (italic), the link button and
-   bullet lists. Leave an empty line between paragraphs.
+5. Change the text. In longer texts you can use **B** (bold), _I_ (italic), links, headings
+   (**H2** for a sub-title, **H3** for a smaller one), quotes and bullet lists. Leave an empty line
+   between paragraphs. In **Markdown** mode type `## ` (with a space) before a sub-title and `> `
+   before a quote; `#word` without a space stays plain text.
 6. Click **Publish** (top right) → **Publish now**. _A green message says "Entry saved"._
 7. Wait one to two minutes, then reload the website. Your change is live.
 
@@ -45,12 +47,21 @@ collaborator.
    helps Google. Never leave it as a file name like "IMG_2720.jpg".
 4. **Publish → Publish now**.
 
-## See your changes while you type
+## Edit visually: the live page next to the form
 
-The right half of the editor is a **live preview** of the page in the site's colours, section by
-section (the small grey label shows each section's type). It is a close approximation: the exact
-layout appears on the website after publishing. Hide or show it with the eye button at the top,
-and use **View Live** (top right) to open the published page.
+The right half of the editor shows **your real page**, exactly as visitors will see it (same
+design, menu and footer), and it changes as you type, before you publish.
+
+- **Click any part of the page** (a heading, a photo, a block of posts): a green frame and
+  "✎ Edit" label appear on hover, and a click opens that section's fields on the left, with a
+  short green flash so you find them.
+- Clicking into a section's fields on the left frames that section on the page.
+- **Desktop / Mobile** (top of the preview): see the page on a computer screen or on a phone.
+- If a required field is empty, the page keeps showing the last complete version and a note at
+  the bottom says what to fill in (e.g. "Section 1 → heading: must not be empty").
+- Pictures you just uploaded appear immediately, before publishing.
+- Make the preview bigger by dragging the line between the form and the preview; hide it with
+  the eye button. **View Live** (top right) opens the published page.
 
 ## Add a new page
 

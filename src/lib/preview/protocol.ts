@@ -1,0 +1,38 @@
+/**
+ * Messages between the CMS editor (`public/admin/preview.js`) and the live preview page
+ * (`/cms-preview`). Both sides are on the same origin and check `event.origin`, so no other
+ * site can drive the preview. Keep the `type` strings in sync with `preview.js` (plain script).
+ */
+
+/** Preview → editor: the preview page is ready to receive data. */
+export interface PreviewReadyMessage {
+  type: 'radikal:preview-ready';
+}
+
+/** Editor → preview: the entry being edited, plus blob URLs of pictures not yet saved. */
+export interface PreviewDataMessage {
+  type: 'radikal:preview-data';
+  page: unknown;
+  /** `/images/x.jpg` → `blob:...` for pictures uploaded in this editing session. */
+  assets: Record<string, string>;
+}
+
+/** Editor → preview: highlight and scroll to a section (the editor focused its fields). */
+export interface PreviewFocusMessage {
+  type: 'radikal:preview-focus';
+  index: number;
+}
+
+/** Preview → editor: the editor should open the fields of this section. */
+export interface EditSectionMessage {
+  type: 'radikal:edit-section';
+  index: number;
+}
+
+export type EditorToPreview = PreviewDataMessage | PreviewFocusMessage;
+
+/** Narrowing for messages the preview accepts. */
+export function isEditorMessage(data: unknown): data is EditorToPreview {
+  if (typeof data !== 'object' || data === null || !('type' in data)) return false;
+  return data.type === 'radikal:preview-data' || data.type === 'radikal:preview-focus';
+}

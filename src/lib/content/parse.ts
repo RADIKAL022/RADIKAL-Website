@@ -11,10 +11,15 @@ export function parseContent<T extends z.ZodType>(
 ): z.output<T> {
   const result = schema.safeParse(data);
   if (result.success) return result.data;
-  const details = result.error.issues
-    .map((issue) => `  - ${formatPath(issue.path)}: ${issue.message}`)
+  const details = describeIssues(result.error.issues)
+    .map((line) => `  - ${line}`)
     .join('\n');
   throw new Error(`Content error in ${source}:\n${details}`);
+}
+
+/** One readable line per validation issue, e.g. `sections[2].heading: must not be empty`. */
+export function describeIssues(issues: readonly z.core.$ZodIssue[]): string[] {
+  return issues.map((issue) => `${formatPath(issue.path)}: ${issue.message}`);
 }
 
 function formatPath(issuePath: readonly PropertyKey[]): string {

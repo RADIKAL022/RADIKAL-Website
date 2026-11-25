@@ -58,3 +58,19 @@
   font-weight: 400 !important;
   color: var(--rk-forest) !important;
 }
+
+/* A section opened from the live preview flashes once so the eye finds it. */
+.rk-flash {
+  animation: rk-flash 1.4s ease-out;
+  border-radius: 6px;
+}
+
+@keyframes rk-flash {
+  0%,
+  35% {
+    box-shadow: 0 0 0 4px var(--rk-moss);
+  }
+  100% {
+    box-shadow: 0 0 0 4px transparent;
+  }
+}

@@ -33,9 +33,10 @@ export function serializeCsp(directives: Directives): string {
  * CSP for public pages. `'unsafe-inline'` for scripts is required because every page is
  * statically generated: Next.js inlines its hydration data, and nonces would force dynamic
  * rendering. Risk is low: there is no user-generated HTML (CMS Markdown is rendered as React
- * elements) and no third-party script is allowed.
+ * elements) and no third-party script is allowed. `embeddable` lets pages of this origin frame
+ * the page (only the CMS live preview at `/cms-preview` uses it); everything else refuses framing.
  */
-export function siteCsp({ dev = false } = {}): string {
+export function siteCsp({ dev = false, embeddable = false } = {}): string {
   return serializeCsp({
     'default-src': ["'self'"],
     'script-src': ["'self'", "'unsafe-inline'", ...(dev ? ["'unsafe-eval'"] : [])],
@@ -45,7 +46,7 @@ export function siteCsp({ dev = false } = {}): string {
     'media-src': ["'self'"],
     'connect-src': ["'self'", ...(dev ? ['ws:'] : [])],
     'frame-src': ["'none'"],
-    'frame-ancestors': ["'none'"],
+    'frame-ancestors': [embeddable ? "'self'" : "'none'"],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],
     'form-action': ["'self'"],
@@ -116,6 +117,16 @@ export function securityHeaders({ dev = false, localCms = false } = {}): HeaderR
       headers: [
         { key: 'Content-Security-Policy', value: siteCsp({ dev }) },
         { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+      ],
+    },
+    {
+      // The CMS live preview: framed by /admin (same origin only), never indexed or cached.
+      source: '/cms-preview',
+      headers: [
+        { key: 'Content-Security-Policy', value: siteCsp({ dev, embeddable: true }) },
+        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        { key: 'Cache-Control', value: 'no-store' },
       ],
     },
     {

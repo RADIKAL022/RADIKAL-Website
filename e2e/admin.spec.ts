@@ -116,3 +116,30 @@ test('editor can create a new page, and the site accepts the file', async ({ pag
     rmSync(file, { force: true });
   }
 });
+
+test('live preview shows the real page, follows edits and opens a clicked section', async ({
+  page,
+}) => {
+  await page.goto('/admin#/collections/pages/entries/faq');
+  await page.getByRole('button', { name: /login/i }).click();
+
+  const live = page
+    .locator('iframe')
+    .first()
+    .contentFrame()
+    .locator('iframe.rk-frame')
+    .contentFrame();
+  // The page is rendered by the site's own components, header and footer included.
+  await expect(live.locator('h1')).toHaveText('Questions', { timeout: 30_000 });
+  await expect(live.locator('body > header')).toHaveCount(1);
+
+  // Clicking a section in the preview opens and highlights its fields in the editor.
+  await live.getByRole('button', { name: /^Edit section 1:/ }).click();
+  await expect(page.locator('.rk-flash')).toHaveCount(1);
+
+  // Typing updates the preview straight away (nothing is published).
+  const field = page.getByLabel('Heading', { exact: true }).first();
+  await expect(field).toBeVisible();
+  await field.fill('Questions (live)');
+  await expect(live.locator('h1')).toHaveText('Questions (live)');
+});

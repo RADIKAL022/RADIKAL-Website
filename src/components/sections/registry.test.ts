@@ -68,6 +68,18 @@ describe('buildCmsConfig', () => {
     expect(sections).toMatchObject({ widget: 'list', typeKey: 'type' });
   });
 
+  it('logs in on the admin domain when the CMS has its own, while View Live stays on the site', () => {
+    const split = buildCmsConfig({
+      repo: 'radikal/radikal-website',
+      branch: 'main',
+      siteUrl: 'https://radikal.co',
+      adminUrl: 'https://admin.radikal.co',
+    });
+    expect(split.backend.base_url).toBe('https://admin.radikal.co');
+    expect(split.site_url).toBe('https://radikal.co');
+    expect(split.display_url).toBe('https://radikal.co');
+  });
+
   it('rejects a malformed repository name', () => {
     expect(() =>
       buildCmsConfig({ repo: 'not a repo', branch: 'main', siteUrl: 'https://x.y' }),

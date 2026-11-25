@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 
 import { resolveGithubRepo } from '@/lib/github-repo';
-import { resolveSiteUrl } from '@/lib/site-url';
+import { resolveAdminUrl } from '@/lib/site-url';
 
 import {
   buildAuthorizeUrl,
@@ -34,7 +34,8 @@ interface OAuthConfig {
   clientId: string;
   clientSecret: string;
   repo: string;
-  siteOrigin: string;
+  /** Where the CMS runs (the site, or its own admin domain): the only origin the login answers. */
+  adminOrigin: string;
   redirectUri: string;
 }
 
@@ -43,14 +44,14 @@ function readConfig(env: AuthDeps['env']): OAuthConfig | null {
   const clientSecret = env.GITHUB_CLIENT_SECRET?.trim();
   const repo = resolveGithubRepo(env);
   if (!clientId || !clientSecret || !repo) return null;
-  const siteOrigin = resolveSiteUrl(env);
+  const adminOrigin = resolveAdminUrl(env);
   return {
     clientId,
     clientSecret,
     repo,
-    siteOrigin,
+    adminOrigin,
     // Fixed path on the configured origin: no user input decides where GitHub sends people.
-    redirectUri: `${siteOrigin}${CALLBACK_PATH}`,
+    redirectUri: `${adminOrigin}${CALLBACK_PATH}`,
   };
 }
 
@@ -122,7 +123,7 @@ export function handleAuthRequest(request: Request, deps: AuthDeps): Response {
     headers: {
       ...baseHeaders,
       Location: location,
-      'Set-Cookie': stateCookie(state, config.siteOrigin.startsWith('https:'), STATE_TTL_SECONDS),
+      'Set-Cookie': stateCookie(state, config.adminOrigin.startsWith('https:'), STATE_TTL_SECONDS),
     },
   });
 }
@@ -143,14 +144,14 @@ export async function handleCallbackRequest(request: Request, deps: AuthDeps): P
   const outcome = await resolveOutcome(request, params, config, deps.fetch);
   const nonce = randomBytes(16).toString('base64');
 
-  return new Response(renderCallbackPage({ outcome, targetOrigin: config.siteOrigin, nonce }), {
+  return new Response(renderCallbackPage({ outcome, targetOrigin: config.adminOrigin, nonce }), {
     status: outcome.status === 'success' ? 200 : 403,
     headers: {
       ...baseHeaders,
       'Content-Type': 'text/html; charset=utf-8',
       'Content-Security-Policy': `default-src 'none'; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
       // The state is single-use: clear it whatever the outcome.
-      'Set-Cookie': stateCookie('', config.siteOrigin.startsWith('https:'), 0),
+      'Set-Cookie': stateCookie('', config.adminOrigin.startsWith('https:'), 0),
     },
   });
 }

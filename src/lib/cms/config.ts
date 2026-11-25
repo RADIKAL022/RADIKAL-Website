@@ -12,8 +12,10 @@ export interface CmsConfigInput {
   /** GitHub repository as `owner/name`. */
   repo: string;
   branch: string;
-  /** Public origin, e.g. `https://radikal.co`. */
+  /** Public origin, e.g. `https://radikal.co`: "View Live" links point here. */
   siteUrl: string;
+  /** Origin the CMS is used from (its own domain, or the site): the GitHub login runs here. */
+  adminUrl?: string;
 }
 
 const REPO_PATTERN = /^[\w.-]+\/[\w.-]+$/;
@@ -23,7 +25,7 @@ const REPO_PATTERN = /^[\w.-]+\/[\w.-]+$/;
  * build time by `scripts/generate-cms-config.ts`, so the repository owner and domain live only
  * in environment variables.
  */
-export function buildCmsConfig({ repo, branch, siteUrl }: CmsConfigInput) {
+export function buildCmsConfig({ repo, branch, siteUrl, adminUrl = siteUrl }: CmsConfigInput) {
   if (!REPO_PATTERN.test(repo)) {
     throw new Error(`GITHUB_REPO must look like "owner/name", got "${repo}"`);
   }
@@ -32,7 +34,7 @@ export function buildCmsConfig({ repo, branch, siteUrl }: CmsConfigInput) {
       name: 'github',
       repo,
       branch,
-      base_url: siteUrl,
+      base_url: adminUrl,
       auth_endpoint: 'api/auth',
       commit_messages: {
         update: 'content: update {{collection}} "{{slug}}"',

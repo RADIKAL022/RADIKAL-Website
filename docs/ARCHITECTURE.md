@@ -75,6 +75,17 @@ contain` exists for diagrams and logos.
 - These modules are executed directly by Node (built-in type stripping in Node 24), so they use relative
   imports with `.ts` extensions (`allowImportingTsExtensions`).
 
+## Admin on its own domain
+
+- `NEXT_PUBLIC_ADMIN_URL` (optional) moves the content manager to another domain of the same
+  Vercel project (a subdomain or a free `*.vercel.app` name). It drives the CMS `base_url` and the
+  OAuth redirect and `postMessage` origin; "View Live" keeps pointing at `NEXT_PUBLIC_SITE_URL`.
+- `src/lib/admin-host.ts` adds host-based rules only when the two hosts differ: the admin host
+  opens the CMS at `/`, redirects public pages to the site, sends `X-Robots-Tag: noindex` on
+  every response and serves a "Disallow: /" robots.txt; the site redirects `/admin` to it.
+  _Why one project, not two:_ one build, one set of secrets, and the live preview
+  (`/cms-preview`) stays same-origin with the CMS on either host.
+
 ## Authentication (GitHub OAuth for Decap)
 
 - `/api/auth`: rate-limited; builds the authorize URL with `client_id`, `scope=repo`, a 256-bit

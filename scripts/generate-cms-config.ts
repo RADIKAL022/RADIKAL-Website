@@ -8,7 +8,7 @@ import path from 'node:path';
 
 import { buildCmsConfig } from '../src/lib/cms/config.ts';
 import { resolveGithubBranch, resolveGithubRepo } from '../src/lib/github-repo.ts';
-import { resolveSiteUrl } from '../src/lib/site-url.ts';
+import { resolveAdminUrl, resolveSiteUrl } from '../src/lib/site-url.ts';
 
 const root = process.cwd();
 for (const file of ['.env.local', '.env']) {
@@ -32,6 +32,7 @@ const config = buildCmsConfig({
   repo: repo ?? PLACEHOLDER_REPO,
   branch: resolveGithubBranch(process.env),
   siteUrl: resolveSiteUrl(process.env),
+  adminUrl: resolveAdminUrl(process.env),
 });
 
 const outDir = path.join(root, 'public', 'admin');

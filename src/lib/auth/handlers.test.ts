@@ -118,6 +118,24 @@ describe('GET /api/auth', () => {
   });
 });
 
+describe('admin on its own domain (NEXT_PUBLIC_ADMIN_URL)', () => {
+  const ADMIN = 'https://admin.radikal.co';
+  const adminEnv = { ...env, NEXT_PUBLIC_ADMIN_URL: ADMIN };
+
+  it('sends GitHub back to the admin domain', () => {
+    const { location } = startLogin(deps({ env: adminEnv }));
+    expect(location.searchParams.get('redirect_uri')).toBe(`${ADMIN}/api/callback`);
+  });
+
+  it('hands the token only to the admin domain', async () => {
+    const d = deps({ env: adminEnv });
+    const { state } = startLogin(d);
+    const html = await (await callback(`code=abc&state=${state}`, state, d)).text();
+    expect(html).toContain(`var origin = "${ADMIN}"`);
+    expect(html).not.toContain(`var origin = "${SITE}"`);
+  });
+});
+
 describe('GET /api/callback', () => {
   it('completes the Decap handshake for a collaborator with write access', async () => {
     const fetch = githubFetch({});

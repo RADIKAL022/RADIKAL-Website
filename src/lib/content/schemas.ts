@@ -3,7 +3,7 @@ import { z } from 'zod';
 /**
  * Content schemas: the single source of truth for every editable piece of the site.
  * TypeScript types are inferred from these (see `src/types/content.ts`), the build fails
- * with a readable message when a JSON file does not match, and `cms/` mirrors these
+ * with a readable message when a JSON file does not match, and `src/lib/cms` mirrors these
  * shapes as Decap CMS fields.
  */
 
@@ -54,7 +54,8 @@ export const linkSchema = z.object({
 export const toneSchema = z.enum(['cream', 'sage', 'mint', 'moss', 'forest']);
 
 /** Lightweight Markdown (paragraphs, bullet lists, links, bold, italic). */
-const markdown = (max = 5000) => z.string().trim().min(1).max(max);
+const markdown = (max: number) =>
+  z.string().trim().min(1, 'must not be empty').max(max, `must be at most ${max} characters`);
 
 const sectionBase = {
   /** Optional anchor id so other pages can link to `/page#anchor`. */

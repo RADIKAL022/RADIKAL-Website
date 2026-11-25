@@ -145,11 +145,13 @@
   outline-offset: 8px;
 }
 
-/* Pictures sit in frames that clip their edges, so their outline is drawn inside. */
+/*
+ * Pictures get the same dashed (hover) and solid (picked) outline as text, drawn inside because
+ * their frames clip anything outside.
+ */
 [data-preview-section] img:hover {
-  outline: 12px solid var(--color-moss);
-  outline-offset: -12px;
-  filter: brightness(0.85);
+  outline: 6px dashed var(--color-moss);
+  outline-offset: -6px;
 }
 
 [data-preview-picked] {
@@ -158,6 +160,5 @@
 }
 
 img[data-preview-picked] {
-  outline-width: 12px;
-  outline-offset: -12px;
+  outline-offset: -6px;
 }

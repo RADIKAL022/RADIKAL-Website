@@ -149,3 +149,13 @@ test('live preview shows the real page, follows edits and opens a clicked sectio
   await field.fill('Questions (live)');
   await expect(live.locator('h1')).toHaveText('Questions (live)');
 });
+
+test('"Search all" searches every collection when Enter is pressed', async ({ page }) => {
+  await page.goto('/admin#/collections/settings');
+  await page.getByRole('button', { name: /login/i }).click();
+  const search = page.getByPlaceholder('Search all');
+  await search.fill('story');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/#\/search\/story$/);
+  await expect(page.getByRole('main').getByText('Our Story')).toBeVisible({ timeout: 30_000 });
+});

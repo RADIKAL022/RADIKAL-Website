@@ -61,8 +61,12 @@
   background-color: var(--rk-mint) !important;
 }
 
-/* Visible keyboard focus everywhere. */
-#nc-root :focus-visible {
+/*
+ * Visible keyboard focus everywhere. Text inputs and rich-text areas are left out: their box
+ * already gets a green ring, and an outline on the rich-text area was clipped by its rounded box
+ * into a stray dark line under the text.
+ */
+#nc-root :focus-visible:not(input, textarea, [contenteditable='true']) {
   outline: 3px solid var(--rk-moss) !important;
   outline-offset: 2px;
 }
@@ -245,6 +249,10 @@
   display: none !important;
 }
 
+#nc-root [contenteditable='true']:focus-visible {
+  outline: none !important;
+}
+
 /* Rich Text / Markdown switch: grey when off, the brand green when on (it was blue both ways). */
 [class*='-ToolbarToggle'][role='switch'] [class*='-ToggleBackground'] {
   background-color: #c5cec2 !important;
@@ -252,4 +260,55 @@
 
 [class*='-ToolbarToggle'][role='switch'][aria-checked='true'] [class*='-ToggleBackground'] {
   background-color: var(--rk-moss) !important;
+}
+
+/*
+ * Header: the site link reads "View Live" (it showed the bare domain), "Quick add" is removed
+ * (pages are added from the Pages list), and inside the editor only the page's own "View Live"
+ * is kept so the bar never shows two.
+ */
+[class*='-AppHeaderSiteLink'] {
+  font-size: 0 !important;
+}
+
+[class*='-AppHeaderSiteLink']::before {
+  content: 'View Live \2197\FE0E'; /* ↗ as text, not an emoji */
+  color: var(--rk-moss);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+[class*='-ToolbarContainer']:has([class*='-PreviewLink']) [class*='-AppHeaderSiteLink'] {
+  display: none !important;
+}
+
+[class*='-AppHeaderActions'] [class*='-StyledWrapper']:has([class*='-AppHeaderQuickNewButton']),
+[class*='-AppHeaderQuickNewButton'] {
+  display: none !important;
+}
+
+/* Pages list in grid view: the page name large and centred in its card (there is no thumbnail). */
+[class*='-GridCardLink'] {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+}
+
+[class*='-GridCard'] [class*='-CardBody'] {
+  height: auto !important;
+}
+
+[class*='-GridCard'] [class*='-CardHeading'] {
+  color: var(--rk-forest) !important;
+  font-family: Georgia, 'Times New Roman', serif !important;
+  font-size: 24px !important;
+  font-weight: 400 !important;
+  line-height: 1.25 !important;
+  white-space: normal !important;
+}
+
+[class*='-GridCard']:hover [class*='-CardHeading'] {
+  color: var(--rk-moss) !important;
 }

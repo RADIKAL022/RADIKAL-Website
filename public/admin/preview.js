@@ -185,6 +185,48 @@
   const visible = (/** @type {Element} */ el) => el.getClientRects().length > 0;
 
   /** Restarts the green flash on `el` so the eye finds it. */
+  /** The element that scrolls `el` (Decap's form pane), or the page. */
+  function scrollParent(el) {
+    for (let node = el.parentElement; node; node = node.parentElement) {
+      const { overflowY } = window.getComputedStyle(node);
+      if (/(auto|scroll)/.test(overflowY) && node.scrollHeight > node.clientHeight) return node;
+    }
+    return document.scrollingElement || document.documentElement;
+  }
+
+  /**
+   * Glides the form to `el` (eased, about half a second, longer for long distances) so the eye
+   * can follow where the field is, instead of jumping. Resolves when the movement ends.
+   */
+  function glideTo(el, align = 'start') {
+    const scroller = scrollParent(el);
+    const box = el.getBoundingClientRect();
+    const frame =
+      scroller === document.scrollingElement
+        ? { top: 0, height: window.innerHeight }
+        : scroller.getBoundingClientRect();
+    const offset =
+      align === 'center'
+        ? box.top - frame.top - (frame.height - box.height) / 2
+        : box.top - frame.top - 16;
+    const from = scroller.scrollTop;
+    const to = Math.max(0, Math.min(from + offset, scroller.scrollHeight - scroller.clientHeight));
+    const distance = to - from;
+    if (Math.abs(distance) < 2) return Promise.resolve();
+    const duration = Math.min(900, 380 + Math.abs(distance) * 0.25);
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    return new Promise((resolve) => {
+      const start = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / duration);
+        scroller.scrollTop = from + distance * ease(t);
+        if (t < 1) window.requestAnimationFrame(step);
+        else resolve(undefined);
+      };
+      window.requestAnimationFrame(step);
+    });
+  }
+
   function flash(el) {
     el.classList.remove('rk-flash');
     void (/** @type {HTMLElement} */ (el).offsetWidth); // restart the animation
@@ -274,16 +316,40 @@
     }
   }
 
+  /**
+   * Keeps the form where the editor was looking while groups open: Decap jumps the form when a
+   * section or list expands, which would hide the movement. Returns a function that releases the
+   * pin and glides from the original position to `target`.
+   */
+  function pinScroll() {
+    const anchor = sectionItems().control;
+    const scroller = anchor ? scrollParent(anchor) : null;
+    if (!scroller)
+      return async (/** @type {Element} */ target, align = 'start') => glideTo(target, align);
+    const before = scroller.scrollTop;
+    const hold = () => {
+      if (scroller.scrollTop !== before) scroller.scrollTop = before;
+    };
+    scroller.addEventListener('scroll', hold);
+    return async (/** @type {Element} */ target, align = 'start') => {
+      scroller.removeEventListener('scroll', hold);
+      scroller.scrollTop = before;
+      await glideTo(target, align);
+    };
+  }
+
   async function editSection(index) {
+    const release = pinScroll();
     const item = await openSection(index);
-    if (!item) return;
-    item.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!item) return void release(document.body);
+    await release(item);
     flash(item);
   }
 
   async function editField(index, field) {
+    const release = pinScroll();
     const item = await openSection(index);
-    if (!item) return;
+    if (!item) return void release(document.body);
     let control = findControl(item, field);
     // Collapsed lists (e.g. posts) do not render their items at all: open the collapsed groups
     // of this section one at a time until the field appears.
@@ -295,15 +361,15 @@
       control = findControl(item, field);
     }
     if (!control) {
-      item.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      await release(item);
       flash(item);
       return;
     }
     await reveal(control);
     const box = control.closest('[class*="-ControlContainer"]') || control;
-    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    flash(box);
     if (field.kind === 'text') /** @type {HTMLElement} */ (control).focus({ preventScroll: true });
+    await release(box, 'center');
+    flash(box);
   }
 
   window.addEventListener('message', (event) => {

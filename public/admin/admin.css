@@ -79,20 +79,40 @@
   color: var(--rk-forest) !important;
 }
 
-/* A section opened from the live preview flashes once so the eye finds it. */
+/*
+ * The field opened from the live preview glows twice in warm gold (distinct from the green used
+ * for focus and selection) after the form glides to it, so the eye lands on it.
+ */
 .rk-flash {
-  animation: rk-flash 1.4s ease-out;
-  border-radius: 6px;
+  border-radius: 8px;
+  animation: rk-flash 1.8s ease-out;
 }
 
 @keyframes rk-flash {
   0%,
-  35% {
-    box-shadow: 0 0 0 4px var(--rk-moss);
-  }
   100% {
-    box-shadow: 0 0 0 4px transparent;
+    background-color: transparent;
+    box-shadow: 0 0 0 0 rgb(233 185 73 / 0);
   }
+  15%,
+  55% {
+    background-color: rgb(255 246 223);
+    box-shadow:
+      0 0 0 4px rgb(233 185 73),
+      0 0 22px 6px rgb(233 185 73 / 0.45);
+  }
+  35% {
+    background-color: rgb(255 250 238);
+    box-shadow:
+      0 0 0 3px rgb(233 185 73 / 0.6),
+      0 0 10px 2px rgb(233 185 73 / 0.25);
+  }
+}
+
+/* Decap's "sync scrolling" button does nothing for this preview (the page scrolls on its own). */
+button[title='Sync scrolling'],
+button[aria-label='Sync scrolling'] {
+  display: none !important;
 }
 
 /*

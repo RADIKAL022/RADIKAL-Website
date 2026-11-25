@@ -37,16 +37,16 @@ const block = (
 });
 
 const featureItemFields: CmsField[] = [
-  stringField('label', 'Number or small label (optional)', {
+  stringField('label', 'Number or small label', {
     required: false,
     max: 40,
     hint: 'e.g. 01',
   }),
   stringField('title', 'Title', { max: 160 }),
-  stringField('subtitle', 'Subtitle (optional)', { required: false, max: 160 }),
+  stringField('subtitle', 'Subtitle', { required: false, max: 160 }),
   markdownField('body', 'Text', { required: false, max: 3000 }),
-  imageField('image', 'Photo (optional)', { required: false }),
-  urlField('href', 'Title links to (optional)', { required: false }),
+  imageField('image', 'Photo', { required: false }),
+  urlField('href', 'Title links to', { required: false }),
 ];
 
 /**
@@ -57,14 +57,14 @@ export const SECTION_BLOCKS: Readonly<Record<SectionType, CmsSectionType>> = {
   hero: block('hero', 'Hero (large opening heading)', '{{fields.heading}}', [
     stringField('heading', 'Heading', { max: 120 }),
     markdownField('body', 'Introduction', { required: false, max: 1500 }),
-    imageField('image', 'Wide photo below (optional)', { required: false }),
+    imageField('image', 'Wide photo below', { required: false }),
   ]),
   textBlock: block(
     'textBlock',
     'Text block (with optional photo and button)',
     '{{fields.heading}}',
     [
-      stringField('eyebrow', 'Small label above the heading (optional)', {
+      stringField('eyebrow', 'Small label above the heading', {
         required: false,
         max: 120,
       }),
@@ -73,9 +73,9 @@ export const SECTION_BLOCKS: Readonly<Record<SectionType, CmsSectionType>> = {
         max: 160,
         hint: 'The first section of a page must have a heading: it becomes the page title.',
       }),
-      stringField('subheading', 'Subheading (optional)', { required: false, max: 200 }),
+      stringField('subheading', 'Subheading', { required: false, max: 200 }),
       markdownField('body', 'Text', { required: false, max: 8000 }),
-      imageField('image', 'Photo (optional)', { required: false }),
+      imageField('image', 'Photo', { required: false }),
       selectField(
         'imagePosition',
         'Photo position',
@@ -105,7 +105,7 @@ export const SECTION_BLOCKS: Readonly<Record<SectionType, CmsSectionType>> = {
         ],
         'left',
       ),
-      linkField('button', 'Button (optional)', { required: false }),
+      linkField('button', 'Button', { required: false }),
     ],
   ),
   featureGrid: block(
@@ -113,12 +113,12 @@ export const SECTION_BLOCKS: Readonly<Record<SectionType, CmsSectionType>> = {
     'List of items (values, solutions, initiatives…)',
     '{{fields.heading}}',
     [
-      stringField('eyebrow', 'Small label above the heading (optional)', {
+      stringField('eyebrow', 'Small label above the heading', {
         required: false,
         max: 120,
       }),
-      stringField('heading', 'Heading (optional)', { required: false, max: 160 }),
-      markdownField('intro', 'Introduction (optional)', { required: false, max: 3000 }),
+      stringField('heading', 'Heading', { required: false, max: 160 }),
+      markdownField('intro', 'Introduction', { required: false, max: 3000 }),
       selectField(
         'layout',
         'Layout',
@@ -147,13 +147,13 @@ export const SECTION_BLOCKS: Readonly<Record<SectionType, CmsSectionType>> = {
         max: 24,
         fields: featureItemFields,
       },
-      linkField('button', 'Button below the list (optional)', { required: false }),
+      linkField('button', 'Button below the list', { required: false }),
     ],
   ),
   callToAction: block('callToAction', 'Call to action', '{{fields.heading}}', [
-    imageField('image', 'Photo above (optional)', { required: false }),
+    imageField('image', 'Photo above', { required: false }),
     stringField('heading', 'Heading', { max: 120 }),
-    markdownField('body', 'Text (optional)', { required: false, max: 800 }),
+    markdownField('body', 'Text', { required: false, max: 800 }),
     linkField('button', 'Button'),
     selectField(
       'style',
@@ -167,15 +167,15 @@ export const SECTION_BLOCKS: Readonly<Record<SectionType, CmsSectionType>> = {
   ]),
   donation: block('donation', 'Donation levels', '{{fields.heading}}', [
     stringField('heading', 'Heading', { max: 120 }),
-    markdownField('body', 'Text (optional)', { required: false, max: 800 }),
-    stringField('frequencyLabel', 'Frequency label (optional)', {
+    markdownField('body', 'Text', { required: false, max: 800 }),
+    stringField('frequencyLabel', 'Frequency label', {
       required: false,
       max: 40,
       hint: 'e.g. Frequency',
     }),
     {
       name: 'frequencies',
-      label: 'Frequencies (optional)',
+      label: 'Frequencies',
       widget: 'list',
       required: false,
       default: [],
@@ -183,7 +183,7 @@ export const SECTION_BLOCKS: Readonly<Record<SectionType, CmsSectionType>> = {
       field: stringField('frequency', 'Frequency', { max: 40 }),
       hint: 'e.g. One time, Monthly',
     },
-    stringField('amountLabel', 'Amount label (optional)', {
+    stringField('amountLabel', 'Amount label', {
       required: false,
       max: 40,
       hint: 'e.g. Amount',
@@ -212,7 +212,7 @@ export const SECTION_BLOCKS: Readonly<Record<SectionType, CmsSectionType>> = {
     },
   ]),
   gallery: block('gallery', 'Photo gallery', '{{fields.heading}}', [
-    stringField('heading', 'Heading (optional)', { required: false, max: 160 }),
+    stringField('heading', 'Heading', { required: false, max: 160 }),
     {
       name: 'images',
       label: 'Photos',
@@ -226,8 +226,8 @@ export const SECTION_BLOCKS: Readonly<Record<SectionType, CmsSectionType>> = {
   ]),
   faq: block('faq', 'Questions and answers', '{{fields.heading}}', [
     stringField('heading', 'Heading', { max: 120 }),
-    markdownField('intro', 'Introduction (optional)', { required: false, max: 1500 }),
-    stringField('subheading', 'Small label (optional)', { required: false, max: 120 }),
+    markdownField('intro', 'Introduction', { required: false, max: 1500 }),
+    stringField('subheading', 'Small label', { required: false, max: 120 }),
     {
       name: 'items',
       label: 'Questions',
@@ -244,23 +244,70 @@ export const SECTION_BLOCKS: Readonly<Record<SectionType, CmsSectionType>> = {
   ]),
   socialProfile: block('socialProfile', 'Social account or podcast', '{{fields.heading}}', [
     stringField('heading', 'Heading', { max: 120 }),
-    stringField('name', 'Account name (optional)', { required: false, max: 120 }),
-    textField('description', 'Description (optional)', { required: false, max: 600 }),
-    imageField('image', 'Profile picture (optional)', { required: false }),
+    stringField('name', 'Account name', { required: false, max: 120 }),
+    textField('description', 'Description', { required: false, max: 600 }),
+    imageField('image', 'Profile picture', { required: false }),
+    linkField('website', 'Website link under the description', {
+      required: false,
+      hint: 'Shown as a plain link, like the link in an Instagram bio.',
+    }),
     {
       name: 'links',
       label: 'Buttons',
       label_singular: 'button',
       widget: 'list',
       summary: '{{fields.label}}',
+      hint: 'A button that links to instagram.com gets the Instagram icon automatically.',
       min: 1,
       max: 6,
       fields: linkField('link', 'Button').fields,
     },
+    {
+      name: 'posts',
+      label: 'Posts',
+      label_singular: 'post',
+      widget: 'list',
+      summary: '{{fields.date}} {{fields.caption}}',
+      hint: 'Copies of your Instagram posts, newest first. Visitors can open each one to read it.',
+      required: false,
+      max: 60,
+      fields: [
+        imageField('image', 'Picture'),
+        textField('caption', 'Post text', { required: false, max: 2200 }),
+        stringField('date', 'Date', {
+          required: false,
+          max: 40,
+          hint: 'Shown as written, e.g. March 5, 2020',
+        }),
+        {
+          name: 'large',
+          label: 'Show large',
+          widget: 'boolean',
+          required: false,
+          default: false,
+          hint: 'Takes the space of four normal posts. One large post per five looks best.',
+        },
+      ],
+    },
+    {
+      name: 'visiblePosts',
+      label: 'Posts shown before "Load more"',
+      widget: 'number',
+      value_type: 'int',
+      min: 1,
+      max: 60,
+      required: false,
+      hint: 'Leave empty to show all posts.',
+    },
+    stringField('loadMoreLabel', '"Load more" button text', {
+      required: false,
+      max: 40,
+      hint: 'e.g. Load More',
+    }),
   ]),
   video: block('video', 'Video', '{{fields.heading}}', [
-    stringField('heading', 'Heading (optional)', { required: false, max: 160 }),
-    markdownField('body', 'Text (optional)', { required: false, max: 1500 }),
+    stringField('heading', 'Heading', { required: false, max: 160 }),
+    markdownField('body', 'Text', { required: false, max: 1500 }),
     {
       name: 'video',
       label: 'Video',

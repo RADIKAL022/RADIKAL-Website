@@ -82,6 +82,30 @@ describe('pageSchema', () => {
     ).toBe(false);
   });
 
+  it('social feed: posts default to none, blank CMS values are unset, "large" defaults off', () => {
+    const base = {
+      type: 'socialProfile',
+      heading: 'Podcast',
+      links: [{ label: 'Follow', href: 'https://www.instagram.com/x/' }],
+    };
+    expect(sectionSchema.parse(base)).toMatchObject({ posts: [] });
+
+    const section = sectionSchema.parse({
+      ...base,
+      website: { label: '', href: '' },
+      visiblePosts: '',
+      loadMoreLabel: '',
+      posts: [{ image: { src: '/images/a.jpg', alt: 'a' }, caption: '', date: '' }],
+    });
+    expect(section).toMatchObject({ posts: [{ large: false }] });
+    expect('visiblePosts' in section && section.visiblePosts).toBeFalsy();
+    expect('website' in section && section.website).toBeFalsy();
+    expect(
+      sectionSchema.safeParse({ ...base, posts: [{ image: { src: '/images/a.jpg', alt: '' } }] })
+        .success,
+    ).toBe(false);
+  });
+
   it('enforces maximum lengths', () => {
     const result = pageSchema.safeParse({
       ...minimalPage,

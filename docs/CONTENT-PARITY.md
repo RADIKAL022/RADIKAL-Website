@@ -71,7 +71,7 @@ split over several lines (e.g. the home introduction) are one paragraph in the n
 | 19 | link | @radikal.coop | `content/pages/home.json` → `sections[5].links[0].label` · link: `https://www.instagram.com/radikal.coop` → `https://www.instagram.com/radikal.coop` | Found |
 | 20 | button | Load more | Button of the embedded Instagram feed; replaced by a link to the profile. | Explained |
 | 21 | h2 | Our Podcast | `content/pages/home.json` → `sections[6].heading` | Found |
-| 22 | embed | Instagram Feed | Replaced by a "socialProfile" section linking to the profile (no third-party script). | Explained |
+| 22 | embed | Instagram Feed | Replaced by a "socialProfile" section: profile, links and (for the podcast) a static copy of the posts; no third-party script. | Explained |
 
 ## Invest in Saradi
 
@@ -451,7 +451,7 @@ split over several lines (e.g. the home introduction) are one paragraph in the n
 | 6 | button | Sign Up | `content/pages/get-involved.json` → `sections[0].button.label` | Found |
 | 7 | paragraph | Thanks for submitting! | Wix newsletter form confirmation; no form on the new site. | Explained |
 | 8 | h2 | Podcast | `content/pages/get-involved.json` → `sections[1].heading` | Found |
-| 9 | embed | Instagram Feed | Replaced by a "socialProfile" section linking to the profile (no third-party script). | Explained |
+| 9 | embed | Instagram Feed | Replaced by a "socialProfile" section: profile, links and (for the podcast) a static copy of the posts; no third-party script. | Explained |
 
 ## FAQ
 

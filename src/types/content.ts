@@ -9,6 +9,7 @@ import type {
   sectionSchema,
   siteSchema,
   socialLinkSchema,
+  socialPostSchema,
   toneSchema,
 } from '@/lib/content/schemas';
 
@@ -19,6 +20,7 @@ export type Tone = z.infer<typeof toneSchema>;
 export type FeatureItem = z.infer<typeof featureItemSchema>;
 export type MenuItem = z.infer<typeof menuItemSchema>;
 export type SocialLink = z.infer<typeof socialLinkSchema>;
+export type SocialPost = z.infer<typeof socialPostSchema>;
 export type Section = z.infer<typeof sectionSchema>;
 export type SectionType = Section['type'];
 export type SectionOf<T extends SectionType> = Extract<Section, { type: T }>;

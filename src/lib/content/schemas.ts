@@ -156,6 +156,17 @@ export const faqSectionSchema = z.object({
     .max(50),
 });
 
+/** One post shown in a social feed (a copy of an Instagram post, without tracking). */
+export const socialPostSchema = z.object({
+  image: imageSchema,
+  /** Post text, shown on hover and in the full-size view. Line breaks are kept. */
+  caption: opt(trimmed(2200)),
+  /** Shown as written, e.g. "March 5, 2020". */
+  date: opt(trimmed(40)),
+  /** Takes two columns and two rows of the grid. */
+  large: z.boolean().default(false),
+});
+
 export const socialProfileSectionSchema = z.object({
   type: z.literal('socialProfile'),
   ...sectionBase,
@@ -163,7 +174,13 @@ export const socialProfileSectionSchema = z.object({
   name: opt(trimmed(120)),
   description: opt(trimmed(600)),
   image: opt(imageSchema),
+  /** Website shown under the description as a plain link (the bio link on Instagram). */
+  website: opt(linkSchema),
   links: z.array(linkSchema).min(1).max(6),
+  posts: z.array(socialPostSchema).max(60).default([]),
+  /** Posts shown before "Load more"; blank shows them all. */
+  visiblePosts: opt(z.number().int().min(1).max(60)),
+  loadMoreLabel: opt(trimmed(40)),
 });
 
 export const videoSectionSchema = z.object({

@@ -161,7 +161,7 @@ function checkItem(item: WixItem, preferred: Leaf[]): Row {
       kind,
       content: item.title ?? 'embed',
       location:
-        'Replaced by a "socialProfile" section linking to the profile (no third-party script).',
+        'Replaced by a "socialProfile" section: profile, links and (for the podcast) a static copy of the posts; no third-party script.',
       status: 'Explained',
     };
   }

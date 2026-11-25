@@ -62,7 +62,7 @@ describe('pageSchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('only accepts images from /images and videos from /videos', () => {
+  it('only accepts site files: images from /images, videos from /videos or /images', () => {
     expect(
       sectionSchema.safeParse({
         type: 'hero',
@@ -70,16 +70,16 @@ describe('pageSchema', () => {
         image: { src: 'https://evil.example/a.jpg', alt: 'a' },
       }).success,
     ).toBe(false);
-    expect(
+    const video = (src: string) =>
       sectionSchema.safeParse({
         type: 'video',
-        video: {
-          src: '/images/a.mp4',
-          poster: { src: '/images/a.jpg', alt: 'a' },
-          label: 'a',
-        },
-      }).success,
-    ).toBe(false);
+        video: { src, poster: { src: '/images/a.jpg', alt: 'a' }, label: 'a' },
+      }).success;
+    expect(video('https://evil.example/a.mp4')).toBe(false);
+    expect(video('/images/a.jpg')).toBe(false);
+    // The original lives in /videos; CMS uploads go to the shared media folder, /images.
+    expect(video('/videos/a.mp4')).toBe(true);
+    expect(video('/images/a.mp4')).toBe(true);
   });
 
   it('social feed: posts default to none, blank CMS values are unset, "large" defaults off', () => {

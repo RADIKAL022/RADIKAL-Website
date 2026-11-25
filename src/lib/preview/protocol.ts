@@ -1,3 +1,5 @@
+import type { FieldTarget } from './match';
+
 /**
  * Messages between the CMS editor (`public/admin/preview.js`) and the live preview page
  * (`/cms-preview`). Both sides are on the same origin and check `event.origin`, so no other
@@ -27,6 +29,13 @@ export interface PreviewFocusMessage {
 export interface EditSectionMessage {
   type: 'radikal:edit-section';
   index: number;
+}
+
+/** Preview → editor: open and focus one field (a clicked heading, paragraph, button, picture). */
+export interface EditFieldMessage {
+  type: 'radikal:edit-field';
+  index: number;
+  field: FieldTarget;
 }
 
 export type EditorToPreview = PreviewDataMessage | PreviewFocusMessage;

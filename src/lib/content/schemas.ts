@@ -189,13 +189,24 @@ export const videoSectionSchema = z.object({
   heading: opt(trimmed(160)),
   body: opt(markdown(1500)),
   video: z.object({
-    src: z.string().regex(/^\/videos\/[\w\-./]+\.(?:mp4|webm)$/i, 'must be a file in /videos/'),
+    // New uploads land in /images (the CMS media folder); /videos holds the original file.
+    src: z
+      .string()
+      .regex(
+        /^\/(?:videos|images)\/[\w\-./]+\.(?:mp4|webm)$/i,
+        'must be an .mp4 or .webm file in /videos/ or /images/',
+      ),
     poster: imageSchema,
     /** Accessible name of the video, read by screen readers (like alt text). */
     label: trimmed(250),
     /** Optional WebVTT captions file (needed if the video has speech). */
     captions: opt(
-      z.string().regex(/^\/videos\/[\w\-./]+\.vtt$/i, 'must be a .vtt file in /videos/'),
+      z
+        .string()
+        .regex(
+          /^\/(?:videos|images)\/[\w\-./]+\.vtt$/i,
+          'must be a .vtt file in /videos/ or /images/',
+        ),
     ),
   }),
 });

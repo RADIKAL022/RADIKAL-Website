@@ -12,17 +12,33 @@
   --rk-cream: #fffaf1;
 }
 
-/* Top navigation (Contents / Media) and the collection list on the left. */
+/*
+ * Top navigation (Contents / Media) and the collection list on the left. Every sidebar link's
+ * class name mentions "sidebarNavLinkActive" (emotion composes the active style into all of
+ * them), so the current one is found by Decap's real marker, `.sidebar-active`.
+ */
 [class*='-AppHeaderNavLink'][class*='buttonActive'],
 [class*='-AppHeaderNavLink']:hover,
-[class*='-SidebarNavLink']:hover,
-[class*='-sidebarNavLinkActive'] {
+[class*='-SidebarNavLink']:hover {
   color: var(--rk-moss) !important;
 }
 
-[class*='-sidebarNavLinkActive'] {
+[class*='-SidebarNavLink'] {
+  border-left-color: transparent !important;
+  background-color: transparent !important;
+  color: #4b5a4e !important;
+}
+
+[class*='-SidebarNavLink']:hover {
+  background-color: #f3f6f1 !important;
+}
+
+[class*='-SidebarNavLink'].sidebar-active,
+[class*='-SidebarNavLink'][aria-current='page'] {
   border-left-color: var(--rk-moss) !important;
   background-color: var(--rk-mint) !important;
+  color: var(--rk-forest) !important;
+  font-weight: 600;
 }
 
 /* Primary actions: "Quick add", "New page", "Add section". */
@@ -73,4 +89,167 @@
   100% {
     box-shadow: 0 0 0 4px transparent;
   }
+}
+
+/*
+ * Calmer form (the editor's left pane): plain labels above rounded, light-bordered fields, soft
+ * group bars and more air, closer to the site builders editors already know. Decap draws grey
+ * tab-shaped uppercase labels and 1.6 px frames around every group by default.
+ */
+[class*='-EditorContainer'] {
+  background-color: #f6f7f4 !important;
+}
+
+[class*='-ControlPaneContainer'] {
+  padding: 8px 24px 48px !important;
+}
+
+[class*='-ControlContainer'] {
+  margin-top: 28px !important;
+}
+
+[class*='-FieldLabel'] {
+  padding: 0 0 6px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--rk-forest) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+[class*='-ControlContainer']:focus-within > [class*='-ControlTopbar'] [class*='-FieldLabel'] {
+  color: var(--rk-moss) !important;
+}
+
+[class*='-ControlHint'] {
+  color: #5c6b5f !important;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+}
+
+/*
+ * Text fields, and the frame Decap draws around groups (objects, lists, rich text, selects).
+ * Dropdowns (react-select) contain their own text input for typing to filter: it must stay
+ * borderless, hence the `:not(...)`.
+ */
+[class*='-ControlPaneContainer'] input[type='text']:not([class*='-container'] input),
+[class*='-ControlPaneContainer'] textarea,
+[class*='-ControlContainer'] > [class*='-ControlTopbar'] + div {
+  border: 1px solid #d5dbd2 !important;
+  border-radius: 8px !important;
+}
+
+[class*='-ControlPaneContainer'] input[type='text']:not([class*='-container'] input),
+[class*='-ControlPaneContainer'] textarea {
+  padding: 12px 14px !important;
+  color: var(--rk-forest) !important;
+}
+
+[class*='-ControlPaneContainer'] input[type='text']:not([class*='-container'] input):focus,
+[class*='-ControlPaneContainer'] textarea:focus,
+[class*='-ControlContainer'] > [class*='-ControlTopbar'] + div:focus-within {
+  border-color: var(--rk-moss) !important;
+  box-shadow: 0 0 0 3px var(--rk-mint) !important;
+}
+
+/* Group bars ("Search engines and sharing", each section, each post) and their summaries. */
+[class*='-TopBarContainer'],
+[class*='-StyledListItemTopBar'],
+[class*='-NestedObjectLabel'] {
+  background-color: #eef2ec !important;
+  color: var(--rk-forest) !important;
+}
+
+[class*='-TopBarContainer'] {
+  border-radius: 8px 8px 0 0 !important;
+}
+
+[class*='-StyledListItemTopBar'] {
+  border-radius: 8px 8px 0 0 !important;
+}
+
+[class*='-NestedObjectLabel'] {
+  border-radius: 0 0 8px 8px !important;
+  font-weight: 600;
+}
+
+[class*='-SortableListItem'] {
+  margin-bottom: 12px !important;
+}
+
+/* Dropdowns (react-select): one rounded box, the brand colour for the highlighted choice. */
+[class*='-ControlPaneContainer'] [class*='-container'] input {
+  border: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+[class*='-ControlPaneContainer'] [class*='-control'] {
+  min-height: 46px;
+  border: 0 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+[class*='-ControlPaneContainer'] [class*='-singleValue'] {
+  color: var(--rk-forest) !important;
+}
+
+[class*='-ControlPaneContainer'] [class*='-menu'] {
+  overflow: hidden;
+  border-radius: 8px !important;
+}
+
+/* The keyboard-focused option keeps react-select's own highlight (it has no stable marker). */
+[class*='-ControlPaneContainer'] [class*='-option']:hover {
+  background-color: #eef4eb !important;
+}
+
+[class*='-ControlPaneContainer'] [class*='-option'][aria-selected='true'] {
+  background-color: var(--rk-mint) !important;
+  color: var(--rk-forest) !important;
+  font-weight: 600;
+}
+
+/*
+ * Rich text (Markdown) fields: one rounded box with a soft toolbar on top. Decap nests a second
+ * bordered box inside (it darkens when focused), which looked like a box within a box.
+ */
+.cms-editor-visual,
+.cms-editor-raw {
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.cms-editor-visual [class*='-ToolbarContainer'],
+.cms-editor-raw [class*='-ToolbarContainer'] {
+  border-bottom: 1px solid #e3e8e0 !important;
+  border-radius: 0 !important;
+  background-color: #f3f6f1 !important;
+}
+
+.cms-editor-visual [class*='-EditorControlBar'] + div,
+.cms-editor-raw [class*='-EditorControlBar'] + div {
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+
+[class*='-StyledToolbarButton']:hover {
+  color: var(--rk-moss) !important;
+}
+
+/* "Add Component" only appears in Markdown mode and has nothing to insert here: hide it. */
+[class*='-ToolbarDropdownWrapper']:has(button[title='Add Component']) {
+  display: none !important;
+}
+
+/* Rich Text / Markdown switch: grey when off, the brand green when on (it was blue both ways). */
+[class*='-ToolbarToggle'][role='switch'] [class*='-ToggleBackground'] {
+  background-color: #c5cec2 !important;
+}
+
+[class*='-ToolbarToggle'][role='switch'][aria-checked='true'] [class*='-ToggleBackground'] {
+  background-color: var(--rk-moss) !important;
 }

@@ -1,14 +1,24 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { type MouseEvent as ReactMouseEvent, useEffect, useRef, useState } from 'react';
 
 import { SectionRenderer } from '@/components/sections/SectionRenderer';
 import { SECTION_BLOCKS } from '@/lib/cms/sections';
 import { describeIssues } from '@/lib/content/parse';
 import { pageSchema } from '@/lib/content/schemas';
-import type { EditSectionMessage, PreviewReadyMessage } from '@/lib/preview/protocol';
+import {
+  type FieldTarget,
+  findImageField,
+  findTextField,
+  imagePathFromSrc,
+} from '@/lib/preview/match';
+import type {
+  EditFieldMessage,
+  EditSectionMessage,
+  PreviewReadyMessage,
+} from '@/lib/preview/protocol';
 import { isEditorMessage } from '@/lib/preview/protocol';
-import type { Page, Site } from '@/types/content';
+import type { Page, Section, Site } from '@/types/content';
 
 interface LivePreviewProps {
   site: Site;
@@ -16,12 +26,16 @@ interface LivePreviewProps {
   origin: string;
 }
 
+/** Elements an editor can point at; hovering one outlines it (see `globals.css`). */
+const PICKABLE = 'h1,h2,h3,h4,h5,p,li,blockquote,img,a,button,figcaption,span';
+
 /**
  * The CMS live preview: renders the entry being edited with the real section components (inside
- * the real header and footer), updated on every keystroke. Each section gets an "Edit" overlay;
- * clicking it opens that section's fields in the editor, like selecting an element in a visual
- * page builder. Content is validated with the same schema as the build; while a field is
- * incomplete the last valid version stays on screen with a note saying what to fix.
+ * the real header and footer), updated on every keystroke. Like a page builder, pointing at any
+ * heading, paragraph, button or picture outlines it, and clicking it opens that exact field in
+ * the editor; each section also has an "Edit section" button (also reachable by keyboard).
+ * Content is validated with the same schema as the build; while a field is incomplete the last
+ * valid version stays on screen with a note saying what to fix.
  */
 export function LivePreview({ site, origin }: LivePreviewProps) {
   const [page, setPage] = useState<Page | null>(null);
@@ -29,6 +43,7 @@ export function LivePreview({ site, origin }: LivePreviewProps) {
   const [assets, setAssets] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<number | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const pickedRef = useRef<Element | null>(null);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent<unknown>) => {
@@ -70,10 +85,25 @@ export function LivePreview({ site, origin }: LivePreviewProps) {
     swapUnsavedImages(rootRef.current, assets);
   });
 
-  const edit = (index: number) => {
-    setSelected(index);
-    const message: EditSectionMessage = { type: 'radikal:edit-section', index };
+  const send = (message: EditSectionMessage | EditFieldMessage) => {
+    setSelected(message.index);
     window.top?.postMessage(message, window.location.origin);
+  };
+
+  /** A click anywhere in a section: open the clicked element's field, or the whole section. */
+  const pick = (event: ReactMouseEvent<HTMLElement>, section: Section, index: number) => {
+    if (!(event.target instanceof Element) || event.target.closest('[data-preview-edit]')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const found = locate(event.target, event.currentTarget, section);
+    pickedRef.current?.removeAttribute('data-preview-picked');
+    pickedRef.current = found?.element ?? null;
+    found?.element.setAttribute('data-preview-picked', '');
+    send(
+      found
+        ? { type: 'radikal:edit-field', index, field: found.field }
+        : { type: 'radikal:edit-section', index },
+    );
   };
 
   if (!page) {
@@ -90,22 +120,25 @@ export function LivePreview({ site, origin }: LivePreviewProps) {
         sections={page.sections}
         context={{ site, pageUrl: origin }}
         wrap={(rendered, section, index) => (
-          <div data-preview-section={index} className="group/edit relative">
+          // Clicks are a pointer shortcut (capture phase); keyboard users get the section button.
+          <div
+            data-preview-section={index}
+            onClickCapture={(event) => {
+              pick(event, section, index);
+            }}
+            className={`group/edit relative ${selected === index ? 'outline-4 -outline-offset-4 outline-moss' : ''}`}
+          >
             {rendered}
+            {/* Large on purpose: the editor shows the page scaled down to fit beside the form. */}
             <button
               type="button"
+              data-preview-edit
               onClick={() => {
-                edit(index);
+                send({ type: 'radikal:edit-section', index });
               }}
-              aria-label={`Edit section ${String(index + 1)}: ${sectionLabel(section.type)}`}
-              className={`absolute inset-0 z-10 cursor-pointer -outline-offset-8 outline-moss outline-dashed hover:outline-4 focus-visible:outline-4 ${selected === index ? 'outline-8 outline-solid' : 'outline-0'}`}
+              className={`absolute top-6 left-6 z-20 rounded-control bg-moss px-5 py-3 text-h3 text-cream shadow-lg transition-opacity group-hover/edit:opacity-100 focus-visible:opacity-100 ${selected === index ? 'opacity-100' : 'opacity-0'}`}
             >
-              {/* Large on purpose: the editor shows the page scaled down to fit beside the form. */}
-              <span
-                className={`absolute top-6 left-6 rounded-control bg-moss px-5 py-3 text-h3 text-cream shadow-lg transition-opacity group-hover/edit:opacity-100 ${selected === index ? 'opacity-100' : 'opacity-0'}`}
-              >
-                ✎ Edit · {sectionLabel(section.type)}
-              </span>
+              ✎ Edit section · {sectionLabel(section.type)}
             </button>
           </div>
         )}
@@ -117,6 +150,47 @@ export function LivePreview({ site, origin }: LivePreviewProps) {
       ) : null}
     </div>
   );
+}
+
+/**
+ * The field behind the clicked element: walks up from the click target to the section, trying
+ * each picture and text element on the way, so a click on a word inside a link finds the link's
+ * label and a click beside a picture inside a tile finds the picture.
+ */
+function locate(
+  target: Element,
+  sectionElement: Element,
+  section: Section,
+): { element: Element; field: FieldTarget } | null {
+  for (let el: Element | null = target; el && el !== sectionElement; el = el.parentElement) {
+    const image = el instanceof HTMLImageElement ? el : onlyImageIn(el);
+    if (image) {
+      const path = image.dataset.previewPath ?? imagePathFromSrc(image.src, location.href);
+      const field = path ? findImageField(section, path) : null;
+      if (field) return { element: image, field };
+    }
+    if (el.matches(PICKABLE)) {
+      const field = findTextField(section, visibleText(el));
+      if (field) return { element: el, field };
+    }
+  }
+  return null;
+}
+
+/** The single picture inside a small element (a post tile, a card image frame), if any. */
+function onlyImageIn(el: Element): HTMLImageElement | null {
+  const images = el.querySelectorAll('img');
+  return images.length === 1 && !el.textContent.trim() ? (images[0] ?? null) : null;
+}
+
+/** Text a sighted visitor sees: screen-reader-only text excluded. */
+function visibleText(el: Element): string {
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let text = '';
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.parentElement?.closest('.sr-only')) text += node.textContent ?? '';
+  }
+  return text;
 }
 
 function IssueList({ issues }: { issues: string[] }) {
@@ -133,7 +207,7 @@ function IssueList({ issues }: { issues: string[] }) {
 }
 
 /** "Text block (with optional photo and button)" → "Text block". */
-function sectionLabel(type: Page['sections'][number]['type']): string {
+function sectionLabel(type: Section['type']): string {
   return SECTION_BLOCKS[type].label.split(' (')[0] ?? type;
 }
 
@@ -147,16 +221,17 @@ function readablePath(line: string): string {
     .replace(/\[(\d+)\]/g, (_, index: string) => ` ${String(Number(index) + 1)}`);
 }
 
-/** Points images whose file is not uploaded yet at the editor's local (blob:) copy. */
+/**
+ * Points images whose file is not uploaded yet at the editor's local (blob:) copy, remembering
+ * the real path so a click still finds the field.
+ */
 function swapUnsavedImages(root: HTMLElement | null, assets: Record<string, string>): void {
   if (!root || Object.keys(assets).length === 0) return;
   for (const image of root.querySelectorAll('img')) {
-    const raw = image.getAttribute('src') ?? '';
-    const path = raw.startsWith('/_next/image')
-      ? new URL(raw, window.location.href).searchParams.get('url')
-      : raw;
+    const path = image.dataset.previewPath ?? imagePathFromSrc(image.src, location.href);
     const local = path ? assets[path] : undefined;
-    if (local && image.src !== local) {
+    if (path && local && image.src !== local) {
+      image.dataset.previewPath = path;
       image.removeAttribute('srcset');
       image.src = local;
     }

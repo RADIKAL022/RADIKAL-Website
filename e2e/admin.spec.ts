@@ -133,13 +133,19 @@ test('live preview shows the real page, follows edits and opens a clicked sectio
   await expect(live.locator('h1')).toHaveText('Questions', { timeout: 30_000 });
   await expect(live.locator('body > header')).toHaveCount(1);
 
-  // Clicking a section in the preview opens and highlights its fields in the editor.
-  await live.getByRole('button', { name: /^Edit section 1:/ }).click();
+  // "Edit section" opens and highlights that section's fields in the editor.
+  await live
+    .getByRole('button', { name: /Edit section/ })
+    .first()
+    .click();
   await expect(page.locator('.rk-flash')).toHaveCount(1);
 
-  // Typing updates the preview straight away (nothing is published).
+  // Clicking a piece of text opens that exact field and puts the cursor in it.
+  await live.locator('h1').click();
   const field = page.getByLabel('Heading', { exact: true }).first();
-  await expect(field).toBeVisible();
+  await expect(field).toBeFocused();
+
+  // Typing updates the preview straight away (nothing is published).
   await field.fill('Questions (live)');
   await expect(live.locator('h1')).toHaveText('Questions (live)');
 });

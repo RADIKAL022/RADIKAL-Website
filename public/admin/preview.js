@@ -5,8 +5,9 @@
  * - The preview pane shows the REAL page (`/cms-preview`, rendered by the site's own components,
  *   header and footer included), updated as the editor types.
  * - Desktop / Mobile switch: the page is laid out at 1280 px (scaled to fit) or at phone width.
- * - Click any section in the preview to open its fields in the editor; clicking into a section's
- *   fields highlights it in the preview.
+ * - Click any heading, paragraph, button or picture in the preview to open that exact field in
+ *   the form (its group is expanded, it is scrolled into view, focused and flashes); "Edit
+ *   section" opens a whole section. Clicking into a section's fields frames it in the preview.
  *
  * Plain browser script (no build step) using the `CMS`, `h` and `createClass` globals Decap
  * provides. Message types must match `src/lib/preview/protocol.ts`. Every message is sent to and
@@ -180,37 +181,136 @@
     return Boolean(field && /** @type {HTMLElement} */ (field).offsetParent);
   }
 
-  function openSection(index) {
+  const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
+  const visible = (/** @type {Element} */ el) => el.getClientRects().length > 0;
+
+  /** Restarts the green flash on `el` so the eye finds it. */
+  function flash(el) {
+    el.classList.remove('rk-flash');
+    void (/** @type {HTMLElement} */ (el).offsetWidth); // restart the animation
+    el.classList.add('rk-flash');
+  }
+
+  /** Opens section `index` in the form (expanding the list and the item) and returns it. */
+  async function openSection(index) {
     let { control, items } = sectionItems();
-    if (!control) return;
+    if (!control) return null;
     // The whole list may be collapsed: expand it first.
-    if (
-      items.length === 0 ||
-      !items[index] ||
-      !(/** @type {HTMLElement} */ (items[index]).offsetParent)
-    ) {
+    if (!items[index] || !visible(items[index])) {
       const expand = control.querySelector('button[aria-label="Expand"]');
       if (expand) /** @type {HTMLElement} */ (expand).click();
+      await wait(80);
       items = sectionItems().items;
     }
     const item = /** @type {HTMLElement | undefined} */ (items[index]);
-    if (!item) return;
+    if (!item) return null;
     if (!isOpen(item)) {
       const toggle = item.querySelector('[class*="-StyledListItemTopBar"] button');
       if (toggle) /** @type {HTMLElement} */ (toggle).click();
+      await wait(80);
     }
-    window.setTimeout(() => {
+    return item;
+  }
+
+  /** Same rule as `normalise` in src/lib/preview/match.ts. */
+  function normalise(text) {
+    return String(text || '')
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
+
+  /** The input, text area, rich-text editor or picture that holds `field` inside `item`. */
+  function findControl(item, field) {
+    if (field.kind === 'image') {
+      const image = Array.from(item.querySelectorAll('img')).find((img) => {
+        const src = img.getAttribute('src') || '';
+        return src === field.value || decodeURIComponent(src).endsWith(field.value);
+      });
+      return image ? image.closest('[class*="-ControlContainer"]') : null;
+    }
+    const inputs = Array.from(
+      item.querySelectorAll('input[type="text"], input:not([type]), textarea'),
+    );
+    const exact = inputs.find(
+      (input) => /** @type {HTMLInputElement} */ (input).value === field.value,
+    );
+    if (exact) return exact;
+    // Rich-text (Markdown) fields show formatted text: compare the visible words.
+    const words = normalise(field.plain).slice(0, 60);
+    if (!words) return null;
+    return (
+      Array.from(item.querySelectorAll('[contenteditable="true"]')).find((editor) =>
+        normalise(editor.textContent).includes(words),
+      ) || null
+    );
+  }
+
+  /**
+   * Decap keeps the fields of collapsed groups in the page but hides them. Opens, from the
+   * outside in, each collapsed group around `el` by clicking its toggle.
+   */
+  async function reveal(el) {
+    for (let round = 0; round < 8 && !visible(el); round += 1) {
+      let hidden = el;
+      while (hidden.parentElement && !visible(hidden.parentElement)) hidden = hidden.parentElement;
+      const parent = hidden.parentElement;
+      if (!parent) return;
+      const toggles = Array.from(
+        parent.querySelectorAll(
+          'button[aria-label="Expand"], [class*="-StyledListItemTopBar"] > button:first-child',
+        ),
+      ).filter(
+        (button) =>
+          visible(button) &&
+          Boolean(button.compareDocumentPosition(hidden) & Node.DOCUMENT_POSITION_FOLLOWING),
+      );
+      const toggle = toggles[toggles.length - 1];
+      if (!toggle) return;
+      /** @type {HTMLElement} */ (toggle).click();
+      await wait(80);
+    }
+  }
+
+  async function editSection(index) {
+    const item = await openSection(index);
+    if (!item) return;
+    item.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    flash(item);
+  }
+
+  async function editField(index, field) {
+    const item = await openSection(index);
+    if (!item) return;
+    let control = findControl(item, field);
+    // Collapsed lists (e.g. posts) do not render their items at all: open the collapsed groups
+    // of this section one at a time until the field appears.
+    for (let round = 0; !control && round < 12; round += 1) {
+      const expand = Array.from(item.querySelectorAll('button[aria-label="Expand"]')).find(visible);
+      if (!expand) break;
+      /** @type {HTMLElement} */ (expand).click();
+      await wait(80);
+      control = findControl(item, field);
+    }
+    if (!control) {
       item.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      item.classList.remove('rk-flash');
-      void item.offsetWidth; // restart the highlight animation
-      item.classList.add('rk-flash');
-    }, 60);
+      flash(item);
+      return;
+    }
+    await reveal(control);
+    const box = control.closest('[class*="-ControlContainer"]') || control;
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    flash(box);
+    if (field.kind === 'text') /** @type {HTMLElement} */ (control).focus({ preventScroll: true });
   }
 
   window.addEventListener('message', (event) => {
     const data = event.data;
-    if (event.origin !== ORIGIN || !data || data.type !== 'radikal:edit-section') return;
-    if (typeof data.index === 'number') openSection(data.index);
+    if (event.origin !== ORIGIN || !data || typeof data.index !== 'number') return;
+    if (data.type === 'radikal:edit-section') void editSection(data.index);
+    if (data.type === 'radikal:edit-field' && data.field) void editField(data.index, data.field);
   });
 
   let lastFocused = -1;

@@ -305,6 +305,8 @@ export const SECTION_BLOCKS: Readonly<Record<SectionType, CmsSectionType>> = {
       hint: 'e.g. Load More',
     }),
   ]),
+  // No field-level media_folder anywhere: once any field in a collection has one, Decap's picker
+  // for that entry lists only those folders, and every image field showed "No assets found".
   video: block('video', 'Video', '{{fields.heading}}', [
     stringField('heading', 'Heading', { required: false, max: 160 }),
     markdownField('body', 'Text', { required: false, max: 1500 }),
@@ -319,8 +321,6 @@ export const SECTION_BLOCKS: Readonly<Record<SectionType, CmsSectionType>> = {
           label: 'Video file (MP4)',
           widget: 'file',
           choose_url: false,
-          media_folder: '/public/videos',
-          public_folder: '/videos',
           hint: 'Keep videos short and under 20 MB so the page stays fast.',
         },
         imageField('poster', 'Cover image shown before the video plays'),
@@ -331,8 +331,6 @@ export const SECTION_BLOCKS: Readonly<Record<SectionType, CmsSectionType>> = {
           widget: 'file',
           required: false,
           choose_url: false,
-          media_folder: '/public/videos',
-          public_folder: '/videos',
           hint: 'Needed if people speak in the video, so deaf and hard-of-hearing visitors can follow.',
         },
       ],

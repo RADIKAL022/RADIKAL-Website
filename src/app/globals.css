@@ -35,7 +35,7 @@
   --text-h1: clamp(2.5rem, 1.6rem + 4vw, 4.75rem);
   --text-h1--line-height: 1.04;
   /* Sized so a short phrase ("Invest in Women") fits on one line, like the Wix fit-text. */
-  --text-statement: clamp(2rem, 9.5vw, 8.5rem);
+  --text-statement: clamp(2rem, 9vw, 9rem);
   --text-statement--line-height: 1;
   --text-statement--letter-spacing: -0.04em;
 
@@ -126,4 +126,38 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/*
+ * CMS live preview only (/cms-preview): the element under the pointer is outlined (only the
+ * innermost pickable one), and the clicked element stays outlined while its field is edited.
+ * Thick on purpose: the editor shows the page at about 40% to fit beside the form.
+ */
+[data-preview-section] {
+  cursor: pointer;
+}
+
+[data-preview-section]
+  :is(h1, h2, h3, h4, h5, p, li, blockquote, a, button, figcaption):hover:not(
+    :has(:is(h1, h2, h3, h4, h5, p, li, blockquote, img, a, button, figcaption):hover)
+  ) {
+  outline: 6px dashed var(--color-moss);
+  outline-offset: 8px;
+}
+
+/* Pictures sit in frames that clip their edges, so their outline is drawn inside. */
+[data-preview-section] img:hover {
+  outline: 12px solid var(--color-moss);
+  outline-offset: -12px;
+  filter: brightness(0.85);
+}
+
+[data-preview-picked] {
+  outline: 6px solid var(--color-moss);
+  outline-offset: 8px;
+}
+
+img[data-preview-picked] {
+  outline-width: 12px;
+  outline-offset: -12px;
 }

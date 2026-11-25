@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
 import { SmartLink } from '@/components/ui/SmartLink';
+import { DIALOG_MOTION, staggerDelay } from '@/lib/design/motion';
 import type { MenuItem } from '@/types/content';
 
 interface MainMenuProps {
@@ -18,7 +19,8 @@ const linkClass =
 /**
  * Full-screen site menu (the old site used a "Menu" button on every screen size).
  * Built on the native <dialog>: focus moves into the menu, is trapped while open, Escape closes
- * it, and focus returns to the Menu button afterwards.
+ * it, and focus returns to the Menu button afterwards. The panel fades and slides in and out,
+ * and the links rise one after another.
  */
 export function MainMenu({ items, labels }: MainMenuProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -51,7 +53,7 @@ export function MainMenu({ items, labels }: MainMenuProps) {
         ref={dialogRef}
         id="site-menu"
         aria-label={labels.nav}
-        className="m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-forest p-0 text-cream backdrop:bg-forest/60"
+        className={`m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-forest p-0 text-cream backdrop:bg-forest/60 ${DIALOG_MOTION} -translate-y-4 open:translate-y-0 starting:open:-translate-y-4`}
       >
         <div className="mx-auto flex max-w-content flex-col gap-10 px-4 py-6 sm:px-6 lg:px-8">
           <div className="flex justify-start">
@@ -68,8 +70,12 @@ export function MainMenu({ items, labels }: MainMenuProps) {
           </div>
           <nav aria-label={labels.nav}>
             <ul className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
-              {items.map((item) => (
-                <li key={item.label} className="flex flex-col gap-3">
+              {items.map((item, index) => (
+                <li
+                  key={item.label}
+                  className="flex flex-col gap-3 motion-safe:animate-rise"
+                  style={staggerDelay(index + 1)}
+                >
                   {item.href ? (
                     <MenuLink
                       href={item.href}

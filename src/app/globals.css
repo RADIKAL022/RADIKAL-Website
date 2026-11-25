@@ -34,14 +34,30 @@
   --text-h2--line-height: 1.12;
   --text-h1: clamp(2.5rem, 1.6rem + 4vw, 4.75rem);
   --text-h1--line-height: 1.04;
-  --text-statement: clamp(2.75rem, 1rem + 8vw, 8.5rem);
-  --text-statement--line-height: 0.95;
+  /* Sized so a short phrase ("Invest in Women") fits on one line, like the Wix fit-text. */
+  --text-statement: clamp(2rem, 9.5vw, 8.5rem);
+  --text-statement--line-height: 1;
+  --text-statement--letter-spacing: -0.04em;
 
   /* Layout */
   --container-content: 75rem;
   --container-prose: 46rem;
   --radius-control: 0.125rem;
   --radius-card: 0.375rem;
+
+  /* Motion (switched off for visitors who ask for reduced motion, see below) */
+  --animate-rise: rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 1.5rem;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
 }
 
 @layer base {
@@ -67,6 +83,8 @@
   h4 {
     font-family: var(--font-display);
     font-weight: 300;
+    /* Fraunces "120pt" optical size: the thin, high-contrast cut of the old site. */
+    font-variation-settings: 'opsz' 120;
     text-wrap: balance;
   }
 

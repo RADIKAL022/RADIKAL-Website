@@ -12,7 +12,7 @@ interface HeadingProps {
 }
 
 const SIZES = {
-  statement: 'text-statement uppercase tracking-tight',
+  statement: 'text-statement uppercase',
   h1: 'text-h1',
   h2: 'text-h2',
   h3: 'text-h3',

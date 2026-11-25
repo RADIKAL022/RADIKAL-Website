@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
   },
   images: {
     formats: ['image/avif', 'image/webp'],
+    // Photos are served at quality 60: visually clean in AVIF/WebP, ~30% lighter than the default 75.
+    qualities: [60],
     // Content images are large originals; cap generated widths to what layouts need.
     deviceSizes: [360, 640, 828, 1080, 1280, 1600, 1920],
     imageSizes: [64, 128, 256, 384],

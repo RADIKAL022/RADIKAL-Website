@@ -1,3 +1,5 @@
+import { getImageProps } from 'next/image';
+
 import { Container } from '@/components/ui/Container';
 import { Heading } from '@/components/ui/Heading';
 import { Markdown } from '@/components/ui/Markdown';
@@ -8,6 +10,13 @@ import type { SectionProps } from './types';
 /** Heading and text beside a self-hosted video (no autoplay; plays only when asked). */
 export function Video({ section, headingLevel, headingId }: SectionProps<'video'>) {
   const { video, tone } = section;
+  // Serve the poster through the image optimiser (AVIF/WebP, resized) instead of the original file.
+  const poster = getImageProps({
+    src: video.poster.src,
+    alt: video.poster.alt,
+    width: 320,
+    height: 320,
+  }).props.src;
   return (
     <Section
       tone={tone}
@@ -29,7 +38,7 @@ export function Video({ section, headingLevel, headingId }: SectionProps<'video'
           controls
           playsInline
           preload="none"
-          poster={video.poster.src}
+          poster={poster}
           aria-label={video.label}
           className="aspect-square w-full rounded-card bg-forest object-cover"
         >

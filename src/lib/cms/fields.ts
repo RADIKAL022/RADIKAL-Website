@@ -172,7 +172,7 @@ export function toneField(): CmsField {
 export function anchorField(): CmsField {
   return {
     name: 'anchor',
-    label: 'Section anchor (optional)',
+    label: 'Section anchor',
     widget: 'string',
     required: false,
     pattern: ['^[a-z0-9-]*$', 'Use lowercase letters, numbers and dashes only'],

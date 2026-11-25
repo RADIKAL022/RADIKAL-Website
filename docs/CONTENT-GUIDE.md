@@ -45,6 +45,27 @@ collaborator.
    helps Google. Never leave it as a file name like "IMG_2720.jpg".
 4. **Publish → Publish now**.
 
+## See your changes while you type
+
+The right half of the editor is a **live preview** of the page in the site's colours, section by
+section (the small grey label shows each section's type). It is a close approximation: the exact
+layout appears on the website after publishing. Hide or show it with the eye button at the top,
+and use **View Live** (top right) to open the published page.
+
+## Add a new page
+
+1. **Pages** → **New page** (top right).
+2. Type the **Page name**, e.g. "Our Team". It also sets the address: `/our-team`.
+3. Open **Search engines and sharing** and fill in the title and description.
+4. The page starts with one **Hero** section: write its heading (it becomes the page title) and
+   add more sections with **Add section**.
+5. **Publish → Publish now**. Then add the page to the menu: **Site settings → Main menu**, add a
+   link with the address (e.g. `/our-team`), publish.
+
+Pages cannot be deleted from the editor (so nothing disappears by accident); ask your developer.
+Use the **Filter** button on the Pages list to see which pages are hidden from search engines,
+and **Sort by** to sort them by name.
+
 ## Add, remove or reorder sections
 
 - **Reorder:** drag a section bar up or down by its handle (the dotted grip on the bar).
@@ -73,6 +94,24 @@ A button has **Text** and **Link to**:
 - a section on a page: `/fund-our-initiatives#makaya`
 - another website: starts with `https://`
 - an email: `mailto:info@radikal.co`
+
+## Podcast posts (The Rooting Project)
+
+The "Our Podcast" section (Home) and "Podcast" section (Take Action) look like the Instagram feed
+of _therootingproject_ on the old site, but the posts are copies you control: the site does not
+load anything from Instagram. To add a new post:
+
+1. **Pages** → **Home** → open the bar **Social account or podcast … Our Podcast**.
+2. Scroll to **Posts** → **Add post**. Upload the **Picture**, write its **Image description**,
+   paste the **Post text** (line breaks are kept) and type the **Date** as you want it shown
+   (e.g. "March 5, 2020").
+3. Drag the new post to the top of the list (newest first). Tick **Show large** on about one post
+   in five for the collage look.
+4. **Posts shown before "Load more"** sets how many appear before the button (5 today).
+5. **Publish → Publish now**, then do the same on **Take Action** (each page has its own copy).
+
+The **Follow** button goes to the Instagram profile; the link under the description is the
+podcast's Apple Podcasts page. Both are editable in the same section.
 
 ## Donation buttons
 

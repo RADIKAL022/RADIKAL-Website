@@ -47,12 +47,21 @@ contain` exists for diagrams and logos.
 - **Config generated at build time** (`scripts/generate-cms-config.ts` → `public/admin/config.yml`,
   git-ignored) from `GITHUB_REPO` and `NEXT_PUBLIC_SITE_URL`. The output is JSON, which is valid
   YAML, so no YAML library is needed. _Why:_ moving the repository or domain is a configuration
-  change. The page list is read from `content/pages`, so new pages appear automatically.
+  change.
 - **Field builders mirror the schemas** (`src/lib/cms/fields.ts`): same required flags, length
   limits (as patterns), URL rule. `src/lib/cms/config.test.ts` walks both trees and fails if any
   content value has no CMS field, or the CMS writes an unknown key.
-- **Files collections** (one entry per JSON file), simple publishing (no editorial workflow),
-  `local_backend: true` for editing without GitHub (`npm run cms:server`).
+- **Site settings is a files collection; Pages is a folder collection** over `content/pages`, so
+  editors can create pages (file name from the page name, starter Hero section), search, sort and
+  filter them. Deleting is disabled in the CMS: a missing page is a git operation, never a
+  mis-click. Simple publishing (no editorial workflow), `local_backend: true` for editing without
+  GitHub (`npm run admin`).
+- **Admin UX** (`public/admin`): a live preview template (`preview.js`, plain browser script on
+  Decap's `CMS`/`h` globals, styled by `preview.css` with the site palette) renders each section
+  generically from shared field names, so new section types preview without changes; `admin.css`
+  is a cosmetic brand layer keyed on Decap's emotion component labels (falls back to Decap's look
+  if a label changes); a branded loading screen covers the ~5 MB bundle download. No inline
+  scripts, so the admin CSP is unchanged.
 - These modules are executed directly by Node (built-in type stripping in Node 24), so they use relative
   imports with `.ts` extensions (`allowImportingTsExtensions`).
 

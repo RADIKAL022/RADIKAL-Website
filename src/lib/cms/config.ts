@@ -8,19 +8,12 @@ import {
 } from './fields.ts';
 import { SECTION_BLOCKS } from './sections.ts';
 
-export interface CmsPage {
-  slug: string;
-  title: string;
-}
-
 export interface CmsConfigInput {
   /** GitHub repository as `owner/name`. */
   repo: string;
   branch: string;
   /** Public origin, e.g. `https://radikal.co`. */
   siteUrl: string;
-  /** Every content page, in the order they should appear in the CMS. */
-  pages: readonly CmsPage[];
 }
 
 const REPO_PATTERN = /^[\w.-]+\/[\w.-]+$/;
@@ -30,7 +23,7 @@ const REPO_PATTERN = /^[\w.-]+\/[\w.-]+$/;
  * build time by `scripts/generate-cms-config.ts`, so the repository owner and domain live only
  * in environment variables.
  */
-export function buildCmsConfig({ repo, branch, siteUrl, pages }: CmsConfigInput) {
+export function buildCmsConfig({ repo, branch, siteUrl }: CmsConfigInput) {
   if (!REPO_PATTERN.test(repo)) {
     throw new Error(`GITHUB_REPO must look like "owner/name", got "${repo}"`);
   }
@@ -56,7 +49,8 @@ export function buildCmsConfig({ repo, branch, siteUrl, pages }: CmsConfigInput)
     media_folder: 'public/images',
     public_folder: '/images',
     slug: { encoding: 'ascii', clean_accents: true, sanitize_replacement: '-' },
-    collections: [siteCollection(), pagesCollection(pages)],
+    // A tuple, so each collection keeps its own shape (files vs folder) for callers and tests.
+    collections: [siteCollection(), pagesCollection()] as const,
   };
 }
 
@@ -78,20 +72,33 @@ function siteCollection() {
   };
 }
 
-function pagesCollection(pages: readonly CmsPage[]) {
+/**
+ * Pages are a folder collection: every JSON file in `content/pages` is a page, so editors can
+ * search, sort and filter them and create new pages (the file name, and so the URL, comes from
+ * the page name). Deleting is disabled in the CMS so a page cannot disappear by accident.
+ */
+function pagesCollection() {
   return {
     name: 'pages',
     label: 'Pages',
-    description: 'Every page of the website. Open one to edit its text and pictures.',
-    editor: { preview: false },
-    files: pages.map((page) => ({
-      name: page.slug,
-      label: page.title,
-      file: `content/pages/${page.slug}.json`,
-      format: 'json',
-      preview_path: page.slug === 'home' ? '/' : `/${page.slug}`,
-      fields: pageFields(),
-    })),
+    label_singular: 'page',
+    description:
+      'Every page of the website. Open one to edit it, or click "New page" to add one; then link it from Site settings → Main menu.',
+    folder: 'content/pages',
+    extension: 'json',
+    format: 'json',
+    create: true,
+    delete: false,
+    identifier_field: 'title',
+    slug: '{{slug}}',
+    summary: '{{title}}',
+    preview_path: '{{slug}}',
+    sortable_fields: ['title'],
+    view_filters: [
+      { label: 'Hidden from search engines', field: 'seo.noindex', pattern: true },
+      { label: 'Visible in search engines', field: 'seo.noindex', pattern: false },
+    ],
+    fields: pageFields(),
   };
 }
 
@@ -99,7 +106,7 @@ function pageFields(): CmsField[] {
   return [
     stringField('title', 'Page name', {
       max: 60,
-      hint: 'Short name used by search engines in the breadcrumb (e.g. "Our Story").',
+      hint: 'Short name used in the breadcrumb (e.g. "Our Story"). For a new page it also sets the address: "Our Story" becomes /our-story.',
     }),
     {
       name: 'seo',
@@ -115,7 +122,7 @@ function pageFields(): CmsField[] {
           max: 200,
           hint: 'One or two sentences, ideally 120 to 160 characters.',
         }),
-        imageField('image', 'Picture when shared on social media (optional)', {
+        imageField('image', 'Picture when shared on social media', {
           required: false,
           hint: 'Leave empty to use the default share picture from Site settings.',
         }),
@@ -137,6 +144,8 @@ function pageFields(): CmsField[] {
       collapsed: true,
       min: 1,
       hint: 'Drag sections to reorder them. Use "Add section" to add one.',
+      // A new page starts with a Hero, whose required heading becomes the page title (h1).
+      default: [{ type: 'hero', tone: 'cream' }],
       types: Object.values(SECTION_BLOCKS),
     },
   ];
@@ -171,7 +180,7 @@ function siteFields(): CmsField[] {
       max: 12,
       fields: [
         stringField('label', 'Text', { max: 60 }),
-        urlField('href', 'Link to (optional)', {
+        urlField('href', 'Link to', {
           required: false,
           hint: 'Leave empty if this item only groups the links below.',
         }),

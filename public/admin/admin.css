@@ -1,0 +1,60 @@
+/*
+ * RADIKAL brand layer for the Decap CMS interface: the site's greens instead of Decap's blue on
+ * active links, primary buttons and focus rings. Decap styles its components with emotion and
+ * labels each class with the component name (e.g. `css-1abc-SidebarNavLink`), which is what the
+ * selectors below match. Purely cosmetic: if a Decap update renames a component, that element
+ * simply falls back to Decap's default look.
+ */
+:root {
+  --rk-forest: #052812;
+  --rk-moss: #445d4a;
+  --rk-mint: #d4e9cf;
+  --rk-cream: #fffaf1;
+}
+
+/* Top navigation (Contents / Media) and the collection list on the left. */
+[class*='-AppHeaderNavLink'][class*='buttonActive'],
+[class*='-AppHeaderNavLink']:hover,
+[class*='-SidebarNavLink']:hover,
+[class*='-sidebarNavLinkActive'] {
+  color: var(--rk-moss) !important;
+}
+
+[class*='-sidebarNavLinkActive'] {
+  border-left-color: var(--rk-moss) !important;
+  background-color: var(--rk-mint) !important;
+}
+
+/* Primary actions: "Quick add", "New page", "Add section". */
+[class*='-AppHeaderQuickNewButton'],
+[class*='-CollectionTopNewButton'],
+[class*='-AddButton'] {
+  background-color: var(--rk-forest) !important;
+  color: var(--rk-cream) !important;
+}
+
+/* Links and picture buttons inside the editor. */
+[class*='-PreviewLink'],
+[class*='-ToolbarToggleLabel'],
+[class*='-ButtonRound'],
+[class*='-FileWidgetButton']:not([class*='-FileWidgetButtonRemove']) {
+  color: var(--rk-moss) !important;
+}
+
+[class*='-FileWidgetButton']:not([class*='-FileWidgetButtonRemove']) {
+  background-color: var(--rk-mint) !important;
+}
+
+/* Visible keyboard focus everywhere. */
+#nc-root :focus-visible {
+  outline: 3px solid var(--rk-moss) !important;
+  outline-offset: 2px;
+}
+
+/* Section titles in the page editor read like the site's headings. */
+[class*='-CollectionTopHeading'],
+[class*='-SidebarHeading'] {
+  font-family: Georgia, 'Times New Roman', serif !important;
+  font-weight: 400 !important;
+  color: var(--rk-forest) !important;
+}

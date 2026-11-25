@@ -12,6 +12,7 @@
   "scripts": {
     "cms:config": "node scripts/generate-cms-config.ts",
     "cms:server": "npx --yes decap-server@3.11.6",
+    "admin": "node scripts/admin-dev.ts",
     "predev": "npm run cms:config",
     "dev": "next dev",
     "prebuild": "npm run cms:config",

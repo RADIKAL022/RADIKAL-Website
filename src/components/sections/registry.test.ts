@@ -38,10 +38,6 @@ describe('buildCmsConfig', () => {
     repo: 'radikal/radikal-website',
     branch: 'main',
     siteUrl: 'https://radikal.co',
-    pages: [
-      { slug: 'home', title: 'Home' },
-      { slug: 'faq', title: 'FAQ' },
-    ],
   });
 
   it('uses the GitHub backend with the self-hosted auth endpoint', () => {
@@ -58,19 +54,23 @@ describe('buildCmsConfig', () => {
     expect(config.public_folder).toBe('/images');
   });
 
-  it('maps each page to its JSON file with a variable-type section list', () => {
+  it('treats every JSON file in content/pages as a page editors can add to', () => {
     const pages = config.collections[1];
-    expect(pages?.files.map((file) => file.file)).toEqual([
-      'content/pages/home.json',
-      'content/pages/faq.json',
-    ]);
-    const sections = pages?.files[0]?.fields.find((field) => field.name === 'sections');
+    expect(pages).toMatchObject({
+      folder: 'content/pages',
+      format: 'json',
+      extension: 'json',
+      create: true,
+      delete: false,
+      identifier_field: 'title',
+    });
+    const sections = pages.fields.find((field) => field.name === 'sections');
     expect(sections).toMatchObject({ widget: 'list', typeKey: 'type' });
   });
 
   it('rejects a malformed repository name', () => {
     expect(() =>
-      buildCmsConfig({ repo: 'not a repo', branch: 'main', siteUrl: 'https://x.y', pages: [] }),
+      buildCmsConfig({ repo: 'not a repo', branch: 'main', siteUrl: 'https://x.y' }),
     ).toThrow(/owner\/name/);
   });
 });

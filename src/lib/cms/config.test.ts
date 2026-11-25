@@ -60,19 +60,16 @@ const config = buildCmsConfig({
   repo: 'radikal/radikal-website',
   branch: 'main',
   siteUrl: 'https://radikal.co',
-  pages: [{ slug: 'home', title: 'Home' }],
 });
 
 describe('CMS fields cover the whole content model', () => {
   it('site settings: one CMS field per site.json value', () => {
-    const fields = config.collections[0]?.files[0]?.fields ?? [];
+    const fields = config.collections[0].files[0]?.fields ?? [];
     expect(cmsPaths(fields).sort()).toEqual(schemaPaths(siteSchema).sort());
   });
 
   it('pages: title and SEO fields match the page schema', () => {
-    const fields = (config.collections[1]?.files[0]?.fields ?? []).filter(
-      (field) => field.name !== 'sections',
-    );
+    const fields = config.collections[1].fields.filter((field) => field.name !== 'sections');
     const expected = schemaPaths(pageSchema).filter((path) => !path.startsWith('sections'));
     expect(cmsPaths(fields).sort()).toEqual(expected.sort());
   });

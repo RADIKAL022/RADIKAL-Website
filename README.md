@@ -30,11 +30,10 @@ cp .env.example .env.local   # optional locally; defaults work
 npm run dev                  # http://localhost:3000
 ```
 
-Edit content locally through the CMS, without GitHub:
+Edit content locally through the CMS, without GitHub (edits are saved to your working copy):
 
 ```bash
-npm run cms:server   # terminal 1: Decap local backend on :8081 (writes to your working copy)
-npm run dev          # terminal 2, then open http://localhost:3000/admin and click "Login"
+npm run admin        # Decap local backend (:8081) + dev server; open http://localhost:3000/admin, click "Login"
 ```
 
 ## Scripts
@@ -52,6 +51,7 @@ npm run dev          # terminal 2, then open http://localhost:3000/admin and cli
 | `npm run content:parity`          | Re-checks the old-site content against the JSON and rewrites `docs/CONTENT-PARITY.md`                |
 | `npm run cms:config`              | Writes `public/admin/config.yml` from environment variables                                          |
 | `npm run cms:server`              | Decap local backend for editing without GitHub                                                       |
+| `npm run admin`                   | `cms:server` and `dev` together: the local admin in one command                                      |
 | `npm run check`                   | Format, lint, types, unit tests and build in one go                                                  |
 
 ## Architecture at a glance
@@ -114,7 +114,7 @@ test/stubs/              Test-only stand-ins
 | `donation`      | Giving levels, give button, share links                                                |
 | `gallery`       | Photo grid with full-size viewer                                                       |
 | `faq`           | Questions and answers                                                                  |
-| `socialProfile` | Instagram account / podcast with buttons                                               |
+| `socialProfile` | Instagram-style profile: picture, bio, links, follow buttons, optional post grid       |
 | `video`         | Self-hosted video with poster and optional captions                                    |
 
 Text fields that need formatting use a small Markdown subset (bold, italic, links, lists),
@@ -124,10 +124,12 @@ must not be empty`, so the live site keeps the last good version.
 
 ### Add a new page
 
-1. Create `content/pages/<slug>.json` (copy a similar page; the first section must have a heading).
-2. Add it to the menu in `content/site.json` (or via the CMS: Site settings → Main menu).
-3. Commit. The page is statically generated, added to the sitemap and appears in the CMS
-   automatically (the CMS config lists every file in `content/pages`).
+Editors can do this in the CMS: **Pages → New page**. The page name sets the file name and URL
+("Our Team" → `content/pages/our-team.json` → `/our-team`), and a new page starts with a Hero
+section whose heading is required. Then link it from **Site settings → Main menu**. By hand:
+create `content/pages/<slug>.json` (copy a similar page; the first section must have a heading).
+Either way the page is statically generated and added to the sitemap automatically. Deleting
+pages is disabled in the CMS on purpose; remove the file in git to delete one.
 
 ### Add a new section type
 

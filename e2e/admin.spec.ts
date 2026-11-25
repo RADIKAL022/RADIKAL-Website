@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { expect, test } from '@playwright/test';
@@ -81,5 +81,38 @@ test('publishing from the CMS writes JSON the site accepts', async ({ page }) =>
     expect(result.data?.sections).toEqual(pageSchema.parse(JSON.parse(original)).sections);
   } finally {
     writeFileSync(file, original);
+  }
+});
+
+test('editor can create a new page, and the site accepts the file', async ({ page }) => {
+  const file = path.join(process.cwd(), 'content', 'pages', 'e2e-test-page.json');
+  try {
+    await page.goto('/admin#/collections/pages/new');
+    await page.getByRole('button', { name: /login/i }).click();
+    await page.getByLabel('Page name').fill('E2E Test Page', { timeout: 30_000 });
+
+    // Open the collapsed groups (search settings, the starter Hero section).
+    const expand = page.getByRole('button', { name: 'Expand' });
+    for (let i = 0; i < 5 && (await expand.count()) > 0; i += 1) {
+      await expand.first().click();
+    }
+    await page.getByLabel('Title in search results').fill('E2E test page');
+    await page.getByLabel('Description in search results').fill('Created by the e2e test.');
+    await page.getByLabel('Heading', { exact: true }).fill('A page made in the CMS');
+
+    await page.getByRole('button', { name: 'Publish' }).click();
+    await page.getByRole('menuitem', { name: 'Publish now' }).click();
+
+    // The file name (and so the URL) comes from the page name.
+    await expect.poll(() => existsSync(file), { timeout: 30_000 }).toBe(true);
+    const saved = JSON.parse(readFileSync(file, 'utf8')) as unknown;
+    const result = pageSchema.safeParse(saved);
+    expect(result.error?.issues ?? []).toEqual([]);
+    expect(result.data?.sections[0]).toMatchObject({
+      type: 'hero',
+      heading: 'A page made in the CMS',
+    });
+  } finally {
+    rmSync(file, { force: true });
   }
 });

@@ -17,15 +17,27 @@
     {
       "label": "Who We Are",
       "children": [
-        { "label": "Our Story", "href": "/our-story" },
-        { "label": "Our Values", "href": "/our-values" }
+        {
+          "label": "Our Story",
+          "href": "/our-story"
+        },
+        {
+          "label": "Our Values",
+          "href": "/our-values"
+        }
       ]
     },
     {
       "label": "What We Do",
       "children": [
-        { "label": "Our Solutions", "href": "/our-solutions" },
-        { "label": "Our Impact", "href": "/our-impact" }
+        {
+          "label": "Our Solutions",
+          "href": "/our-solutions"
+        },
+        {
+          "label": "Our Impact",
+          "href": "/our-impact"
+        }
       ]
     },
     {
@@ -37,13 +49,24 @@
       "label": "Our Initiatives",
       "href": "/our-initiatives",
       "children": [
-        { "label": "Hurricane Melissa Relief", "href": "/hurricane-melissa-relief" },
-        { "label": "Fund Our Initiatives", "href": "/fund-our-initiatives" }
+        {
+          "label": "Hurricane Melissa Relief",
+          "href": "/hurricane-melissa-relief"
+        },
+        {
+          "label": "Fund Our Initiatives",
+          "href": "/fund-our-initiatives"
+        }
       ]
     },
     {
       "label": "Join the Movement",
-      "children": [{ "label": "Take Action", "href": "/get-involved" }]
+      "children": [
+        {
+          "label": "Take Action",
+          "href": "/get-involved"
+        }
+      ]
     },
     {
       "label": "FAQ",
@@ -80,10 +103,22 @@
   ],
   "footer": {
     "legalLinks": [
-      { "label": "Privacy Policy", "href": "/privacy-policy" },
-      { "label": "Accessibility Statement", "href": "/accessibility-statement" },
-      { "label": "Terms & Conditions", "href": "/terms-and-conditions" },
-      { "label": "Refund Policy", "href": "/refund-policy" }
+      {
+        "label": "Privacy Policy",
+        "href": "/privacy-policy"
+      },
+      {
+        "label": "Accessibility Statement",
+        "href": "/accessibility-statement"
+      },
+      {
+        "label": "Terms & Conditions",
+        "href": "/terms-and-conditions"
+      },
+      {
+        "label": "Refund Policy",
+        "href": "/refund-policy"
+      }
     ],
     "copyright": "© 2035 by radikal.co."
   },
@@ -107,14 +142,17 @@
     "title": "Page not found",
     "heading": "Page not found",
     "body": "The page you are looking for does not exist or has moved.",
-    "button": { "label": "Home", "href": "/" }
+    "button": {
+      "label": "Home",
+      "href": "/"
+    }
   },
   "seo": {
     "titleTemplate": "%s | RADIKAL",
     "defaultTitle": "RADIKAL",
     "defaultDescription": "a pioneering social enterprise at the intersection of technology, food systems, and community empowerment.",
     "shareImage": {
-      "src": "/images/radikal-logo.png",
+      "src": "/images/radikal-share.png",
       "alt": "RADIKAL logo: a tree with deep roots"
     }
   }

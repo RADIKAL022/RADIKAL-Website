@@ -32,7 +32,7 @@ describe('buildPageMetadata', () => {
 
   it('falls back to the default share image for Open Graph and Twitter', () => {
     expect(metadata.openGraph?.images).toEqual([
-      { url: 'https://radikal.co/images/radikal-logo.png', alt: site.seo.shareImage.alt },
+      { url: 'https://radikal.co/images/radikal-share.png', alt: site.seo.shareImage.alt },
     ]);
     expect(metadata.twitter).toMatchObject({ card: 'summary_large_image' });
   });

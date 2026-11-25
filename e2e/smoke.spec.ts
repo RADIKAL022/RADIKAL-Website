@@ -187,3 +187,38 @@ test('no horizontal scrolling at 320px on any page', async ({ page }) => {
     expect(overflow, route).toBeLessThanOrEqual(0);
   }
 });
+
+for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+  test.describe(`motion (${reducedMotion})`, () => {
+    test.use({ reducedMotion });
+
+    test('menu links and newly loaded posts animate in', async ({ page }) => {
+      // Reduced motion still gets feedback, as a plain fade instead of a rise.
+      const expected = reducedMotion === 'reduce' ? 'fade' : 'rise';
+      const keyframesShipped = (name: string) =>
+        page.evaluate(
+          (keyframes) =>
+            [...document.styleSheets].some((sheet) =>
+              [...sheet.cssRules].some(
+                (rule) => rule instanceof CSSKeyframesRule && rule.name === keyframes,
+              ),
+            ),
+          name,
+        );
+
+      await page.goto('/get-involved');
+      expect(await keyframesShipped(expected)).toBe(true);
+
+      await page.getByRole('button', { name: 'Menu' }).click();
+      const link = page.locator('#site-menu li').first();
+      await expect(link).toHaveCSS('animation-name', expected);
+      await page.keyboard.press('Escape');
+
+      await page.getByRole('button', { name: 'Load More' }).click();
+      await expect(page.locator('section ul.grid > li').nth(5)).toHaveCSS(
+        'animation-name',
+        expected,
+      );
+    });
+  });
+}

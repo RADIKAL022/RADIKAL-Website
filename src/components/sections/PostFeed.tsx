@@ -55,7 +55,7 @@ export function PostFeed({
           <li
             key={post.image.src}
             className={
-              [post.large && 'col-span-2 row-span-2', index >= limit && 'motion-safe:animate-rise']
+              [post.large && 'col-span-2 row-span-2', index >= limit && 'animate-rise']
                 .filter(Boolean)
                 .join(' ') || undefined
             }

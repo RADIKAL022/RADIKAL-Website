@@ -1,8 +1,8 @@
 /**
  * Open / close animation for full-screen <dialog> overlays (menu, lightboxes): the dialog and its
  * backdrop fade, using `@starting-style` and discrete transitions so closing animates too.
- * Pure CSS: browsers without support simply show and hide instantly. The global
- * reduced-motion rule in `globals.css` turns it off for visitors who ask for less motion.
+ * Pure CSS: browsers without support simply show and hide instantly. A fade is not movement,
+ * so it also runs for visitors who ask for reduced motion; anything that slides is `motion-safe:`.
  */
 export const DIALOG_MOTION = [
   'opacity-0 transition-[opacity,translate,display,overlay] duration-300 ease-out transition-discrete',

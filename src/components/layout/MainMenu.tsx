@@ -53,7 +53,7 @@ export function MainMenu({ items, labels }: MainMenuProps) {
         ref={dialogRef}
         id="site-menu"
         aria-label={labels.nav}
-        className={`m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-forest p-0 text-cream backdrop:bg-forest/60 ${DIALOG_MOTION} -translate-y-4 open:translate-y-0 starting:open:-translate-y-4`}
+        className={`m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-forest p-0 text-cream backdrop:bg-forest/60 ${DIALOG_MOTION} motion-safe:-translate-y-4 motion-safe:open:translate-y-0 motion-safe:starting:open:-translate-y-4`}
       >
         <div className="mx-auto flex max-w-content flex-col gap-10 px-4 py-6 sm:px-6 lg:px-8">
           <div className="flex justify-start">
@@ -73,7 +73,7 @@ export function MainMenu({ items, labels }: MainMenuProps) {
               {items.map((item, index) => (
                 <li
                   key={item.label}
-                  className="flex flex-col gap-3 motion-safe:animate-rise"
+                  className="flex animate-rise flex-col gap-3"
                   style={staggerDelay(index + 1)}
                 >
                   {item.href ? (

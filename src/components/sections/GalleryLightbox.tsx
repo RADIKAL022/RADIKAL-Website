@@ -37,7 +37,7 @@ export function GalleryLightbox({ images, labels, eager }: GalleryLightboxProps)
                 sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                 preload={eager && index < 2}
                 fetchPriority={eager && index < 2 ? 'high' : undefined}
-                className="object-cover transition-transform duration-300 group-hover:scale-105"
+                className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
               />
             </button>
           </li>

@@ -115,6 +115,7 @@ export function SocialProfile({
                 close: ui.galleryClose,
                 previous: ui.galleryPrevious,
                 next: ui.galleryNext,
+                viewPost: ui.postLink,
               }}
               buttonClass={TONES[tone].button}
             />

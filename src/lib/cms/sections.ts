@@ -287,6 +287,10 @@ export const SECTION_BLOCKS: Readonly<Record<SectionType, CmsSectionType>> = {
           default: false,
           hint: 'Takes the space of four normal posts. One large post per five looks best.',
         },
+        urlField('href', 'Link to the post on Instagram', {
+          required: false,
+          hint: 'Open the post on Instagram and copy its address, e.g. https://www.instagram.com/p/B7NBtbspX7w/',
+        }),
       ],
     },
     {

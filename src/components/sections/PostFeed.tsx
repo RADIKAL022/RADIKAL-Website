@@ -3,6 +3,8 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 
+import { SocialIcon } from '@/components/layout/SocialIcon';
+import { SmartLink } from '@/components/ui/SmartLink';
 import { staggerDelay } from '@/lib/design/motion';
 import type { ImageData, SocialPost } from '@/types/content';
 
@@ -15,7 +17,7 @@ interface PostFeedProps {
   loadMoreLabel: string | undefined;
   /** Account shown above each post in the full-size view. */
   account: { name: string | undefined; image: ImageData | undefined };
-  labels: LightboxLabels;
+  labels: LightboxLabels & { viewPost: string };
   /** Classes of the section's primary button, so "Load more" matches the other buttons. */
   buttonClass: string;
 }
@@ -123,7 +125,7 @@ export function PostFeed({
               />
             </div>
             <div className="flex flex-col gap-4 p-6 md:h-[min(75vh,36rem)] md:w-80 md:overflow-y-auto">
-              {account.name || active.date ? (
+              {account.name || active.date || active.href ? (
                 <header className="flex items-center gap-3 border-b border-current/20 pb-4">
                   {account.image ? (
                     <Image
@@ -134,10 +136,19 @@ export function PostFeed({
                       className="size-10 shrink-0 bg-white object-contain"
                     />
                   ) : null}
-                  <div className="flex flex-col">
+                  <div className="flex flex-1 flex-col">
                     {account.name ? <span>{account.name}</span> : null}
                     {active.date ? <span className="text-sm text-moss">{active.date}</span> : null}
                   </div>
+                  {active.href ? (
+                    <SmartLink
+                      href={active.href}
+                      aria-label={labels.viewPost}
+                      className="flex size-11 shrink-0 items-center justify-center rounded-control hover:bg-mint"
+                    >
+                      <SocialIcon platform="instagram" />
+                    </SmartLink>
+                  ) : null}
                 </header>
               ) : null}
               {active.caption ? <p className="whitespace-pre-line">{active.caption}</p> : null}

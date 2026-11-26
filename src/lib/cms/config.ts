@@ -283,6 +283,7 @@ function siteFields(): CmsField[] {
         stringField('galleryClose', 'Gallery: close button', { max: 30 }),
         stringField('galleryPrevious', 'Gallery: previous button', { max: 30 }),
         stringField('galleryNext', 'Gallery: next button', { max: 30 }),
+        stringField('postLink', 'Posts: name of the Instagram link', { max: 60 }),
         stringField('breadcrumbHome', 'Name of the home page in breadcrumbs', { max: 30 }),
       ],
     },

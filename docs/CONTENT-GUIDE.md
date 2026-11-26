@@ -9,13 +9,20 @@ A one-page guide for Nora. No coding needed: everything happens in your browser.
 
 ## Log in
 
-1. Go to **https://radikal.co/admin**.
-   _You see a white page with the RADIKAL logo and one dark button: "Login with GitHub"._
+1. Go to the content manager's address: **https://admin.radikal.co** (bookmark it).
+   _You see the RADIKAL logo for a moment, then a white page with one dark button: "Login with
+   GitHub"._
+   - `https://radikal.co/admin` also works: it takes you to the same place.
+   - Until the admin address is set up, your developer may give you a temporary one (for
+     example `https://radikal-admin.vercel.app`); it works exactly the same.
+   - The admin address is private by design: search engines never show it, and the public site
+     does not link to it.
 2. Click **Login with GitHub**. A small window opens.
    _The first time, GitHub asks "Authorize RADIKAL website CMS?" with a green **Authorize** button.
    Click it._ The window closes by itself.
 3. You are in. _On the left you see "Collections" with two entries: **Site settings** and
-   **Pages**. At the top: "Contents" and "Media"._
+   **Pages**. At the top: "Contents", "Media" and, on the right, **View Live ↗** (opens the
+   public website, https://radikal.co, in a new tab)._
 
 If you see "Your GitHub account does not have write access", ask your developer to add you as a
 collaborator.

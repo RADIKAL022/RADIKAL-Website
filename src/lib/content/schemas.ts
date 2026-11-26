@@ -165,6 +165,8 @@ export const socialPostSchema = z.object({
   date: opt(trimmed(40)),
   /** Takes two columns and two rows of the grid. */
   large: z.boolean().default(false),
+  /** The original post (e.g. on Instagram), opened from the full-size view. */
+  href: opt(hrefSchema),
 });
 
 export const socialProfileSectionSchema = z.object({
@@ -295,6 +297,8 @@ export const siteSchema = z.object({
     galleryClose: trimmed(30),
     galleryPrevious: trimmed(30),
     galleryNext: trimmed(30),
+    /** Name of the Instagram icon in a post's full-size view (read by screen readers). */
+    postLink: trimmed(60),
     breadcrumbHome: trimmed(30),
   }),
   notFound: z.object({

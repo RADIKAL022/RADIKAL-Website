@@ -3,17 +3,18 @@
 The website of RADIKAL, rebuilt from the old Wix site as a fast, accessible static site that
 Nora can edit herself at **`/admin`** (Decap CMS) without a developer.
 
-- **Visitors** get static pages (Next.js, deployed on Vercel): no database, no tracking, no
-  third-party scripts.
+- **Visitors** get static pages (Next.js, deployed on Cloudflare Workers): no database, no
+  tracking, no third-party scripts.
 - **Nora** logs in at `https://radikal.co/admin` with GitHub, edits text and pictures, presses
-  **Publish**. Decap commits the change to this repository and Vercel redeploys within a minute or two.
+  **Publish**. Decap commits the change to this repository and Cloudflare redeploys within a minute
+  or two.
 - **Developers** get a typed content model (zod), one component per section type, and a test
   suite that checks content, links, accessibility basics, security headers and the CMS.
 
 | Guide                                             | For                                                                  |
 | ------------------------------------------------- | -------------------------------------------------------------------- |
 | [How to edit your website](docs/CONTENT-GUIDE.md) | Nora (non-technical, step by step)                                   |
-| [Deployment and setup](docs/DEPLOYMENT.md)        | GitHub OAuth App, Vercel, domain, collaborators, moving the repo     |
+| [Deployment and setup](docs/DEPLOYMENT.md)        | GitHub OAuth App, Cloudflare Workers Builds, domain, collaborators   |
 | [Architecture](docs/ARCHITECTURE.md)              | Decisions and trade-offs                                             |
 | [Contributing](CONTRIBUTING.md)                   | Workflow, conventions, adding a section type or page                 |
 | [Content inventory](docs/CONTENT-INVENTORY.md)    | Everything found on the Wix site, and **what still needs the owner** |
@@ -71,7 +72,7 @@ npm run admin        # Decap local backend (:8081) + dev server; open http://loc
    config.yml ◄── scripts/generate-cms-config.ts ◄── src/lib/cms (fields mirror the zod schemas)
    login: /api/auth ──► GitHub OAuth ──► /api/callback (state check, token exchange,
                                           write-permission check, postMessage to Decap)
-   publish: Decap ──► commit to main on GitHub ──► Vercel build ──► live
+   publish: Decap ──► commit to main on GitHub ──► Workers Builds ──► live
 ```
 
 ### Folder map
@@ -160,7 +161,8 @@ image-size library is needed (small, tested in-house code instead).
 
 ## If the site stops updating after an edit
 
-A content edit that breaks validation makes the Vercel build fail; **the live site keeps the last
+A content edit that breaks validation makes the Cloudflare build fail; **the live site keeps the
+last
 good version**. Either fix the field named in the build error in the CMS and publish again, or
 revert the last commit: on GitHub open **Commits**, copy the latest `content: update …` commit, and
 use GitHub Desktop (**History → right-click → Revert changes in commit**) or

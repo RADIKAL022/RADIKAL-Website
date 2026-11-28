@@ -7,7 +7,7 @@ Each decision lists the choice, the reason and the trade-off.
 - **Next.js App Router, every page statically generated.** `generateStaticParams` lists the files
   in `content/pages`; `dynamicParams = false` turns any other path into the static 404. _Why:_
   fastest possible pages, nothing to run per request, nothing to attack. _Trade-off:_ a content
-  change needs a rebuild (about a minute on Vercel), which the CMS triggers through a commit.
+  change needs a rebuild (about a minute on Cloudflare), which the CMS triggers through a commit.
 - **Server Components by default.** Only two client islands: the header menu (`MainMenu`) and the
   gallery viewer (`GalleryLightbox`). _Why:_ minimal JavaScript, better Core Web Vitals.
 - **Routes are thin.** `src/app/**` only wires metadata and renders `ContentPage`; all logic is in
@@ -20,7 +20,7 @@ Each decision lists the choice, the reason and the trade-off.
 - **zod schemas are the single source of truth** (`src/lib/content/schemas.ts`). Types are
   inferred (`src/types/content.ts`); the loader validates every file at build time and reports
   `file: path.to.field: message`. _Why:_ a bad CMS edit fails the build instead of shipping a
-  broken page; Vercel keeps the previous deployment.
+  broken page; Cloudflare keeps the previous deployment.
 - **Blank optional fields are "not set".** Decap saves cleared fields as `""` or `{src:"",alt:""}`;
   `opt()` normalises those to `undefined` instead of failing. A half-filled image (picture without
   description) still fails.
@@ -78,7 +78,7 @@ contain` exists for diagrams and logos.
 ## Admin on its own domain
 
 - `NEXT_PUBLIC_ADMIN_URL` (optional) moves the content manager to another domain of the same
-  Vercel project (a subdomain or a free `*.vercel.app` name). It drives the CMS `base_url` and the
+  Cloudflare Worker (a subdomain such as `admin.radikal.co`). It drives the CMS `base_url` and the
   OAuth redirect and `postMessage` origin; "View Live" keeps pointing at `NEXT_PUBLIC_SITE_URL`.
 - `src/lib/admin-host.ts` adds host-based rules only when the two hosts differ: the admin host
   opens the CMS at `/`, redirects public pages to the site, sends `X-Robots-Tag: noindex` on
@@ -114,7 +114,8 @@ contain` exists for diagrams and logos.
 - `/admin` CSP: only `https://unpkg.com` (SRI-pinned bundle) for scripts, `https://api.github.com`
   for data, GitHub avatar/raw hosts for images, `blob:` for previews and uploads; COOP
   `same-origin-allow-popups` so the login popup can report back; `noindex`, `no-store`.
-  `http://localhost:8081` (Decap local backend) is added only when the build is **not** on Vercel.
+  `http://localhost:8081` (Decap local backend) is added only when the build is **not** on
+  Cloudflare.
 - `/api/*`: `noindex`, `no-store`; the callback sets its own nonce CSP.
 
 ## SEO

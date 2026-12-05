@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-template="site">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/logo-mark.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login to Your Account | RADIKAL</title>
+  <meta name="description" content="Sign in or create a RADIKAL account.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap">
+  <link rel="stylesheet" href="../styles.css?v=1796385574653">
+  <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.RK||!RK.drawer||!RK.drawer.el)document.documentElement.classList.add('reveal-fallback')},3000)</script>
+</head>
+<body data-root="../" data-nav="login">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <main id="main">
+    <header class="page-hero" data-parallax="0.15">
+      <div data-parallax-layer><img src="../assets/img/vendor-yellow-portrait.jpg" alt=""></div>
+      <div class="container">
+        <ol class="crumbs"><li><a href="../index.html">Home</a></li><li aria-current="page">Login</li></ol>
+        <h1>Login to Your Account</h1>
+      </div>
+    </header>
+    <section class="section" aria-label="Sign in or register" style="padding-top:clamp(48px,6vw,80px)">
+      <div class="container auth">
+        <div data-tabs>
+          <div class="tabs" role="tablist" aria-label="Account access">
+            <button class="tab" role="tab" type="button" id="tab-login" aria-selected="true" aria-controls="panel-login">Sign in</button>
+            <button class="tab" role="tab" type="button" id="tab-register" aria-selected="false" aria-controls="panel-register">Create account</button>
+          </div>
+          <div id="panel-login" role="tabpanel" aria-labelledby="tab-login">
+            <form data-validate data-action="login">
+              <div class="field"><label for="li-email">Email address</label><input id="li-email" name="email" type="email" required data-label="Email address" autocomplete="email"></div>
+              <div class="field"><label for="li-pass">Password</label><input id="li-pass" name="password" type="password" required minlength="8" data-label="Password" autocomplete="current-password"><p class="field-hint" id="li-pass-hint">At least 8 characters.</p></div>
+              <label class="check"><input type="checkbox" name="remember"><span>Keep me signed in</span></label>
+              <div class="btn-row" style="margin-top:20px"><button class="btn btn--solid" type="submit">Sign in</button><a class="link-arrow" href="#panel-reset" data-pending="Password reset will be handled by the e-commerce platform at launch — no email is sent from this prototype.">Forgot password?</a></div>
+            </form>
+          </div>
+          <div id="panel-register" role="tabpanel" aria-labelledby="tab-register" hidden>
+            <form data-validate data-action="register">
+              <div class="form-grid">
+                <div class="field"><label for="re-name">First name</label><input id="re-name" name="name" type="text" required data-label="First name" autocomplete="given-name"></div>
+                <div class="field"><label for="re-last">Last name</label><input id="re-last" name="last" type="text" autocomplete="family-name"></div>
+                <div class="field full"><label for="re-email">Email address</label><input id="re-email" name="email" type="email" required data-label="Email address" autocomplete="email"></div>
+                <div class="field"><label for="re-pass">Password</label><input id="re-pass" name="password" type="password" required minlength="8" data-label="Password" autocomplete="new-password"></div>
+                <div class="field"><label for="re-pass2">Confirm password</label><input id="re-pass2" name="password2" type="password" required data-match="#re-pass" data-label="Password confirmation" autocomplete="new-password"></div>
+              </div>
+              <label class="check"><input type="checkbox" name="terms" required><span>I agree to the <a href="terms.html">Terms of Use</a> and <a href="privacy.html">Privacy &amp; Cookies</a> policy</span></label>
+              <label class="check"><input type="checkbox" name="news"><span>Keep me in the loop with new products and offers</span></label>
+              <button class="btn btn--solid" type="submit" style="margin-top:20px">Create account</button>
+            </form>
+          </div>
+        </div>
+        <aside class="auth__aside" data-reveal="right">
+          <h2>Why an account?</h2>
+          <p>Manage your bag subscription, track orders and save your details for faster checkout.</p>
+          <p class="muted">Prototype: sign-in is simulated on this device only. No password is checked and nothing is sent to a server.</p>
+          <a class="link-arrow" href="the-bag.html">About The Bag</a>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="../assets/js/data.js?v=1796385574653"></script>
+  <script src="../assets/js/site-admin.js?v=1796385574653"></script>
+  <script src="../assets/js/core.js?v=1796385574653"></script>
+  <script src="../script.js?v=1796385574653"></script>
+</body>
+</html>

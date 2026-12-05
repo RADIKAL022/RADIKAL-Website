@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-template="site">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/logo-mark.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product | RADIKAL</title>
+  <meta name="description" content="RADIKAL product details.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap">
+  <link rel="stylesheet" href="../styles.css?v=1796385574653">
+  <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.RK||!RK.drawer||!RK.drawer.el)document.documentElement.classList.add('reveal-fallback')},3000)</script>
+</head>
+<body data-root="../" data-nav="shop">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <main id="main">
+    <header class="page-hero" data-parallax="0.15">
+      <div data-parallax-layer data-pdp-hero-img><img src="../assets/img/market-stall-portrait.jpg" alt=""></div>
+      <div class="container">
+        <p class="page-hero__title">SHOP RADIKAL</p>
+      </div>
+    </header>
+    <section class="section" data-pdp style="padding-top:clamp(28px,4vw,56px)" aria-labelledby="pdp-title">
+      <div class="container">
+        <ol class="crumbs crumbs--dark"><li><a href="../index.html">Home</a></li><li><a href="shop.html">Shop</a></li><li><a href="shop.html" data-pdp-field="crumb-cat">Category</a></li><li aria-current="page" data-pdp-field="name">Product</li></ol>
+        <div class="pdp">
+          <div>
+            <div class="gallery">
+              <div class="gallery__thumbs" data-gallery-thumbs></div>
+              <div class="gallery__main" data-gallery-main aria-live="polite"></div>
+              <p class="caption gallery__caption" data-gallery-caption></p>
+            </div>
+          </div>
+          <div class="pdp__info">
+            <p class="pdp__meta"><span data-pdp-field="category"></span> · <span data-pdp-field="brand"></span></p>
+            <h1 id="pdp-title" data-pdp-field="name">Product</h1>
+            <p class="pdp__price"><span data-pdp-field="price"></span><small>Sample price</small></p>
+            <p class="lead" data-pdp-field="short"></p>
+            <p class="sample-box" data-pdp-sample hidden>This is a sample listing used to show how the shop behaves with a full catalogue.</p>
+            <div class="pdp__buy">
+              <div class="qty" role="group" aria-label="Quantity">
+                <button class="qty__btn" type="button" data-pdp-step="-1" aria-label="Decrease quantity"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                <input class="qty__input" id="pdp-qty" type="number" min="1" max="99" value="1" inputmode="numeric" aria-label="Quantity">
+                <button class="qty__btn" type="button" data-pdp-step="1" aria-label="Increase quantity"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+              </div>
+              <button class="btn btn--solid" type="button" data-pdp-add>Add to Cart</button>
+            </div>
+            <p class="uproot-note"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v9M12 12c-3 0-5 2-6 5M12 12c3 0 5 2 6 5M12 12v8"/></svg><span>A percentage of profit from each premium product sold is attributed to <strong>UPROOT</strong>, which helps underserved women start their micro- and small ventures.</span></p>
+            <ul class="promises" data-pdp-field="promises"></ul>
+            <div class="acc" data-accordion>
+              <div class="acc__item" data-acc-item><button class="acc__btn" type="button" data-acc-trigger aria-expanded="true" aria-controls="acc-desc">Description<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><div class="acc__panel" id="acc-desc"><div><p data-pdp-field="description"></p><p class="muted">Size: <span data-pdp-field="size"></span></p></div></div></div>
+              <div class="acc__item" data-acc-item><button class="acc__btn" type="button" data-acc-trigger aria-expanded="false" aria-controls="acc-ing">Ingredients<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><div class="acc__panel" id="acc-ing"><div><p class="is-pending" data-pdp-field="ingredients"></p></div></div></div>
+              <div class="acc__item" data-acc-item><button class="acc__btn" type="button" data-acc-trigger aria-expanded="false" aria-controls="acc-how">How to Use<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><div class="acc__panel" id="acc-how"><div><p class="is-pending" data-pdp-field="howto"></p></div></div></div>
+              <div class="acc__item" data-acc-item><button class="acc__btn" type="button" data-acc-trigger aria-expanded="false" aria-controls="acc-maker">Made By<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><div class="acc__panel" id="acc-maker"><div><p data-pdp-field="maker"></p></div></div></div>
+              <div class="acc__item" data-acc-item><button class="acc__btn" type="button" data-acc-trigger aria-expanded="false" aria-controls="acc-ship">Packaging &amp; Shipping<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><div class="acc__panel" id="acc-ship"><div><p>Produced with zero waste, filled in biodegradable paper packaging, shipped in reusable straw bags and kept snug in dried banana leaves. Shipping rates pending — see <a href="shipping.html">Shipping</a>.</p></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section section--tan" aria-labelledby="rel-title">
+      <div class="container">
+        <div class="section-head"><h2 class="section-title" id="rel-title" data-reveal>You May Also Like</h2></div>
+        <div class="p-grid" data-related data-reveal-group></div>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="../assets/js/data.js?v=1796385574653"></script>
+  <script src="../assets/js/site-admin.js?v=1796385574653"></script>
+  <script src="../assets/js/core.js?v=1796385574653"></script>
+  <script src="../script.js?v=1796385574653"></script>
+</body>
+</html>

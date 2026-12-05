@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en" data-admin-dashboard>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>RADIKAL ADMIN</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/img/logo-mark.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+  <style>
+    :root { --red:#445D4A; --tan:#E1E8DA; --ivory:#FCF8EC; --ink:#445D4A; --muted:#5B7261; --line:#D5DFD2; --green:#9DB39F; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; font: 15px/1.5 Poppins, system-ui, sans-serif; color: var(--ink); background: var(--ivory); }
+    button, input, textarea, select { font: inherit; }
+    .btn { display: inline-flex; align-items: center; border: 1px solid var(--ink); background: #fff; color: var(--ink); padding: 8px 16px; border-radius: 999px; cursor: pointer; font-weight: 500; font-size: 14px; text-decoration: none; }
+    .btn:hover { background: var(--tan); }
+    .btn--primary { background: var(--red); border-color: var(--red); color: #fff; }
+    .btn--primary:hover { background: #2F4235; }
+    .btn--ghost { border-color: transparent; background: transparent; text-decoration: underline; }
+    .btn--danger { color: var(--red); border-color: var(--red); }
+    .btn--sm { padding: 4px 12px; font-size: 13px; }
+    :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+    .login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    .login form { width: min(400px, 100%); background: #fff; border: 1px solid var(--line); padding: 40px; }
+    .login img { height: 64px; display: block; margin: 0 auto 20px; }
+    .login h1 { font-size: 22px; font-weight: 600; letter-spacing: .08em; text-align: center; margin: 0 0 24px; }
+    .field { display: grid; gap: 6px; margin-bottom: 16px; }
+    .field label, .f > span { font-size: 13px; font-weight: 500; color: var(--muted); }
+    input[type=text], input[type=password], input[type=number], textarea { width: 100%; border: 1px solid #9DB39F; background: #fff; padding: 9px 12px; border-radius: 4px; }
+    input[readonly] { background: #EEF0E1; color: var(--muted); }
+    textarea { min-height: 90px; resize: vertical; }
+    .err { color: var(--red); font-size: 14px; min-height: 21px; }
+    .bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 24px; background: #fff; border-bottom: 1px solid var(--line); }
+    .bar img { height: 40px; }
+    .bar strong { font-weight: 600; letter-spacing: .08em; margin-right: auto; }
+    .status { font-size: 13px; color: var(--muted); }
+    .status--dirty { color: var(--red); font-weight: 500; }
+    .app { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: calc(100vh - 66px); }
+    nav.side { border-right: 1px solid var(--line); padding: 20px 0; background: #fff; position: sticky; top: var(--bar-h, 65px); align-self: start; height: calc(100vh - var(--bar-h, 65px)); overflow-y: auto; }
+    nav.side button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 9px 24px; cursor: pointer; color: var(--ink); }
+    nav.side button[aria-current] { background: var(--tan); color: var(--red); font-weight: 600; box-shadow: inset 3px 0 var(--red); }
+    nav.side button.grp { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-top: 1px solid var(--line); }
+    nav.side button.grp:first-child { border-top: 0; }
+    nav.side button.grp .chev { transition: transform .15s; }
+    nav.side button.grp[aria-expanded=true] .chev { transform: rotate(180deg); }
+    nav.side .grp-list button { padding-left: 36px; }
+    main { padding: 32px clamp(20px, 4vw, 56px) 80px; max-width: 1080px; }
+    main h2 { font-size: 28px; font-weight: 500; color: var(--red); margin: 0 0 6px; }
+    main h3 { font-size: 18px; font-weight: 600; margin: 28px 0 12px; }
+    .hint { color: var(--muted); margin: 0 0 24px; font-size: 14px; }
+    .f { display: grid; gap: 6px; margin-bottom: 14px; }
+    .group { border: 1px solid var(--line); background: #fff; padding: 18px 20px 6px; margin: 0 0 16px; }
+    .group > legend { font-weight: 600; padding: 0 6px; }
+    .plain { border: 0; padding: 0; margin: 0; background: none; }
+    details.item { border: 1px solid var(--line); background: #fff; margin-bottom: 10px; }
+    details.item > summary { padding: 12px 16px; cursor: pointer; list-style: none; display: flex; gap: 12px; align-items: center; }
+    details.item > summary::-webkit-details-marker { display: none; }
+    details.item > summary::before { content: '+'; width: 14px; color: var(--red); }
+    details.item[open] > summary::before { content: '–'; }
+    details.item > summary .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+    details.item > summary .mini { width: 44px; height: 33px; object-fit: cover; border: 1px solid var(--line); }
+    details.item > .body { padding: 16px 20px 6px; border-top: 1px solid var(--line); }
+    .item-tools { display: flex; gap: 6px; }
+    .photo { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 14px; align-items: start; }
+    .photo .thumb { width: 160px; aspect-ratio: 4/3; object-fit: cover; border: 1px solid var(--line); background: var(--tan); }
+    .photo .ctl { display: grid; gap: 8px; }
+    .photo .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .check { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 20px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 10; }
+    .toast.on { opacity: 1; }
+    .note { border-left: 3px solid var(--green); background: #fff; padding: 14px 18px; font-size: 14px; margin-bottom: 24px; }
+    table.grid { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); margin-bottom: 16px; }
+    table.grid th, table.grid td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    table.grid th { font-size: 13px; color: var(--muted); font-weight: 500; }
+    table.grid input[type=number] { max-width: 140px; }
+    .money { display: flex; align-items: center; gap: 6px; }
+    .pill { font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--tan); }
+    @media (max-width: 760px) { .app { grid-template-columns: 1fr; } nav.side { position: static; height: auto; padding: 0; border-right: 0; border-bottom: 1px solid var(--line); } .photo { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="login" id="login">
+    <form id="login-form" autocomplete="on">
+      <img src="../assets/img/logo.svg" alt="RADIKAL">
+      <h1>RADIKAL ADMIN</h1>
+      <div class="field"><label for="u">Username</label><input type="text" id="u" name="username" autocomplete="username" autocapitalize="characters" required></div>
+      <div class="field"><label for="p">Password</label><input type="password" id="p" name="password" autocomplete="current-password" required></div>
+      <p class="err" id="login-err" role="alert"></p>
+      <button class="btn btn--primary" type="submit" style="width:100%;justify-content:center">Sign in</button>
+    </form>
+  </div>
+
+  <div id="app" hidden>
+    <header class="bar">
+      <img src="../assets/img/logo.svg" alt="">
+      <strong>RADIKAL ADMIN</strong>
+      <span class="status" id="status" aria-live="polite">All changes saved</span>
+      <button class="btn btn--primary" id="save">Save changes</button>
+      <a class="btn" href="../index.html" target="_blank">View site</a>
+      <button class="btn" id="export">Export</button>
+      <label class="btn" for="import">Import</label><input type="file" id="import" accept=".js,.json" hidden>
+      <button class="btn btn--danger" id="reset">Reset everything</button>
+      <button class="btn btn--ghost" id="logout">Log out</button>
+    </header>
+    <div class="app">
+      <nav class="side" id="side" aria-label="Sections"></nav>
+      <main id="main" tabindex="-1"></main>
+    </div>
+  </div>
+  <datalist id="lib"></datalist>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="../assets/js/data.js?v=1796393285"></script>
+  <script src="../assets/js/site-admin.js?v=1796393285"></script>
+  <script>
+  (function () {
+    var RK = window.RK;
+    var HASH = '1f362a99b2f8f48417322432e62b2c3dc35696219adc64576887120597679b25'; // sha256("USERNAME\nPASSWORD")
+    var K = RK.adminKeys;
+    var $ = function (id) { return document.getElementById(id); };
+    function el(tag, props, kids) {
+      var n = document.createElement(tag);
+      if (props) Object.keys(props).forEach(function (k) { if (k === 'text') n.textContent = props[k]; else if (k in n && k !== 'list') n[k] = props[k]; else n.setAttribute(k, props[k]); });
+      (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+      return n;
+    }
+    function clone(o) { return JSON.parse(JSON.stringify(o)); }
+    function readLS(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+
+    /* ---------- sign in ---------- */
+    function sha256(s) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) {
+        return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+      });
+    }
+    $('login-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      sha256($('u').value.trim().toUpperCase() + '\n' + $('p').value).then(function (h) {
+        if (h === HASH) { RK.adminSignIn(); start(); }
+        else { $('login-err').textContent = 'That username and password do not match.'; $('p').value = ''; $('p').focus(); }
+      });
+    });
+    $('logout').addEventListener('click', function () {
+      if (dirty && !confirm('You have unsaved changes. Log out anyway?')) return;
+      RK.adminSignOut(); location.reload();
+    });
+
+    /* ---------- sections ---------- */
+    var SECTIONS = [
+      ['~Quick'],
+      ['@prices', 'Prices', 'Every price on the site in one place: shop products and subscription bags.'],
+      ['@pages', 'Page text & photos', 'Change any heading, paragraph, button or photo directly on the page.'],
+      ['meta', 'Site settings & contact', 'Brand name, phone, email, social links and the EN Consulting credit.'],
+      ['~Home & Shop'],
+      ['home', 'Home page', 'Hero, Get the Bag, Production, testimonials and the other home copy.'],
+      ['plans', 'Subscription bags', 'Plan names, contents, clutch, colours, terms and prices.'],
+      ['products', 'Products', 'Every product in the shop: name, price, description, photo, stock.'],
+      ['productDefaults', 'Product page defaults', 'Text shared by all product pages.'],
+      ['categories', 'Shop categories', 'Filters shown on the shop page.'],
+      ['brands', 'Partner brands', 'Women-owned enterprises that make the products.'],
+      ['~Stories & Impact'],
+      ['lookbooks', 'Lookbook', 'Lookbook stories and photos.'],
+      ['testimonials', 'Testimonials', 'Customer quotes. Use real quotes only.'],
+      ['impact', 'Our Impact page', 'Pillars, MAPOU, goals, SDGs, business model, initiatives, squad, Get Involved.'],
+      ['articles', 'Our Voice articles', 'Articles, their photos and text.'],
+      ['voiceCategories', 'Article categories', 'Filters on Our Voice.'],
+      ['~Help & Legal'],
+      ['faqs', 'FAQs', 'Questions and answers.'],
+      ['shipping', 'Shipping & returns', 'Shipping page sections.'],
+      ['legal', 'Terms & privacy', 'Legal page text.'],
+      ['careers', 'Careers', 'Careers page text and openings.'],
+      ['contactTopics', 'Contact form topics', 'Options in the contact form dropdown.'],
+      ['~Structure'],
+      ['nav', 'Main menu', 'The top navigation and its dropdowns.'],
+      ['footer', 'Footer', 'Footer columns, links and newsletter text.'],
+      ['photos', 'Photo library', 'Names and captions of the site photographs. Upload a new photo anywhere else to use it.']
+    ];
+    var PAGES = [
+      ['index.html', 'Home'], ['pages/the-bag.html', 'The Bag'], ['pages/shop.html', 'Shop'], ['pages/product.html', 'Product page'],
+      ['pages/lookbook.html', 'Lookbooks'], ['pages/our-impact.html', 'Our Impact'], ['pages/our-voice.html', 'Our Voice'], ['pages/article.html', 'Article'],
+      ['pages/cart.html', 'Cart'], ['pages/checkout.html', 'Checkout'], ['pages/order-confirmation.html', 'Order received'], ['pages/login.html', 'Login'],
+      ['pages/account.html', 'My Account'], ['pages/faqs.html', 'FAQs'], ['pages/contact.html', 'Contact Us'], ['pages/shipping.html', 'Shipping'],
+      ['pages/careers.html', 'Careers'], ['pages/about.html', 'About Us'], ['pages/our-work.html', 'Our Work'], ['pages/get-involved.html', 'Get Involved'], ['pages/resources.html', 'Resources'], ['pages/invest.html', 'Invest'], ['pages/media-partners.html', 'Media Partners'], ['pages/terms.html', 'Terms of Use'], ['pages/privacy.html', 'Privacy & Cookies'], ['pages/credits.html', 'Photo Credits']
+    ];
+
+    var data, pageEdits, dirty = false, current;
+    function setDirty(v) { dirty = v; var s = $('status'); s.textContent = v ? 'Unsaved changes' : 'All changes saved'; s.className = 'status' + (v ? ' status--dirty' : ''); }
+    function toast(t) { var n = $('toast'); n.textContent = t; n.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { n.classList.remove('on'); }, 3500); }
+    window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+    function start() {
+      $('login').hidden = true; $('app').hidden = false;
+      var setBar = function () { document.documentElement.style.setProperty('--bar-h', document.querySelector('.bar').offsetHeight + 'px'); }; setBar(); window.addEventListener('resize', setBar);
+      data = clone(RK.data);
+      pageEdits = readLS(K.pages) || clone(RK.pageEdits || {});
+      var known = SECTIONS.map(function (s) { return s[0]; });
+      Object.keys(data).forEach(function (k) { if (known.indexOf(k) < 0) SECTIONS.push([k, label(k), '']); });
+      SECTIONS = SECTIONS.filter(function (s) { return s[0].charAt(0) === '~' || s[0].charAt(0) === '@' || s[0] in data; });
+      var lib = $('lib'); lib.innerHTML = '';
+      libraryNames().forEach(function (n) { lib.appendChild(el('option', { value: n })); });
+      var side = $('side'); side.innerHTML = '';
+      var list = null;
+      SECTIONS.forEach(function (s) {
+        if (s[0].charAt(0) === '~') {
+          var gid = 'grp' + (++uid);
+          var head = el('button', { type: 'button', className: 'grp', id: gid + 'h' }, [el('span', { text: s[0].slice(1) }), el('span', { className: 'chev', text: '▾' })]);
+          list = el('div', { className: 'grp-list', id: gid }); list.hidden = true;
+          head.setAttribute('aria-expanded', 'false'); head.setAttribute('aria-controls', gid);
+          (function (h, l) { h.addEventListener('click', function () { var open = l.hidden; l.hidden = !open; h.setAttribute('aria-expanded', String(open)); }); })(head, list);
+          side.appendChild(head); side.appendChild(list); return;
+        }
+        var b = el('button', { type: 'button', text: s[1] }); b.dataset.key = s[0];
+        b.addEventListener('click', function () { show(s[0]); });
+        (list || side).appendChild(b);
+      });
+      var h = decodeURIComponent(location.hash.slice(1));
+      show(SECTIONS.some(function (s) { return s[0] === h; }) ? h : '@prices');
+    }
+    function libraryNames() {
+      var s = {};
+      Object.keys(data.photos || {}).forEach(function (k) { s[k] = 1; });
+      (data.products || []).forEach(function (p) { if (p.img && !/^data:/.test(p.img)) s[p.img] = 1; });
+      return Object.keys(s).sort();
+    }
+
+    function show(key) {
+      current = key; history.replaceState(null, '', '#' + encodeURIComponent(key));
+      Array.from($('side').querySelectorAll('button[data-key]')).forEach(function (b) {
+        var on = b.dataset.key === key; b.toggleAttribute('aria-current', on);
+        if (on) { var l = b.closest('.grp-list'); if (l && l.hidden) { l.hidden = false; var h = $(l.id + 'h'); if (h) h.setAttribute('aria-expanded', 'true'); } }
+      });
+      var s = SECTIONS.filter(function (x) { return x[0] === key; })[0];
+      var m = $('main'); m.innerHTML = '';
+      m.appendChild(el('h2', { text: s[1] }));
+      if (s[2]) m.appendChild(el('p', { className: 'hint', text: s[2] }));
+      if (key === '@prices') m.appendChild(pricesView());
+      else if (key === '@pages') m.appendChild(pagesView());
+      else {
+        if (key === 'meta') m.appendChild(el('div', { className: 'note', text: 'Empty fields stay hidden on the site. Fill in the phone, email and social links and they appear in the header, footer and contact page.' }));
+        m.appendChild(render(data, key, 0));
+      }
+      window.scrollTo(0, 0);
+    }
+
+    /* ---------- Prices ---------- */
+    function money(value, onset, placeholder) {
+      var i = el('input', { type: 'number', min: '0', step: '0.01', value: value == null ? '' : value, placeholder: placeholder || '' });
+      i.addEventListener('input', function () { onset(i.value === '' ? null : Number(i.value)); setDirty(true); });
+      return el('span', { className: 'money' }, ['$', i]);
+    }
+    function pricesView() {
+      var w = el('div');
+      w.appendChild(el('h3', { text: 'Subscription bags (price per month)' }));
+      var terms = (data.plans && data.plans.terms) || [];
+      var t = el('table', { className: 'grid' });
+      t.appendChild(el('tr', null, [el('th', { text: 'Bag' })].concat(terms.map(function (tm) { return el('th', { text: tm.label }); }))));
+      ((data.plans && data.plans.tiers) || []).forEach(function (tier) {
+        var row = el('tr', null, [el('td', null, [el('strong', { text: tier.name }), tier.prices ? null : el('div', null, [el('span', { className: 'pill', text: 'No price yet: shows “register interest”' })])])]);
+        terms.forEach(function (tm) {
+          row.appendChild(el('td', null, [money(tier.prices ? tier.prices[tm.months] : null, function (v) {
+            if (!tier.prices) tier.prices = {};
+            tier.prices[tm.months] = v;
+          }, 'Not set')]));
+        });
+        t.appendChild(row);
+      });
+      w.appendChild(t);
+      w.appendChild(el('h3', { text: 'Shop products' }));
+      var p = el('table', { className: 'grid' });
+      p.appendChild(el('tr', null, [el('th', { text: 'Product' }), el('th', { text: 'Price' })]));
+      (data.products || []).forEach(function (pr) {
+        p.appendChild(el('tr', null, [
+          el('td', { text: pr.name }),
+          el('td', null, [money(pr.price, function (v) { pr.price = v == null ? 0 : v; })])
+        ]));
+      });
+      w.appendChild(p);
+      w.appendChild(el('p', { className: 'hint', text: 'Leave a bag price empty to show “Price to be confirmed” with a register-interest button. Add new products under Products.' }));
+      return w;
+    }
+
+    /* ---------- Page text & photos ---------- */
+    function pagesView() {
+      var w = el('div');
+      w.appendChild(el('div', { className: 'note' }, [
+        'Open a page, press ', el('strong', { text: 'Edit this page' }), ' in the RADIKAL ADMIN bar at the bottom, then click any text to type over it or use ',
+        el('strong', { text: 'Change photo' }), ' to upload a new one. Press ', el('strong', { text: 'Save page' }), ' when done. Lists that repeat (products, FAQs, goals, articles) are edited in their own sections here.'
+      ]));
+      var t = el('table', { className: 'grid' });
+      t.appendChild(el('tr', null, [el('th', { text: 'Page' }), el('th', { text: 'Changes' }), el('th', { text: '' })]));
+      PAGES.forEach(function (pg) {
+        var n = Object.keys(pageEdits[pg[0]] || {}).length;
+        var clear = el('button', { type: 'button', className: 'btn btn--sm btn--danger', text: 'Remove changes' });
+        clear.hidden = !n;
+        clear.addEventListener('click', function () {
+          if (!confirm('Remove every text and photo change on ' + pg[1] + '?')) return;
+          delete pageEdits[pg[0]]; RK.adminStore(K.pages, pageEdits); show('@pages'); toast('Changes removed from ' + pg[1] + '.');
+        });
+        t.appendChild(el('tr', null, [
+          el('td', { text: pg[1] }), el('td', { text: n ? n + ' change' + (n === 1 ? '' : 's') : '—' }),
+          el('td', null, [el('span', { className: 'item-tools' }, [el('a', { className: 'btn btn--sm btn--primary', href: '../' + pg[0], text: 'Open & edit' }), clear])])
+        ]));
+      });
+      w.appendChild(t);
+      return w;
+    }
+
+    /* ---------- generic editor: works for every shape in RK.data ---------- */
+    function label(k) {
+      if (typeof k === 'number') return 'Item ' + (k + 1);
+      return String(k).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[-_]/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); })
+        .replace(/^Img$/, 'Photo').replace(/^Img caption$/, 'Photo caption').replace(/\bUrl\b/i, 'URL').replace(/\bSdg/, 'SDG').replace(/^Cta$/i, 'Button text').replace(/^Compare at$/, 'Was (sale price)');
+    }
+    var IMG_KEY = /^(img|photo\d*|image|hero|logo|src|bg|background)$/i;
+    function isImage(key, v) { return IMG_KEY.test(String(key)) || /^data:image\//.test(v) || /\.(jpe?g|png|webp|svg|gif)$/i.test(String(v || '')); }
+    function src(s) { s = String(s || ''); if (!s) return ''; if (/^(data:|https?:|blob:|\.\.\/|\/)/.test(s)) return s; return '../assets/img/' + s + (/\.(jpe?g|png|webp|svg|gif)$/i.test(s) ? '' : '.jpg'); }
+    var uid = 0;
+    function render(parent, key, depth) {
+      var v = parent[key];
+      if (Array.isArray(v)) return renderArray(parent, key, depth);
+      if (v && typeof v === 'object') {
+        var fs = el('fieldset', { className: depth > 0 && typeof key !== 'number' ? 'group' : 'plain' });
+        if (depth > 0 && typeof key !== 'number') fs.appendChild(el('legend', { text: label(key) }));
+        Object.keys(v).forEach(function (k) { fs.appendChild(render(v, k, depth + 1)); });
+        return fs;
+      }
+      if (isImage(key, v) && (v == null || typeof v === 'string')) return renderImage(parent, key);
+      return renderValue(parent, key);
+    }
+    function renderImage(parent, key) {
+      var id = 'f' + (++uid), v = parent[key] || '';
+      var up = /^data:/.test(v);
+      var thumb = el('img', { className: 'thumb', alt: '', src: src(v) });
+      thumb.onerror = function () { thumb.style.visibility = 'hidden'; }; thumb.onload = function () { thumb.style.visibility = ''; };
+      var input = el('input', { type: 'text', id: id, value: up ? '' : v, placeholder: up ? 'Uploaded photo (type a library name to replace it)' : 'Library photo name, or upload' });
+      input.setAttribute('list', 'lib');
+      input.addEventListener('input', function () { parent[key] = input.value; thumb.src = src(input.value); setDirty(true); });
+      var upload = el('button', { type: 'button', className: 'btn btn--sm btn--primary', text: 'Upload photo' });
+      upload.addEventListener('click', function () {
+        var f = el('input', { type: 'file', accept: 'image/*' });
+        f.onchange = function () {
+          RK.adminReadImage(f.files[0], function (url) {
+            parent[key] = url; thumb.src = url; input.value = ''; input.placeholder = 'Uploaded photo (type a library name to replace it)'; setDirty(true);
+            toast('Photo added. Press Save changes to publish it on the site.');
+          });
+        };
+        f.click();
+      });
+      var lbl = el('label', { htmlFor: id, text: label(key) });
+      return el('div', { className: 'f' }, [el('span', null, [lbl]), el('div', { className: 'photo' }, [thumb, el('div', { className: 'ctl' }, [input, el('div', { className: 'row' }, [upload])])])]);
+    }
+    function renderValue(parent, key) {
+      var v = parent[key], id = 'f' + (++uid);
+      if (typeof v === 'boolean') {
+        var c = el('input', { type: 'checkbox', id: id, checked: v });
+        c.addEventListener('change', function () { parent[key] = c.checked; setDirty(true); });
+        return el('div', { className: 'check' }, [c, el('label', { htmlFor: id, text: label(key) })]);
+      }
+      var s = v == null ? '' : String(v), input;
+      var numeric = typeof v === 'number' || (v == null && /^(price|compareAt|\d+)$/.test(String(key)));
+      if (numeric) input = el('input', { type: 'number', step: 'any' });
+      else if (s.length > 70 || s.indexOf('\n') > -1) input = el('textarea', { rows: Math.min(10, Math.ceil(s.length / 90) + 1) });
+      else input = el('input', { type: 'text' });
+      input.id = id; input.value = s;
+      if (v == null) input.placeholder = 'Not provided yet';
+      var lb = el('label', { htmlFor: id, text: label(key) });
+      if (key === 'id' && s) { input.readOnly = true; lb.textContent = 'ID (fixed, used in links)'; }
+      input.addEventListener('input', function () {
+        var x = input.value;
+        parent[key] = numeric ? (x === '' ? (typeof v === 'number' ? 0 : null) : Number(x)) : (v == null && x === '' ? null : x);
+        setDirty(true);
+      });
+      return el('div', { className: 'f' }, [el('span', null, [lb]), input]);
+    }
+    function title(item, i) {
+      if (item && typeof item === 'object') {
+        var k = ['name', 'title', 'label', 'q', 'question', 'heading', 'id'].filter(function (k) { return typeof item[k] === 'string' && item[k]; })[0];
+        if (k) return item[k];
+        var first = Object.values(item).filter(function (x) { return typeof x === 'string' && x && !/^data:/.test(x); })[0];
+        if (first) return first;
+      } else if (item != null && item !== '') return String(item);
+      return 'Item ' + (i + 1);
+    }
+    function itemPhoto(item) {
+      if (!item || typeof item !== 'object') return null;
+      var k = Object.keys(item).filter(function (k) { return IMG_KEY.test(k) && typeof item[k] === 'string' && item[k]; })[0];
+      return k ? item[k] : null;
+    }
+    function blank(x) {
+      if (Array.isArray(x)) return [];
+      if (x && typeof x === 'object') { var o = {}; Object.keys(x).forEach(function (k) { o[k] = k === 'id' ? 'new-' + Date.now().toString(36) : blank(x[k]); }); return o; }
+      return typeof x === 'number' ? 0 : typeof x === 'boolean' ? false : x === null ? null : '';
+    }
+    function renderArray(parent, key, depth) {
+      var arr = parent[key];
+      var wrap = el(depth > 0 ? 'fieldset' : 'div', { className: depth > 0 ? 'group' : '' });
+      if (depth > 0) wrap.appendChild(el('legend', { text: label(key) + ' (' + arr.length + ')' }));
+      var simple = arr.every(function (x) { return x == null || typeof x !== 'object'; });
+      arr.forEach(function (item, i) {
+        if (simple) {
+          var fv = isImage(key, item) ? renderImage(arr, i) : renderValue(arr, i); fv.style.flex = '1';
+          var tl = tools(arr, i, parent, key, depth, wrap); tl.style.marginBottom = '14px';
+          wrap.appendChild(el('div', { style: 'display:flex;gap:8px;align-items:end' }, [fv, tl]));
+          return;
+        }
+        var d = el('details', { className: 'item' });
+        var t = el('span', { className: 't', text: title(item, i) });
+        var ph = itemPhoto(item), mini = ph ? el('img', { className: 'mini', alt: '', src: src(ph) }) : null;
+        d.appendChild(el('summary', null, [mini, t, tools(arr, i, parent, key, depth, wrap)]));
+        var body = el('div', { className: 'body' });
+        d.addEventListener('toggle', function () { if (d.open && !body.childNodes.length) body.appendChild(render(arr, i, depth + 1)); });
+        d.addEventListener('input', function () { t.textContent = title(arr[i], i); });
+        d.appendChild(body); wrap.appendChild(d);
+      });
+      var add = el('button', { type: 'button', className: 'btn btn--sm', text: '+ Add ' + (simple ? 'item' : 'new') });
+      add.addEventListener('click', function () {
+        arr.push(arr.length ? blank(arr[arr.length - 1]) : ''); setDirty(true);
+        var n = redraw(parent, key, depth, wrap);
+        var all = n.querySelectorAll(':scope > details.item'); if (all.length) { all[all.length - 1].open = true; all[all.length - 1].scrollIntoView({ block: 'center' }); }
+      });
+      wrap.appendChild(add);
+      return wrap;
+    }
+    function tools(arr, i, parent, key, depth, wrap) {
+      var t = el('span', { className: 'item-tools' });
+      [['↑', 'Move up', -1], ['↓', 'Move down', 1]].forEach(function (b) {
+        var j = i + b[2]; if (j < 0 || j >= arr.length) return;
+        var x = el('button', { type: 'button', className: 'btn btn--sm', text: b[0] }); x.setAttribute('aria-label', b[1]);
+        x.addEventListener('click', function (e) { e.preventDefault(); var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp; setDirty(true); redraw(parent, key, depth, wrap); });
+        t.appendChild(x);
+      });
+      var del = el('button', { type: 'button', className: 'btn btn--sm btn--danger', text: 'Delete' });
+      del.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (!confirm('Delete "' + title(arr[i], i) + '"?')) return;
+        arr.splice(i, 1); setDirty(true); redraw(parent, key, depth, wrap);
+      });
+      t.appendChild(del);
+      return t;
+    }
+    function redraw(parent, key, depth, old) { var n = renderArray(parent, key, depth); old.replaceWith(n); return n; }
+
+    /* ---------- actions ---------- */
+    $('save').addEventListener('click', function () {
+      RK.normalizeData(data);
+      if (RK.adminStore(K.data, data)) { setDirty(false); toast('Saved. Open the site to see your changes.'); if (current === '@prices') show(current); }
+    });
+    $('reset').addEventListener('click', function () {
+      if (!confirm('Remove every change made in RADIKAL ADMIN (content, prices, photos and page edits) and go back to the original site?')) return;
+      localStorage.removeItem(K.data); localStorage.removeItem(K.pages);
+      setDirty(false); data = clone(RK.defaults); pageEdits = clone(RK.pageEdits || {}); show(current); toast('Back to the original site.');
+    });
+    $('export').addEventListener('click', function () {
+      var js = '/* RADIKAL site content, exported from RADIKAL ADMIN ' + new Date().toISOString().slice(0, 10) + '.\n   To publish for every visitor: replace assets/js/data.js with this file and redeploy. */\n' +
+        'window.RK = window.RK || {};\nwindow.RK.data = ' + JSON.stringify(RK.normalizeData(data), null, 2) + ';\n' +
+        'window.RK.pageEdits = ' + JSON.stringify(pageEdits, null, 2) + ';\n';
+      var a = el('a', { href: URL.createObjectURL(new Blob([js], { type: 'text/javascript' })), download: 'data.js' }); a.click();
+      toast('data.js downloaded. Replace assets/js/data.js with it to publish for everyone.');
+    });
+    $('import').addEventListener('change', function () {
+      var f = this.files[0]; if (!f) return;
+      f.text().then(function (txt) {
+        try {
+          var cut = txt.indexOf('window.RK.pageEdits =');
+          var dataPart = cut > -1 ? txt.slice(0, cut) : txt;
+          var obj = JSON.parse(dataPart.slice(dataPart.indexOf('{', dataPart.indexOf('RK.data') > -1 ? dataPart.indexOf('RK.data') : 0), dataPart.lastIndexOf('}') + 1));
+          var pe = cut > -1 ? JSON.parse(txt.slice(txt.indexOf('{', cut), txt.lastIndexOf('}') + 1)) : pageEdits;
+          data = obj; pageEdits = pe; RK.adminStore(K.pages, pageEdits);
+          setDirty(true); show(SECTIONS.some(function (s) { return s[0] === current; }) ? current : '@prices'); toast('Imported. Press Save changes to apply.');
+        } catch (err) { alert('That file could not be read. Use a data.js exported from RADIKAL ADMIN.'); }
+      });
+      this.value = '';
+    });
+
+    if (RK.adminSession()) start();
+  })();
+  </script>
+</body>
+</html>

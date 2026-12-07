@@ -50,6 +50,41 @@ test('admin uses the new-look palette and typography', async ({ page }) => {
   await expect(addSection).toHaveCSS('border-radius', '999px');
 });
 
+test('admin edit panes share a calm, unified workspace style', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/admin#/collections/pages/entries/home');
+  await page.getByRole('button', { name: /login/i }).click();
+
+  await expect(page.getByLabel('Page name')).toBeVisible({ timeout: 30_000 });
+  const workspace = page.locator(
+    "[class*='-PreviewPaneContainer'][class*='-ControlPaneContainer']",
+  );
+  const controlPane = page.locator(
+    "[class*='-ControlPaneContainer']:not([class*='-PreviewPaneContainer'])",
+  );
+  const previewPane = page.locator(
+    "[class*='-PreviewPaneContainer']:not([class*='-ControlPaneContainer'])",
+  );
+  await expect(workspace).toHaveCount(1);
+  await expect(controlPane).toHaveCount(1);
+  await expect(previewPane).toHaveCount(1);
+  await expect(workspace).toHaveCSS('background-color', 'rgb(238, 240, 225)');
+  await expect(controlPane).toHaveCSS('background-color', 'rgb(252, 248, 236)');
+  await expect(previewPane).toHaveCSS('background-color', 'rgb(238, 240, 225)');
+
+  const preview = page.frameLocator('#preview-pane');
+  await expect(preview.locator('.rk-device').first()).toHaveText('Desktop');
+  await expect(preview.locator('.rk-device').nth(1)).toHaveText('Mobile');
+  await expect(preview.locator('.rk-bar')).toHaveCSS('background-color', 'rgb(252, 248, 236)');
+  await expect(preview.locator('.rk-devices')).toHaveCSS('border-radius', '999px');
+  await expect(preview.locator('.rk-mode')).toHaveCSS('border-radius', '999px');
+  await expect(preview.locator('.rk-device').first()).toHaveCSS(
+    'background-color',
+    'rgb(68, 93, 74)',
+  );
+  await expect(preview.locator('.rk-stage')).toHaveCSS('background-color', 'rgb(238, 240, 225)');
+});
+
 test('editor can open every collection and a page with its sections', async ({ page }) => {
   const problems: string[] = [];
   page.on('console', (message) => {

@@ -158,16 +158,28 @@ button[aria-label='Sync scrolling'] {
  * tab-shaped uppercase labels and 1.6 px frames around every group by default.
  */
 [class*='-EditorContainer'] {
-  background-color: var(--rk-cream) !important;
+  background-color: var(--rk-wash) !important;
 }
 
-[class*='-ControlPaneContainer'] {
+[class*='-PreviewPaneContainer'][class*='-ControlPaneContainer'] {
+  background-color: var(--rk-wash) !important;
+}
+
+[class*='-ControlPaneContainer']:not([class*='-PreviewPaneContainer']) {
+  box-sizing: border-box !important;
   background-color: var(--rk-cream) !important;
-  padding: 8px 24px 48px !important;
+  border-right: 1px solid var(--rk-line) !important;
+  padding: 20px clamp(16px, 2vw, 28px) 40px !important;
+}
+
+[class*='-PreviewPaneContainer']:not([class*='-ControlPaneContainer']) {
+  box-sizing: border-box !important;
+  background-color: var(--rk-wash) !important;
+  padding: 0 !important;
 }
 
 [class*='-ControlContainer'] {
-  margin-top: 28px !important;
+  margin-top: 20px !important;
 }
 
 [class*='-FieldLabel'] {
@@ -192,15 +204,20 @@ button[aria-label='Sync scrolling'] {
 }
 
 /*
- * Text fields, and the frame Decap draws around groups (objects, lists, rich text, selects).
- * Dropdowns (react-select) contain their own text input for typing to filter: it must stay
+ * Fields keep their own clear boundary. Generic group bodies stay transparent so nested Decap
+ * controls do not create a stack of bordered boxes. Dropdowns contain a filter input that stays
  * borderless, hence the `:not(...)`.
  */
 [class*='-ControlPaneContainer'] input[type='text']:not([class*='-container'] input),
-[class*='-ControlPaneContainer'] textarea,
-[class*='-ControlContainer'] > [class*='-ControlTopbar'] + div {
+[class*='-ControlPaneContainer'] textarea {
   border: 1px solid var(--rk-line) !important;
   border-radius: 8px !important;
+}
+
+[class*='-ControlContainer'] > [class*='-ControlTopbar'] + div {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
 }
 
 [class*='-ControlPaneContainer'] input[type='text']:not([class*='-container'] input),
@@ -235,6 +252,18 @@ button[aria-label='Sync scrolling'] {
 [class*='-NestedObjectLabel'] {
   border-radius: 0 0 8px 8px !important;
   font-weight: 600;
+}
+
+/* Section cards use one white surface; their drag row and title do not need nested green cards. */
+[class*='-StyledListItemTopBar'] {
+  border-bottom: 1px solid var(--rk-line) !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+}
+
+[class*='-NestedObjectLabel'] {
+  border-radius: 0 !important;
+  background-color: transparent !important;
 }
 
 [class*='-SortableListItem'] {
@@ -283,6 +312,8 @@ button[aria-label='Sync scrolling'] {
 .cms-editor-raw {
   overflow: hidden;
   background-color: #ffffff;
+  border: 1px solid var(--rk-line);
+  border-radius: 12px;
 }
 
 .cms-editor-visual [class*='-ToolbarContainer'],
@@ -538,16 +569,25 @@ button[aria-label='Sync scrolling'] {
   counter-increment: rk-section;
 }
 
+[class*='-SortableListItem']:not([class*='-SortableListItem'] *) {
+  margin: 0 0 12px !important;
+  padding: 12px !important;
+  border: 1px solid var(--rk-line) !important;
+  border-radius: 12px !important;
+  background-color: #ffffff !important;
+}
+
 [class*='-SortableListItem'] > [class*='-FieldLabel'] {
-  display: inline-block !important;
-  margin: 0 0 6px !important;
-  padding: 2px 10px !important;
-  border-radius: 999px !important;
-  background: var(--rk-mint) !important;
+  display: block !important;
+  margin: 0 0 8px !important;
+  padding: 0 2px !important;
+  border-radius: 0 !important;
+  background: transparent !important;
   color: var(--rk-moss) !important;
-  font-size: 12px !important;
+  font-size: 11px !important;
   font-weight: 600 !important;
-  letter-spacing: 0.02em !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
 }
 
 /* Decap draws a small tab corner with this label's ::before; the chip does not need it. */

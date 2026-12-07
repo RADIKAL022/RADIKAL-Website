@@ -73,11 +73,13 @@ contain` exists for diagrams and logos.
   `X-Frame-Options: SAMEORIGIN`). _Why not a custom editor:_ Decap keeps Git-based publishing,
   validation, media and auth for free; the visual layer on top gives the "click what you want to
   change" feel of a page builder without a second content system.
-- **Admin look.** `admin.css` follows the new-look site's ivory, forest, sage and pale-green palette,
-  with soft cards and pill-shaped actions. Its Poppins-first system font stack falls back locally,
-  so the admin CSP stays self-only. Styles target Decap's emotion component labels (and fall back
-  to Decap's look if a label changes); a branded loading screen covers the ~5 MB bundle download.
-  No inline scripts, so the admin CSP is unchanged.
+- **Admin look.** `admin.css` follows the new-look site's ivory, forest, sage and pale-green palette.
+  The editor and preview sit on coordinated cream and pale-green surfaces; section cards use one
+  quiet white surface, and the preview toolbar uses compact pill controls. `preview.css` has its
+  own copy of the palette because it runs inside an iframe. The Poppins-first system font stack
+  falls back locally, so the admin CSP stays self-only. Styles target Decap's emotion component
+  labels (and fall back to Decap's look if a label changes); a branded loading screen covers the
+  ~5 MB bundle download. No inline scripts, so the admin CSP is unchanged.
 - These modules are executed directly by Node (built-in type stripping in Node 24), so they use relative
   imports with `.ts` extensions (`allowImportingTsExtensions`).
 

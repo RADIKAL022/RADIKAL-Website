@@ -147,7 +147,7 @@
               role: 'group',
               'aria-label': 'Preview size',
             },
-            [deviceButton('desktop', '🖥  Desktop'), deviceButton('phone', '📱  Mobile')],
+            [deviceButton('desktop', 'Desktop'), deviceButton('phone', 'Mobile')],
           ),
           h(
             'button',

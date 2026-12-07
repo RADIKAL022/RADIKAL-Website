@@ -1,92 +1,108 @@
-/*
- * Frame around the live preview (public/admin/preview.js): the Desktop / Mobile switch and the
- * stage that holds the real page. Colours mirror the design tokens in src/app/globals.css.
- */
+/* The preview template runs inside Decap's iframe, so it carries its own copy of admin tokens. */
+:root {
+  --rk-forest: #445d4a;
+  --rk-moss: #2f4235;
+  --rk-mint: #e1e8da;
+  --rk-cream: #fcf8ec;
+  --rk-wash: #eef0e1;
+  --rk-line: #d5dfd2;
+  --rk-font-sans: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
 html,
 body {
   height: 100%;
   margin: 0;
   overflow: hidden;
-  background: #e9ece6;
-  font:
-    14px/1.4 'Helvetica Neue',
-    Arial,
-    sans-serif;
+  background: var(--rk-wash);
+  color: var(--rk-forest);
+  font: 14px/1.4 var(--rk-font-sans);
 }
 
 .rk-preview {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  background: var(--rk-wash);
 }
 
 .rk-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
+  gap: 8px;
   padding: 10px 64px 10px 16px; /* room for Decap's own buttons on the right */
-  border-bottom: 1px solid #0000001a;
-  background: #ffffff;
+  border-bottom: 1px solid var(--rk-line);
+  background: var(--rk-cream);
 }
 
 .rk-devices {
   display: inline-flex;
+  flex: 0 0 auto;
   padding: 3px;
-  border-radius: 8px;
-  background: #eef2ec;
+  border: 1px solid var(--rk-line);
+  border-radius: 999px;
+  background: #ffffff;
 }
 
 .rk-device {
+  min-height: 34px;
   padding: 6px 12px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 999px;
   background: transparent;
-  color: #445d4a;
+  color: var(--rk-moss);
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .rk-device.is-active {
-  background: #ffffff;
-  color: #052812;
-  box-shadow: 0 1px 3px #0000002e;
-}
-
-.rk-device:focus-visible {
-  outline: 3px solid #445d4a;
-  outline-offset: 1px;
+  background: var(--rk-forest);
+  color: var(--rk-cream);
+  box-shadow: 0 1px 3px rgb(47 66 53 / 0.16);
 }
 
 .rk-mode {
-  padding: 6px 12px;
-  border: 1px solid #445d4a;
-  border-radius: 8px;
-  background: #ffffff;
-  color: #445d4a;
+  min-height: 38px;
+  padding: 7px 14px;
+  border: 1px solid var(--rk-line);
+  border-radius: 999px;
+  background: var(--rk-mint);
+  color: var(--rk-forest);
   font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .rk-mode.is-active {
-  background: #445d4a;
-  color: #ffffff;
+  border-color: var(--rk-forest);
+  background: var(--rk-forest);
+  color: var(--rk-cream);
 }
 
+.rk-device:focus-visible,
 .rk-mode:focus-visible {
-  outline: 3px solid #445d4a;
-  outline-offset: 1px;
+  outline: 3px solid var(--rk-forest);
+  outline-offset: 2px;
 }
 
 .rk-hint {
+  flex: 1 1 160px;
   margin: 0;
-  color: #445d4a;
+  color: var(--rk-moss);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: right;
 }
 
 .rk-stage {
   position: relative;
   flex: 1;
+  min-height: 0;
   overflow: hidden;
+  background: var(--rk-wash);
 }
 
 .rk-stage.is-phone {
@@ -97,15 +113,43 @@ body {
 
 .rk-frame {
   display: block;
-  border: 0;
-  background: #fffaf1;
+  border: 1px solid var(--rk-line);
+  border-radius: 12px;
+  background: var(--rk-cream);
+  box-shadow: 0 8px 24px rgb(47 66 53 / 0.12);
   transform-origin: 0 0;
 }
 
 .rk-stage.is-phone .rk-frame {
   border-radius: 24px;
   box-shadow:
-    0 0 0 10px #052812,
-    0 12px 32px #0000004d;
+    0 0 0 8px var(--rk-forest),
+    0 12px 28px rgb(47 66 53 / 0.28);
   transform-origin: top center;
+}
+
+@media (max-width: 640px) {
+  .rk-bar {
+    gap: 8px;
+    padding: 10px 56px 10px 12px;
+  }
+
+  .rk-devices {
+    padding: 2px;
+  }
+
+  .rk-device {
+    min-height: 32px;
+    padding: 5px 9px;
+  }
+
+  .rk-mode {
+    min-height: 36px;
+    padding: 6px 11px;
+  }
+
+  .rk-hint {
+    flex-basis: 100%;
+    text-align: left;
+  }
 }

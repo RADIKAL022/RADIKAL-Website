@@ -61,10 +61,12 @@ contain` exists for diagrams and logos.
   editors see is the page itself, not an approximation. `public/admin/preview.js` (plain script on
   Decap's `CMS`/`h`/`createClass` globals) posts the entry on every change; the page validates it
   with `pageSchema` (last valid version stays up, with readable issues) and swaps in `blob:` URLs
-  for pictures not saved yet. Each section gets an overlay button: clicking it asks the editor to
-  open that list item (located by Decap's `SortableListItem` labels); focusing a section's fields
-  frames it in the preview. Desktop renders at 1280 px scaled to fit, Mobile at 390 px. Messages
-  are typed in `src/lib/preview/protocol.ts` and accepted from the same origin only; `/cms-preview`
+  for pictures not saved yet. In edit mode, each section gets an overlay button: clicking it asks
+  the editor to open that list item (located by Decap's `SortableListItem` labels); focusing a
+  section's fields frames it in the preview. Desktop renders at 1280 px scaled to fit, Mobile at
+  390 px. The toolbar switches between edit and reading modes; reading mode hides edit controls and
+  disables click-to-edit while keeping live content updates. Messages are typed in
+  `src/lib/preview/protocol.ts` and accepted from the same origin only; `/cms-preview`
   is the one route whose CSP allows framing, and only by this origin (`frame-ancestors 'self'`,
   `X-Frame-Options: SAMEORIGIN`). _Why not a custom editor:_ Decap keeps Git-based publishing,
   validation, media and auth for free; the visual layer on top gives the "click what you want to

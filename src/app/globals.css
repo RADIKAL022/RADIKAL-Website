@@ -274,3 +274,20 @@
 img[data-preview-picked] {
   outline-offset: -6px;
 }
+
+/* Reading mode leaves the page legible without the CMS hover and click-to-edit overlays. */
+[data-preview-mode='reading'] [data-preview-section] {
+  cursor: auto;
+}
+
+[data-preview-mode='reading']
+  [data-preview-section]
+  :is(h1, h2, h3, h4, h5, p, li, blockquote, a, button, figcaption):hover:not(
+    :has(:is(h1, h2, h3, h4, h5, p, li, blockquote, img, a, button, figcaption):hover)
+  ) {
+  outline: none;
+}
+
+[data-preview-mode='reading'] [data-preview-section] img:hover {
+  outline: none;
+}

@@ -50,8 +50,10 @@ export function LivePreview({ site, origin }: LivePreviewProps) {
   const [issues, setIssues] = useState<string[]>([]);
   const [assets, setAssets] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<number | null>(null);
+  const [mode, setMode] = useState<'editing' | 'reading'>('editing');
   const rootRef = useRef<HTMLDivElement>(null);
   const pickedRef = useRef<Element | null>(null);
+  const readingRef = useRef(false);
 
   /** Moves the pick ring to `element` (or removes it), wherever the last selection went. */
   const showPicked = useCallback((element: Element | null) => {
@@ -75,6 +77,16 @@ export function LivePreview({ site, origin }: LivePreviewProps) {
         setAssets(message.assets);
         return;
       }
+      if (message.type === 'radikal:preview-mode') {
+        readingRef.current = message.mode === 'reading';
+        setMode(message.mode);
+        if (readingRef.current) {
+          setSelected(null);
+          showPicked(null);
+        }
+        return;
+      }
+      if (readingRef.current) return;
       // Clicking a field in the form selects that section in the preview: scroll it into view
       // and draw the ring so the editor can see which part of the page they are editing. When
       // the field's text is found in the section, ring that exact element, not the whole section.
@@ -115,7 +127,13 @@ export function LivePreview({ site, origin }: LivePreviewProps) {
 
   /** A click anywhere in a section: open the clicked element's field, or the whole section. */
   const pick = (event: ReactMouseEvent<HTMLElement>, section: Section, index: number) => {
-    if (!(event.target instanceof Element) || event.target.closest('[data-preview-edit]')) return;
+    if (
+      mode === 'reading' ||
+      !(event.target instanceof Element) ||
+      event.target.closest('[data-preview-edit]')
+    ) {
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     const found = locate(event.target, event.currentTarget, section);
@@ -136,7 +154,7 @@ export function LivePreview({ site, origin }: LivePreviewProps) {
   }
 
   return (
-    <div ref={rootRef}>
+    <div ref={rootRef} data-preview-mode={mode}>
       <SectionRenderer
         sections={page.sections}
         context={{ site, pageUrl: origin }}
@@ -144,23 +162,29 @@ export function LivePreview({ site, origin }: LivePreviewProps) {
           // Clicks are a pointer shortcut (capture phase); keyboard users get the section button.
           <div
             data-preview-section={index}
-            onClickCapture={(event) => {
-              pick(event, section, index);
-            }}
+            onClickCapture={
+              mode === 'editing'
+                ? (event) => {
+                    pick(event, section, index);
+                  }
+                : undefined
+            }
             className={`group/edit relative ${selected === index ? 'outline-4 -outline-offset-4 outline-gold' : ''}`}
           >
             {rendered}
-            {/* Large on purpose: the editor shows the page scaled down to fit beside the form. */}
-            <button
-              type="button"
-              data-preview-edit
-              onClick={() => {
-                send({ type: 'radikal:edit-section', index });
-              }}
-              className={`absolute top-6 left-6 z-20 rounded-control bg-moss px-5 py-3 text-h3 text-cream shadow-lg transition-opacity group-hover/edit:opacity-100 focus-visible:opacity-100 ${selected === index ? 'opacity-100' : 'opacity-0'}`}
-            >
-              ✎ Edit section · {sectionLabel(section.type)}
-            </button>
+            {mode === 'editing' ? (
+              /* Large on purpose: the editor shows the page scaled down to fit beside the form. */
+              <button
+                type="button"
+                data-preview-edit
+                onClick={() => {
+                  send({ type: 'radikal:edit-section', index });
+                }}
+                className={`absolute top-6 left-6 z-20 rounded-control bg-moss px-5 py-3 text-h3 text-cream shadow-lg transition-opacity group-hover/edit:opacity-100 focus-visible:opacity-100 ${selected === index ? 'opacity-100' : 'opacity-0'}`}
+              >
+                ✎ Edit section · {sectionLabel(section.type)}
+              </button>
+            ) : null}
           </div>
         )}
       />

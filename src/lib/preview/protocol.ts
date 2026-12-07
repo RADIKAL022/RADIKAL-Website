@@ -27,6 +27,12 @@ export interface PreviewFocusMessage {
   field?: { kind: 'text'; value: string };
 }
 
+/** Editor → preview: switch between clicking fields and reading the page without edit overlays. */
+export interface PreviewModeMessage {
+  type: 'radikal:preview-mode';
+  mode: 'editing' | 'reading';
+}
+
 /** Preview → editor: the editor should open the fields of this section. */
 export interface EditSectionMessage {
   type: 'radikal:edit-section';
@@ -40,10 +46,13 @@ export interface EditFieldMessage {
   field: FieldTarget;
 }
 
-export type EditorToPreview = PreviewDataMessage | PreviewFocusMessage;
+export type EditorToPreview = PreviewDataMessage | PreviewFocusMessage | PreviewModeMessage;
 
 /** Narrowing for messages the preview accepts. */
 export function isEditorMessage(data: unknown): data is EditorToPreview {
   if (typeof data !== 'object' || data === null || !('type' in data)) return false;
+  if (data.type === 'radikal:preview-mode') {
+    return 'mode' in data && (data.mode === 'editing' || data.mode === 'reading');
+  }
   return data.type === 'radikal:preview-data' || data.type === 'radikal:preview-focus';
 }

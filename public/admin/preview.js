@@ -5,9 +5,10 @@
  * - The preview pane shows the REAL page (`/cms-preview`, rendered by the site's own components,
  *   header and footer included), updated as the editor types.
  * - Desktop / Mobile switch: the page is laid out at 1280 px (scaled to fit) or at phone width.
- * - Click any heading, paragraph, button or picture in the preview to open that exact field in
- *   the form (its group is expanded, it is scrolled into view, focused and flashes); "Edit
- *   section" opens a whole section. Clicking into a section's fields frames it in the preview.
+ * - Reading mode shows the page without edit outlines or click-to-edit controls.
+ * - In edit mode, clicking a heading, paragraph, button or picture opens that exact field in the
+ *   form (its group is expanded, it is scrolled into view, focused and flashes); "Edit section"
+ *   opens a whole section. Clicking into a section's fields frames it in the preview.
  *
  * Plain browser script (no build step) using the `CMS`, `h` and `createClass` globals Decap
  * provides. Message types must match `src/lib/preview/protocol.ts`. Every message is sent to and
@@ -47,7 +48,7 @@
 
   const LivePagePreview = createClass({
     getInitialState() {
-      return { device: 'desktop', width: 0, height: 0 };
+      return { device: 'desktop', mode: 'editing', width: 0, height: 0 };
     },
 
     componentDidMount() {
@@ -55,7 +56,10 @@
       this.onMessage = (/** @type {MessageEvent} */ event) => {
         const data = event.data;
         if (event.origin !== ORIGIN || !data || data.type !== 'radikal:preview-ready') return;
-        if (this.frame && event.source === this.frame.contentWindow) this.send();
+        if (this.frame && event.source === this.frame.contentWindow) {
+          this.send();
+          this.sendMode();
+        }
       };
       frameWindow.addEventListener('message', this.onMessage);
       this.observer = new frameWindow.ResizeObserver(() => this.measure());
@@ -66,6 +70,7 @@
 
     componentDidUpdate() {
       this.send();
+      this.sendMode();
     },
 
     componentWillUnmount() {
@@ -96,6 +101,13 @@
       );
     },
 
+    sendMode() {
+      const target = this.frame && this.frame.contentWindow;
+      if (target) {
+        target.postMessage({ type: 'radikal:preview-mode', mode: this.state.mode }, ORIGIN);
+      }
+    },
+
     /** Highlights section `index` in the preview, ideally the exact element of `field`. */
     focus(index, field) {
       const target = this.frame && this.frame.contentWindow;
@@ -104,6 +116,7 @@
 
     render() {
       const phone = this.state.device === 'phone';
+      const reading = this.state.mode === 'reading';
       const pageWidth = phone ? PHONE_WIDTH : DESKTOP_WIDTH;
       const available = Math.max(this.state.width - (phone ? 32 : 0), 1);
       const scale = Math.min(1, available / pageWidth);
@@ -132,7 +145,27 @@
             },
             [deviceButton('desktop', '🖥  Desktop'), deviceButton('phone', '📱  Mobile')],
           ),
-          h('p', { key: 'hint', className: 'rk-hint' }, 'Click any part of the page to edit it'),
+          h(
+            'button',
+            {
+              key: 'reading-mode',
+              type: 'button',
+              className: 'rk-mode' + (reading ? ' is-active' : ''),
+              'aria-pressed': reading,
+              title: reading
+                ? 'Click to return to edit mode'
+                : 'Read the page without edit controls',
+              onClick: () => this.setState({ mode: reading ? 'editing' : 'reading' }),
+            },
+            'Reading mode',
+          ),
+          h(
+            'p',
+            { key: 'hint', className: 'rk-hint' },
+            reading
+              ? 'Read the page without edit outlines'
+              : 'Click any part of the page to edit it',
+          ),
         ]),
         h(
           'div',

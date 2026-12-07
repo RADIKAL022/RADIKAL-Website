@@ -58,6 +58,26 @@ body {
   outline-offset: 1px;
 }
 
+.rk-mode {
+  padding: 6px 12px;
+  border: 1px solid #445d4a;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #445d4a;
+  font: inherit;
+  cursor: pointer;
+}
+
+.rk-mode.is-active {
+  background: #445d4a;
+  color: #ffffff;
+}
+
+.rk-mode:focus-visible {
+  outline: 3px solid #445d4a;
+  outline-offset: 1px;
+}
+
 .rk-hint {
   margin: 0;
   color: #445d4a;

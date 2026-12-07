@@ -13,6 +13,7 @@
   --rk-cream: #fcf8ec;
   --rk-wash: #eef0e1;
   --rk-line: #d5dfd2;
+  --rk-muted: #5b7261;
   --rk-font-sans: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
@@ -158,37 +159,37 @@ button[aria-label='Sync scrolling'] {
  * tab-shaped uppercase labels and 1.6 px frames around every group by default.
  */
 [class*='-EditorContainer'] {
-  background-color: var(--rk-wash) !important;
+  background-color: var(--rk-cream) !important;
 }
 
 [class*='-PreviewPaneContainer'][class*='-ControlPaneContainer'] {
-  background-color: var(--rk-wash) !important;
+  background-color: var(--rk-cream) !important;
 }
 
 [class*='-ControlPaneContainer']:not([class*='-PreviewPaneContainer']) {
   box-sizing: border-box !important;
   background-color: var(--rk-cream) !important;
   border-right: 1px solid var(--rk-line) !important;
-  padding: 20px clamp(16px, 2vw, 28px) 40px !important;
+  padding: 24px clamp(20px, 3vw, 36px) 48px !important;
 }
 
 [class*='-PreviewPaneContainer']:not([class*='-ControlPaneContainer']) {
   box-sizing: border-box !important;
-  background-color: var(--rk-wash) !important;
+  background-color: var(--rk-cream) !important;
   padding: 0 !important;
 }
 
 [class*='-ControlContainer'] {
-  margin-top: 20px !important;
+  margin-top: 16px !important;
 }
 
 [class*='-FieldLabel'] {
   padding: 0 0 6px !important;
   border: 0 !important;
   background: transparent !important;
-  color: var(--rk-forest) !important;
-  font-size: 14px !important;
-  font-weight: 600 !important;
+  color: var(--rk-muted) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
   letter-spacing: 0 !important;
   text-transform: none !important;
 }
@@ -198,7 +199,7 @@ button[aria-label='Sync scrolling'] {
 }
 
 [class*='-ControlHint'] {
-  color: #5b7261 !important;
+  color: var(--rk-muted) !important;
   font-size: 13px !important;
   line-height: 1.45 !important;
 }
@@ -210,8 +211,9 @@ button[aria-label='Sync scrolling'] {
  */
 [class*='-ControlPaneContainer'] input[type='text']:not([class*='-container'] input),
 [class*='-ControlPaneContainer'] textarea {
-  border: 1px solid var(--rk-line) !important;
-  border-radius: 8px !important;
+  border: 1px solid var(--rk-sage) !important;
+  border-radius: 4px !important;
+  background-color: #fff !important;
 }
 
 [class*='-ControlContainer'] > [class*='-ControlTopbar'] + div {
@@ -233,25 +235,26 @@ button[aria-label='Sync scrolling'] {
   box-shadow: 0 0 0 3px var(--rk-mint) !important;
 }
 
-/* Group bars ("Search engines and sharing", each section, each post) and their summaries. */
+/* Group headers and section rows use the flat, white card treatment from radikal-site/admin. */
 [class*='-TopBarContainer'],
 [class*='-StyledListItemTopBar'],
 [class*='-NestedObjectLabel'] {
-  background-color: var(--rk-wash) !important;
+  background-color: #fff !important;
   color: var(--rk-forest) !important;
 }
 
 [class*='-TopBarContainer'] {
-  border-radius: 8px 8px 0 0 !important;
+  border: 1px solid var(--rk-line) !important;
+  border-radius: 0 !important;
 }
 
 [class*='-StyledListItemTopBar'] {
-  border-radius: 8px 8px 0 0 !important;
+  border-radius: 0 !important;
 }
 
 [class*='-NestedObjectLabel'] {
-  border-radius: 0 0 8px 8px !important;
-  font-weight: 600;
+  border-radius: 0 !important;
+  font-weight: 500;
 }
 
 /* Section cards use one white surface; their drag row and title do not need nested green cards. */
@@ -279,8 +282,9 @@ button[aria-label='Sync scrolling'] {
 
 [class*='-ControlPaneContainer'] [class*='-control'] {
   min-height: 46px;
-  border: 0 !important;
-  border-radius: 8px !important;
+  border: 1px solid var(--rk-sage) !important;
+  border-radius: 4px !important;
+  background-color: #fff !important;
   box-shadow: none !important;
 }
 
@@ -290,7 +294,8 @@ button[aria-label='Sync scrolling'] {
 
 [class*='-ControlPaneContainer'] [class*='-menu'] {
   overflow: hidden;
-  border-radius: 8px !important;
+  border: 1px solid var(--rk-line) !important;
+  border-radius: 0 !important;
 }
 
 /* The keyboard-focused option keeps react-select's own highlight (it has no stable marker). */
@@ -313,14 +318,14 @@ button[aria-label='Sync scrolling'] {
   overflow: hidden;
   background-color: #ffffff;
   border: 1px solid var(--rk-line);
-  border-radius: 12px;
+  border-radius: 4px;
 }
 
 .cms-editor-visual [class*='-ToolbarContainer'],
 .cms-editor-raw [class*='-ToolbarContainer'] {
   border-bottom: 1px solid var(--rk-line) !important;
   border-radius: 0 !important;
-  background-color: var(--rk-wash) !important;
+  background-color: #fff !important;
 }
 
 .cms-editor-visual [class*='-EditorControlBar'] + div,
@@ -571,9 +576,9 @@ button[aria-label='Sync scrolling'] {
 
 [class*='-SortableListItem']:not([class*='-SortableListItem'] *) {
   margin: 0 0 12px !important;
-  padding: 12px !important;
+  padding: 12px 16px !important;
   border: 1px solid var(--rk-line) !important;
-  border-radius: 12px !important;
+  border-radius: 0 !important;
   background-color: #ffffff !important;
 }
 

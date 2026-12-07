@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-template="site">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/logo-mark.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop RADIKAL | RADIKAL</title>
+  <meta name="description" content="Shop Haitian beauty and wellness products made by women-owned small businesses.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap">
+  <link rel="stylesheet" href="../styles.css?v=1796385574653">
+  <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.RK||!RK.drawer||!RK.drawer.el)document.documentElement.classList.add('reveal-fallback')},3000)</script>
+</head>
+<body data-root="../" data-nav="shop">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <main id="main">
+    <header class="page-hero" data-parallax="0.15">
+      <div data-parallax-layer><img src="../assets/img/market-reaching.jpg" alt=""></div>
+      <div class="container">
+        <ol class="crumbs"><li><a href="../index.html">Home</a></li><li aria-current="page">Shop</li></ol>
+        <h1>SHOP RADIKAL</h1>
+      </div>
+    </header>
+
+    <section class="section" aria-labelledby="shop-title" style="padding-top:clamp(48px,6vw,80px)">
+      <div class="container">
+        <div class="shop-tabs" role="group" aria-label="Quick category filter">
+          <button class="tab-chip" type="button" data-quick-cat="" aria-pressed="true">All</button>
+          <button class="tab-chip" type="button" data-quick-cat="beauty" aria-pressed="false">Beauty</button>
+          <button class="tab-chip" type="button" data-quick-cat="health" aria-pressed="false">Health</button>
+          <button class="tab-chip" type="button" data-quick-cat="wellness" aria-pressed="false">Wellness</button>
+        </div>
+        <div class="shop-layout">
+          <aside class="filters" id="filters" data-filters-panel aria-label="Filters">
+            <h2 class="sr-only">Filters</h2>
+            <form data-shop-filters onsubmit="return false"></form>
+            <button class="btn btn--ghost btn--small" type="button" data-shop-clear style="margin-top:18px">Clear all filters</button>
+          </aside>
+          <div>
+            <div class="shop-toolbar">
+              <h2 class="section-title" id="shop-title" data-shop-title>All Products</h2>
+              <p class="shop-count" data-shop-count aria-live="polite"></p>
+            </div>
+            <div class="shop-toolbar">
+              <form class="shop-toolbar__search" role="search" onsubmit="return false">
+                <label class="sr-only" for="shop-search">Search products</label>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+                <input class="input" id="shop-search" type="search" placeholder="Search products" data-shop-search>
+              </form>
+              <div class="btn-row">
+                <button class="btn btn--ghost btn--small filters-toggle" type="button" data-filters-toggle aria-expanded="false" aria-controls="filters">Filters</button>
+                <label class="sr-only" for="shop-sort">Sort by</label>
+                <select id="shop-sort" data-shop-sort></select>
+              </div>
+            </div>
+            <div class="chips" data-shop-chips hidden></div>
+            <div class="p-grid shop-grid" data-shop-grid></div>
+            <div class="empty-state" data-shop-empty hidden>
+              <h2>Nothing matches yet.</h2>
+              <p>Try another word or clear the filters.</p>
+              <button class="btn" type="button" data-shop-clear>Clear filters</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tan" aria-labelledby="bagpromo-title">
+      <div class="container spread">
+        <div>
+          <h2 class="section-title" id="bagpromo-title" data-reveal>Prefer a Surprise?</h2>
+          <p class="lead" data-reveal>Every six weeks, get a bag full of your soon-to-be favorite products delivered straight to your door.</p>
+          <a class="btn btn--solid" href="the-bag.html#subscribe" data-reveal>Get the Bag</a>
+        </div>
+        <figure class="spread__media" data-reveal="right" style="max-width:360px;justify-self:center">
+          <div data-tier-detail="art" data-bg="#EEF0E1"></div>
+        </figure>
+      </div>
+    </section>
+    <div hidden data-sub></div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="../assets/js/data.js?v=1796385574653"></script>
+  <script src="../assets/js/site-admin.js?v=1796385574653"></script>
+  <script src="../assets/js/core.js?v=1796385574653"></script>
+  <script src="../script.js?v=1796385574653"></script>
+</body>
+</html>

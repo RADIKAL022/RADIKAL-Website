@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-template="site">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/logo-mark.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Account | RADIKAL</title>
+  <meta name="description" content="Your RADIKAL account: orders, subscription and details.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap">
+  <link rel="stylesheet" href="../styles.css?v=1796385574653">
+  <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.RK||!RK.drawer||!RK.drawer.el)document.documentElement.classList.add('reveal-fallback')},3000)</script>
+</head>
+<body data-root="../" data-nav="login">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <main id="main" data-account>
+    <header class="page-hero" data-parallax="0.15">
+      <div data-parallax-layer><img src="../assets/img/hands-guava-basket.jpg" alt=""></div>
+      <div class="container">
+        <ol class="crumbs"><li><a href="../index.html">Home</a></li><li aria-current="page">My Account</li></ol>
+        <h1>My Account</h1>
+      </div>
+    </header>
+    <section class="section" aria-label="Account" style="padding-top:clamp(48px,6vw,80px)">
+      <div class="container">
+        <div class="empty-state" data-signed-out hidden>
+          <h2>You’re Not Signed In</h2>
+          <p>Sign in to see your orders and subscription.</p>
+          <a class="btn btn--solid" href="login.html">Login to Your Account</a>
+        </div>
+        <div class="account" data-signed-in hidden data-tabs data-tabs-hash>
+          <div class="tabs" role="tablist" aria-label="Account sections" aria-orientation="vertical">
+            <button class="tab" role="tab" type="button" id="t-dash" aria-selected="true" aria-controls="dashboard">Dashboard</button>
+            <button class="tab" role="tab" type="button" id="t-orders" aria-selected="false" aria-controls="orders">Orders</button>
+            <button class="tab" role="tab" type="button" id="t-sub" aria-selected="false" aria-controls="subscription">Subscription</button>
+            <button class="tab" role="tab" type="button" id="t-addr" aria-selected="false" aria-controls="addresses">Addresses</button>
+            <button class="tab" role="tab" type="button" id="t-det" aria-selected="false" aria-controls="details">Account details</button>
+          </div>
+          <div>
+            <div id="dashboard" role="tabpanel" aria-labelledby="t-dash">
+              <h2 class="section-title">Hello, <span data-acc="name"></span><span class="demo-flag">Demo account</span></h2>
+              <p>Signed in as <strong data-acc="email"></strong> · member since <span data-acc="since"></span>.</p>
+              <div class="panel-card"><h3>Your bag</h3><div data-acc="subscription"></div></div>
+              <button class="btn btn--ghost btn--small" type="button" data-logout>Sign out</button>
+            </div>
+            <div id="orders" role="tabpanel" aria-labelledby="t-orders" hidden>
+              <h2 class="section-title">Orders</h2>
+              <div data-orders></div>
+            </div>
+            <div id="subscription" role="tabpanel" aria-labelledby="t-sub" hidden>
+              <h2 class="section-title">Subscription</h2>
+              <div class="panel-card" data-acc="subscription"></div>
+              <div class="panel-card">
+                <h3>Manage Your Bag</h3>
+                <div class="btn-row">
+                  <button class="btn btn--ghost btn--small" type="button" data-pending="Demo: skipping the next bag will be handled by the subscription platform at launch.">Skip next bag</button>
+                  <button class="btn btn--ghost btn--small" type="button" data-pending="Demo: pausing will be handled by the subscription platform at launch.">Pause subscription</button>
+                  <button class="btn btn--ghost btn--small" type="button" data-pending="Demo: cancelling will be handled by the subscription platform at launch. Renewal and cancellation terms are pending RADIKAL’s confirmation.">Cancel subscription</button>
+                </div>
+                <p class="muted" style="margin-top:14px">Design demonstration. Real controls depend on the renewal and cancellation terms RADIKAL still has to confirm.</p>
+              </div>
+            </div>
+            <div id="addresses" role="tabpanel" aria-labelledby="t-addr" hidden>
+              <h2 class="section-title">Addresses</h2>
+              <div class="panel-card"><p class="order-empty">No saved addresses.</p><button class="btn btn--small" type="button" data-pending="Address book will be provided by the e-commerce platform (prototype).">Add an address</button></div>
+            </div>
+            <div id="details" role="tabpanel" aria-labelledby="t-det" hidden>
+              <h2 class="section-title">Account Details</h2>
+              <form class="panel-card" data-validate data-action="details" data-keep>
+                <div class="field"><label for="d-name">First name</label><input id="d-name" name="name" type="text" required data-label="First name" data-acc="name-input"></div>
+                <div class="field"><label for="d-email">Email address</label><input id="d-email" name="email" type="email" required data-label="Email address" data-acc="email" readonly></div>
+                <button class="btn btn--solid" type="submit">Save changes</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="../assets/js/data.js?v=1796385574653"></script>
+  <script src="../assets/js/site-admin.js?v=1796385574653"></script>
+  <script src="../assets/js/core.js?v=1796385574653"></script>
+  <script src="../script.js?v=1796385574653"></script>
+</body>
+</html>

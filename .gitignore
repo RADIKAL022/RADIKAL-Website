@@ -30,3 +30,19 @@ next-env.d.ts
 Thumbs.db
 *.pem
 npm-debug.log*
+
+# --- new-look branch: only the static website (radikal-site/) is pushed ---
+# password gate, deployment config and project documents stay local
+/login.html
+/middleware.js
+/.vercel/
+/.vercelignore
+/documentation/
+/research/
+/shared/
+/before-after/
+/template-*/
+/*.pdf
+/*.docx
+radikal-site/**/*.bak
+radikal-site/**/*.before-*

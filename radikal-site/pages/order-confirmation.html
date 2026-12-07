@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-template="site">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/logo-mark.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Order Received | RADIKAL</title>
+  <meta name="description" content="Order confirmation (design demonstration).">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap">
+  <link rel="stylesheet" href="../styles.css?v=1796385574653">
+  <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.RK||!RK.drawer||!RK.drawer.el)document.documentElement.classList.add('reveal-fallback')},3000)</script>
+</head>
+<body data-root="../" data-nav="cart">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <main id="main" data-order-confirmation>
+    <header class="page-hero" data-parallax="0.15">
+      <div data-parallax-layer><img src="../assets/img/market-smile-reach.jpg" alt=""></div>
+      <div class="container">
+        <ol class="crumbs"><li><a href="../index.html">Home</a></li><li aria-current="page">Order received</li></ol>
+        <h1>Thank You</h1>
+      </div>
+    </header>
+    <section class="section" aria-label="Order confirmation" style="padding-top:clamp(48px,6vw,80px)">
+      <div class="container">
+        <div class="oc" data-oc-found hidden>
+          <h2 class="section-title">Your Demo Order</h2>
+          <p><strong data-oc-id></strong> · <span data-oc-date></span></p>
+          <div data-oc-items></div>
+          <p class="payment-note">In the live site this page confirms the real order and sends a receipt by email. Shipping time and cost are pending RADIKAL’s confirmation.</p>
+          <div class="btn-row"><a class="btn btn--solid" href="account.html#orders">View in My Account</a><a class="btn" href="shop.html">Keep shopping</a></div>
+        </div>
+        <div class="empty-state" data-oc-missing hidden>
+          <h2 class="section-title">We Can’t Find That Order</h2>
+          <p>Demo orders are saved in this browser only.</p>
+          <a class="btn btn--solid" href="shop.html">Shop RADIKAL</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="../assets/js/data.js?v=1796385574653"></script>
+  <script src="../assets/js/site-admin.js?v=1796385574653"></script>
+  <script src="../assets/js/core.js?v=1796385574653"></script>
+  <script src="../script.js?v=1796385574653"></script>
+</body>
+</html>

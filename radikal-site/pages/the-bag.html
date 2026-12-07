@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" data-template="site">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/logo-mark.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Bag | RADIKAL</title>
+  <meta name="description" content="RADIKAL’s beauty bag subscription: a hand-woven straw bag of Haitian beauty products every six weeks.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap">
+  <link rel="stylesheet" href="../styles.css?v=1796385574653">
+  <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.RK||!RK.drawer||!RK.drawer.el)document.documentElement.classList.add('reveal-fallback')},3000)</script>
+</head>
+<body data-root="../" data-nav="bag">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <main id="main">
+    <header class="page-hero" data-parallax="0.15">
+      <div data-parallax-layer><img src="../assets/img/hands-sorting-basket.jpg" alt=""></div>
+      <div class="container">
+        <ol class="crumbs"><li><a href="../index.html">Home</a></li><li aria-current="page">The Bag</li></ol>
+        <h1>The Bag</h1>
+        <p>Look good, smell good, AND feel good with our beauty bag subscription.</p>
+      </div>
+    </header>
+
+    <section class="section" id="how-it-works" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" id="how-title" data-reveal>How It Works</h2>
+        </div>
+        <ol class="journey" style="margin-top:0" data-reveal-group>
+          <li data-reveal><h3 class="step-title">Choose your bag</h3><p><strong>Essential</strong>: medium-sized samples in a hand woven white and blue clutch, or <strong>Luxe</strong>: deluxe samples in a hand woven white and gold clutch.</p></li>
+          <li data-reveal><h3 class="step-title">Choose your commitment</h3><p>A 3, 6 or 12 month plan, billed monthly.</p></li>
+          <li data-reveal><h3 class="step-title">Receive it every six weeks</h3><p>A bag full of your soon-to-be favorite products, delivered straight to your door.</p></li>
+          <li data-reveal><h3 class="step-title">Reuse the straw bag</h3><p>Shipped in reusable straw bags (hand-woven, of course) and kept snug in dried banana leaves.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--tan" id="subscribe" aria-labelledby="sub-title" data-sub>
+      <div class="container">
+        <div class="section-head section-head--center">
+          <h2 class="section-title" id="sub-title" data-reveal>Subscribe Now</h2>
+          <fieldset class="tiers" data-reveal>
+            <legend class="sr-only">Choose your bag</legend>
+            <label><input type="radio" name="tier" value="essential" data-tier-option checked><span>Essential</span></label>
+            <label><input type="radio" name="tier" value="luxe" data-tier-option><span>Luxe</span></label>
+          </fieldset>
+        </div>
+        <div class="sub-layout">
+          <div class="sub-bag" data-reveal>
+            <div class="sub-bag__art" data-tier-detail="art" data-bg="#EEF0E1"></div>
+            <h3><span data-tier-detail="name">Essential</span> Bag</h3>
+            <p><span data-tier-detail="contents"></span> in a <span data-tier-detail="clutch"></span>.</p>
+          </div>
+          <div>
+            <div class="plans" data-sub-cards></div>
+            <p class="plan-note">*<span data-tier-detail="note"></span> Billed monthly; a new bag every six weeks. Renewal and cancellation terms pending.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="inside" aria-labelledby="inside-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" id="inside-title" data-reveal>What’s Inside</h2>
+          <p data-reveal>We’re talking goodies like luscious 100% cocoa butter body bars, exhilarating rapadou scrubs, and purifying volcanic ash masks.</p>
+        </div>
+        <div class="p-grid" data-bag-inside data-reveal-group></div>
+      </div>
+    </section>
+
+    <section class="section section--paper" aria-labelledby="pack-title">
+      <div class="container spread">
+        <div>
+          <h2 class="section-title" id="pack-title" data-reveal>Bye-Bye Delivery Guilt</h2>
+          <p class="lead" data-reveal>Hello ethical indulgence!</p>
+          <p data-reveal>You can <strong>FEEL</strong> good knowing our products are produced with zero waste, filled in biodegradable paper packaging, sustainably shipped in reusable straw bags (hand-woven, of course), and kept snug in some good-ole dried banana leaves.</p>
+          <p data-reveal>And to top it all off, every item in your beauty bag is organic and produced by women-owned small business in Haiti.</p>
+          <p data-reveal><a class="link-arrow" href="faqs.html">Read the bag FAQs <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12h15m-5-6 6 6-6 6"/></svg></a></p>
+        </div>
+        <figure class="spread__media" data-reveal="right">
+          <div class="spread__photo"><img src="../assets/img/limes-basket.jpg" alt="Limes piled in a hand-woven basket at a market" loading="lazy"></div>
+          <figcaption class="caption">Limes in a woven basket</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="../assets/js/data.js?v=1796385574653"></script>
+  <script src="../assets/js/site-admin.js?v=1796385574653"></script>
+  <script src="../assets/js/core.js?v=1796385574653"></script>
+  <script src="../script.js?v=1796385574653"></script>
+</body>
+</html>

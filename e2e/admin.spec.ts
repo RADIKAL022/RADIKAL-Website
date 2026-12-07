@@ -23,6 +23,33 @@ test('admin is served with noindex and the admin CSP', async ({ request }) => {
   expect(await config.text()).toContain('"auth_endpoint": "api/auth"');
 });
 
+test('admin uses the new-look palette and typography', async ({ page }) => {
+  await page.goto('/admin#/collections/pages/entries/home');
+  await page.getByRole('button', { name: /login/i }).click();
+
+  await expect(page.getByLabel('Page name')).toBeVisible({ timeout: 30_000 });
+  const theme = await page.evaluate(() => {
+    const styles = getComputedStyle(document.documentElement);
+    return {
+      forest: styles.getPropertyValue('--rk-forest').trim().toLowerCase(),
+      cream: styles.getPropertyValue('--rk-cream').trim().toLowerCase(),
+      background: getComputedStyle(document.body).backgroundColor,
+      fontFamily: getComputedStyle(document.body).fontFamily,
+    };
+  });
+
+  expect(theme).toMatchObject({
+    forest: '#445d4a',
+    cream: '#fcf8ec',
+    background: 'rgb(252, 248, 236)',
+  });
+  expect(theme.fontFamily).toContain('Poppins');
+  await expect(page.locator("[class*='-publishedButton']")).toHaveCSS('border-radius', '999px');
+  const addSection = page.getByRole('button', { name: 'Add section' });
+  await expect(addSection).toHaveCSS('background-color', 'rgb(68, 93, 74)');
+  await expect(addSection).toHaveCSS('border-radius', '999px');
+});
+
 test('editor can open every collection and a page with its sections', async ({ page }) => {
   const problems: string[] = [];
   page.on('console', (message) => {

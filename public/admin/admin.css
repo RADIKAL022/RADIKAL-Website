@@ -6,10 +6,35 @@
  * simply falls back to Decap's default look.
  */
 :root {
-  --rk-forest: #052812;
-  --rk-moss: #445d4a;
-  --rk-mint: #d4e9cf;
-  --rk-cream: #fffaf1;
+  --rk-forest: #445d4a;
+  --rk-moss: #2f4235;
+  --rk-sage: #9db39f;
+  --rk-mint: #e1e8da;
+  --rk-cream: #fcf8ec;
+  --rk-wash: #eef0e1;
+  --rk-line: #d5dfd2;
+  --rk-font-sans: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+body:has(#nc-root) {
+  min-height: 100vh;
+  background-color: var(--rk-cream);
+  color: var(--rk-forest);
+  font-family: var(--rk-font-sans);
+}
+
+#nc-root,
+#nc-root button,
+#nc-root input,
+#nc-root select,
+#nc-root textarea {
+  font-family: var(--rk-font-sans);
+}
+
+[class*='-AppHeaderContainer'],
+[class*='-SidebarContainer'] {
+  background-color: #fff !important;
+  border-color: var(--rk-line) !important;
 }
 
 /*
@@ -26,11 +51,11 @@
 [class*='-SidebarNavLink'] {
   border-left-color: transparent !important;
   background-color: transparent !important;
-  color: #4b5a4e !important;
+  color: var(--rk-forest) !important;
 }
 
 [class*='-SidebarNavLink']:hover {
-  background-color: #f3f6f1 !important;
+  background-color: var(--rk-wash) !important;
 }
 
 [class*='-SidebarNavLink'].sidebar-active,
@@ -47,6 +72,18 @@
 [class*='-AddButton'] {
   background-color: var(--rk-forest) !important;
   color: var(--rk-cream) !important;
+  border-radius: 999px !important;
+}
+
+/* Decap renders the page-section "Add section" action as a styled dropdown span. */
+[class*='-StyledDropdownButton'] {
+  border-radius: 999px !important;
+  background-color: var(--rk-forest) !important;
+  color: var(--rk-cream) !important;
+}
+
+[class*='-StyledDropdownButton']:hover {
+  background-color: var(--rk-moss) !important;
 }
 
 /* Links and picture buttons inside the editor. */
@@ -74,8 +111,8 @@
 /* Section titles in the page editor read like the site's headings. */
 [class*='-CollectionTopHeading'],
 [class*='-SidebarHeading'] {
-  font-family: Georgia, 'Times New Roman', serif !important;
-  font-weight: 400 !important;
+  font-family: var(--rk-font-sans) !important;
+  font-weight: 500 !important;
   color: var(--rk-forest) !important;
 }
 
@@ -121,10 +158,11 @@ button[aria-label='Sync scrolling'] {
  * tab-shaped uppercase labels and 1.6 px frames around every group by default.
  */
 [class*='-EditorContainer'] {
-  background-color: #f6f7f4 !important;
+  background-color: var(--rk-cream) !important;
 }
 
 [class*='-ControlPaneContainer'] {
+  background-color: var(--rk-cream) !important;
   padding: 8px 24px 48px !important;
 }
 
@@ -148,7 +186,7 @@ button[aria-label='Sync scrolling'] {
 }
 
 [class*='-ControlHint'] {
-  color: #5c6b5f !important;
+  color: #5b7261 !important;
   font-size: 13px !important;
   line-height: 1.45 !important;
 }
@@ -161,7 +199,7 @@ button[aria-label='Sync scrolling'] {
 [class*='-ControlPaneContainer'] input[type='text']:not([class*='-container'] input),
 [class*='-ControlPaneContainer'] textarea,
 [class*='-ControlContainer'] > [class*='-ControlTopbar'] + div {
-  border: 1px solid #d5dbd2 !important;
+  border: 1px solid var(--rk-line) !important;
   border-radius: 8px !important;
 }
 
@@ -182,7 +220,7 @@ button[aria-label='Sync scrolling'] {
 [class*='-TopBarContainer'],
 [class*='-StyledListItemTopBar'],
 [class*='-NestedObjectLabel'] {
-  background-color: #eef2ec !important;
+  background-color: var(--rk-wash) !important;
   color: var(--rk-forest) !important;
 }
 
@@ -228,7 +266,7 @@ button[aria-label='Sync scrolling'] {
 
 /* The keyboard-focused option keeps react-select's own highlight (it has no stable marker). */
 [class*='-ControlPaneContainer'] [class*='-option']:hover {
-  background-color: #eef4eb !important;
+  background-color: var(--rk-wash) !important;
 }
 
 [class*='-ControlPaneContainer'] [class*='-option'][aria-selected='true'] {
@@ -249,9 +287,9 @@ button[aria-label='Sync scrolling'] {
 
 .cms-editor-visual [class*='-ToolbarContainer'],
 .cms-editor-raw [class*='-ToolbarContainer'] {
-  border-bottom: 1px solid #e3e8e0 !important;
+  border-bottom: 1px solid var(--rk-line) !important;
   border-radius: 0 !important;
-  background-color: #f3f6f1 !important;
+  background-color: var(--rk-wash) !important;
 }
 
 .cms-editor-visual [class*='-EditorControlBar'] + div,
@@ -322,9 +360,9 @@ button[aria-label='Sync scrolling'] {
 
 [class*='-GridCard'] [class*='-CardHeading'] {
   color: var(--rk-forest) !important;
-  font-family: Georgia, 'Times New Roman', serif !important;
-  font-size: 24px !important;
-  font-weight: 400 !important;
+  font-family: var(--rk-font-sans) !important;
+  font-size: 22px !important;
+  font-weight: 500 !important;
   line-height: 1.25 !important;
   white-space: normal !important;
 }
@@ -339,7 +377,12 @@ button[aria-label='Sync scrolling'] {
 
 /* Login: cream page, a welcome line under the logo and a large, clear login button. */
 [class*='-StyledAuthenticationPage'] {
-  background: radial-gradient(circle at 50% 30%, #ffffff 0%, var(--rk-cream) 55%, #eef2ec 100%);
+  background: radial-gradient(
+    circle at 50% 30%,
+    #ffffff 0%,
+    var(--rk-cream) 55%,
+    var(--rk-wash) 100%
+  );
 }
 
 [class*='-StyledAuthenticationPage'] [class*='-CustomIconWrapper'] {
@@ -354,11 +397,8 @@ button[aria-label='Sync scrolling'] {
   content: 'Content manager\A Edit the website, then press Publish';
   white-space: pre;
   text-align: center;
-  color: #4b5a4e;
-  font:
-    15px/1.5 'Helvetica Neue',
-    Arial,
-    sans-serif;
+  color: var(--rk-forest);
+  font: 15px/1.5 var(--rk-font-sans);
 }
 
 [class*='-LoginButton'] {
@@ -367,11 +407,11 @@ button[aria-label='Sync scrolling'] {
   justify-content: center;
   min-width: 240px;
   min-height: 48px;
-  border-radius: 8px !important;
+  border-radius: 999px !important;
   background-color: var(--rk-forest) !important;
   color: var(--rk-cream) !important;
   font-size: 16px !important;
-  box-shadow: 0 6px 18px rgb(5 40 18 / 0.18) !important;
+  box-shadow: 0 6px 18px rgb(68 93 74 / 0.18) !important;
 }
 
 [class*='-LoginButton']:hover {
@@ -379,7 +419,7 @@ button[aria-label='Sync scrolling'] {
 }
 
 [class*='-GoBackButtonStyle'] {
-  color: #4b5a4e !important;
+  color: var(--rk-forest) !important;
 }
 
 /* Header: the RADIKAL logo on the left, brand-coloured icons, an underline on the current tab. */
@@ -417,7 +457,7 @@ button[aria-label='Sync scrolling'] {
 /* Page list: "New page" says what it does; cards are compact (there is no thumbnail). */
 [class*='-CollectionTopNewButton'] {
   font-size: 0 !important;
-  border-radius: 8px !important;
+  border-radius: 999px !important;
 }
 
 [class*='-CollectionTopNewButton']::after {
@@ -426,13 +466,15 @@ button[aria-label='Sync scrolling'] {
 }
 
 [class*='-GridCard'] {
+  background-color: #fff !important;
+  border: 1px solid var(--rk-line) !important;
   height: auto !important;
   border-radius: 10px !important;
   transition: box-shadow 0.15s;
 }
 
 [class*='-GridCard']:hover {
-  box-shadow: 0 6px 18px rgb(5 40 18 / 0.12) !important;
+  box-shadow: 0 6px 18px rgb(68 93 74 / 0.12) !important;
 }
 
 [class*='-GridCardLink'] {
@@ -440,13 +482,15 @@ button[aria-label='Sync scrolling'] {
 }
 
 [class*='-ListCard'] {
+  background-color: #fff !important;
+  border: 1px solid var(--rk-line) !important;
   border-radius: 10px !important;
 }
 
 /* Publishing toolbar: "Publish" in the brand colour when there are changes, a calm green chip
    when everything is published, and clear saved / unsaved badges. */
 [class*='-PublishButton'] {
-  border-radius: 8px !important;
+  border-radius: 999px !important;
   background-color: var(--rk-forest) !important;
   color: var(--rk-cream) !important;
 }
@@ -456,7 +500,7 @@ button[aria-label='Sync scrolling'] {
 }
 
 [class*='-publishedButton'] {
-  border-radius: 8px !important;
+  border-radius: 999px !important;
   background-color: var(--rk-mint) !important;
   color: var(--rk-forest) !important;
 }
@@ -499,7 +543,7 @@ button[aria-label='Sync scrolling'] {
   margin: 0 0 6px !important;
   padding: 2px 10px !important;
   border-radius: 999px !important;
-  background: #e3ebe0 !important;
+  background: var(--rk-mint) !important;
   color: var(--rk-moss) !important;
   font-size: 12px !important;
   font-weight: 600 !important;

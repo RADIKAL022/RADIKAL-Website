@@ -8,7 +8,7 @@ import type { Page, Site } from '@/types/content';
 import { parseContent } from './parse';
 import { pageSchema, siteSchema } from './schemas';
 
-/** Root folder of the editable JSON content. */
+/** Root folder of the editable JSON content (edited by Decap CMS). */
 const CONTENT_DIR = path.join(process.cwd(), 'content');
 const PAGES_DIR = path.join(CONTENT_DIR, 'pages');
 

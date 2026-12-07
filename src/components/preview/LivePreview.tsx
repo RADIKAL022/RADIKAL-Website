@@ -1,6 +1,12 @@
 'use client';
 
-import { type MouseEvent as ReactMouseEvent, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  type MouseEvent as ReactMouseEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { SectionRenderer } from '@/components/sections/SectionRenderer';
 import { SECTION_BLOCKS } from '@/lib/cms/sections';

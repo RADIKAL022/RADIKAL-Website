@@ -1,17 +1,15 @@
 import type { NextConfig } from 'next';
 
+import { adminHostRules } from './src/lib/admin-host';
 import { legacyRedirects } from './src/lib/redirects';
 import { securityHeaders } from './src/lib/security/headers';
+import { resolveAdminUrl, resolveSiteUrl } from './src/lib/site-url';
 
 const dev = process.env.NODE_ENV === 'development';
-
-// On Cloudflare's build servers (Workers Builds sets WORKERS_CI) the site address must be set:
-// otherwise canonical URLs and the sitemap would point search engines at localhost.
-if (process.env.WORKERS_CI && !process.env.NEXT_PUBLIC_SITE_URL?.trim()) {
-  throw new Error(
-    'Set NEXT_PUBLIC_SITE_URL (e.g. https://radikal.co) in Cloudflare: Settings → Build → Build variables.',
-  );
-}
+// The Decap local backend (localhost:8081) is reachable from /admin only outside Vercel.
+const localCms = process.env.VERCEL !== '1';
+// Extra routing when the content manager has its own domain (NEXT_PUBLIC_ADMIN_URL).
+const adminHost = adminHostRules(resolveSiteUrl(process.env), resolveAdminUrl(process.env));
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -30,10 +28,22 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
   headers() {
-    return Promise.resolve(securityHeaders({ dev }));
+    return Promise.resolve([...securityHeaders({ dev, localCms }), ...adminHost.headers]);
   },
   redirects() {
-    return Promise.resolve(legacyRedirects());
+    return Promise.resolve([...adminHost.redirects, ...legacyRedirects()]);
+  },
+  rewrites() {
+    return Promise.resolve({
+      // On the admin domain robots.txt says "crawl nothing" (checked before pages and files).
+      beforeFiles: adminHost.rewrites,
+      // Decap CMS is a static page in public/admin; serve it at /admin and /admin/.
+      afterFiles: [
+        { source: '/admin', destination: '/admin/index.html' },
+        { source: '/admin/', destination: '/admin/index.html' },
+      ],
+      fallback: [],
+    });
   },
 };
 

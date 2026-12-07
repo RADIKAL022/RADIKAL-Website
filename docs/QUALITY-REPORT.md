@@ -12,6 +12,7 @@ was run on 2026-11-25 on Windows 11, Node 24.19.0, npm 11.17.0, against commit `
 | 2b  | Unit tests                                                                        | ✅                                 | `npm test`: 9 files, 120 tests passed                                                                                                                                                                                                                                            |
 | 2c  | Smoke / e2e tests                                                                 | ✅                                 | `npm run test:e2e`: all routes on desktop and mobile + feature tests, see below                                                                                                                                                                                                  |
 | 2d  | Lighthouse for each page                                                          | ✅ recorded; 95+ target partly met | Table below. Desktop: 100 in all four categories on every page. Mobile: Accessibility, Best Practices 100 everywhere, SEO 100 on all indexable pages; Performance 97–100 on text-led pages and 90–95 on photo-led pages under simulated throttling (98 with DevTools throttling) |
+| 3   | `/admin` with `local_backend`; OAuth handlers unit-tested                         | ✅                                 | e2e: login, collections, page editor, **publish round-trip** validated by the zod schema; `handlers.test.ts`: state check, GitHub errors, write-permission refusal, escaping, rate limit                                                                                         |
 | 4   | No secrets; small logical commits                                                 | ✅                                 | `.env*` ignored (only `.env.example` committed); `git grep` for token patterns finds only fake test values; Conventional Commits history                                                                                                                                         |
 
 ## Checks and how they were run
@@ -22,7 +23,7 @@ was run on 2026-11-25 on Windows 11, Node 24.19.0, npm 11.17.0, against commit `
 | Lint           | `npm run lint`                                                    | 0 errors, 0 warnings (Next core-web-vitals, typescript-eslint strict + stylistic type-checked, jsx-a11y strict, import sort) |
 | Types          | `npm run typecheck`                                               | strict, `noUncheckedIndexedAccess`, no `any`, no non-null assertions                                                         |
 | Unit tests     | `npm test`                                                        | 120 passed                                                                                                                   |
-| Build          | `npm run build`                                                   | 15 content pages statically generated                                                                                        |
+| Build          | `npm run build`                                                   | 15 content pages SSG, `/api/auth` and `/api/callback` dynamic                                                                |
 | E2E            | `npm run build && npm run test:e2e`                               | 51 passed (desktop + mobile projects), see the list below                                                                    |
 | Dependencies   | `npm audit`                                                       | 0 vulnerabilities (full tree, dev included)                                                                                  |
 | Content parity | `npm run content:parity`                                          | 412 checked, 0 missing                                                                                                       |
@@ -40,10 +41,12 @@ was run on 2026-11-25 on Windows 11, Node 24.19.0, npm 11.17.0, against commit `
   opens, Next works, Escape closes.
 - Unknown URL → custom 404 with status 404. Old Wix URLs → 308 to the new ones.
 - Headers: CSP, HSTS, nosniff, Referrer-Policy, Permissions-Policy, no `X-Powered-By`.
-- `robots.txt` allows crawling and points to the sitemap; `sitemap.xml` lists indexable pages only.
+- `robots.txt` disallows `/admin` and `/api/`; `sitemap.xml` lists indexable pages only.
 - JSON-LD: Organization + WebSite on every page, BreadcrumbList on subpages.
-- Motion: menu links and newly loaded podcast posts animate in, as a fade when the visitor asks
-  for reduced motion.
+- `/admin` and `/admin/`: 200, `noindex`, admin CSP, pinned Decap version; generated `config.yml`
+  served. With `decap-server`: login, both collections, all 15 pages listed, page editor shows
+  sections, Site settings opens, **no CSP violations**; editing "Page name" and **Publish now**
+  writes JSON that passes `pageSchema` with sections unchanged (file restored after the test).
 
 ### Visual check
 
@@ -82,13 +85,17 @@ Lighthouse 13.6.0, Chromium 159 headless, against `next start` on localhost with
 
 - **Payments and newsletter** are not implemented (no paid services, no backend): donation and
   sign-up buttons open an email until the owner provides links. See "Needs the owner".
-- **Lighthouse was measured locally** (`next start`, no CDN, no HTTP/2), not on Cloudflare. Mobile
+- **Lighthouse was measured locally** (`next start`, no CDN, no HTTP/2), not on Vercel. Mobile
   performance under simulated slow 4G is the weakest score on photo-heavy pages; desktop and the
   other three categories are 100.
 - **`script-src 'unsafe-inline'`** on public pages: required for statically generated Next.js
   pages without nonces. No third-party scripts and no raw HTML from content mitigate it.
-- **Content editing** is done in the JSON files under `content/` (validated at build time); this
-  repository has no online editor.
+- **OAuth on preview deployments**: an OAuth App has one callback URL, so the CMS login works on
+  the production domain only (documented in `DEPLOYMENT.md`).
+- **The OAuth flow against real GitHub** could not be run without credentials; it is covered by
+  unit tests with a fake GitHub (token exchange, permission check, every error path) and the
+  Decap handshake format follows Decap's documented protocol.
+- **Rate limiting** is per serverless instance (in memory): a speed bump, not a global quota.
 - **Legal pages** are the unedited Wix templates (copied word for word as required), hidden from
   search engines until real text is provided.
 - **Video** is the 360p rendition (the highest Wix serves publicly) and has no captions file.

@@ -1,6 +1,6 @@
 /**
- * A deliberately small Markdown parser for content copy. It supports exactly what the
- * content uses (paragraphs, headings, quotes, bullet and numbered lists,
+ * A deliberately small Markdown parser for CMS copy. It supports exactly what the Decap
+ * editor is configured to produce (paragraphs, headings, quotes, bullet and numbered lists,
  * links, bold, italic, line breaks) and returns a tree that React renders without `dangerouslySetInnerHTML`,
  * so CMS content can never inject HTML or scripts.
  */

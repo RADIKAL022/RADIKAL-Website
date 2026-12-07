@@ -10,7 +10,7 @@ npx playwright install chromium   # once, for e2e tests
 
 ## Workflow
 
-1. Branch from `main` (`feat/…`, `fix/…`, `content/…`).
+1. Branch from `main` (`feat/…`, `fix/…`). Content edits by Nora go straight to `main` via the CMS.
 2. Make the change with tests. Before pushing: `npm run check` and, for UI changes,
    `npm run build && npm run test:e2e`.
 3. Open a pull request; CI must be green.
@@ -20,7 +20,7 @@ The pre-commit hook runs Prettier and ESLint on staged files and a full type-che
 ## Conventions
 
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`,
-  `docs:`, `test:`, `chore:`, `refactor:`, `ci:`). Content edits use `content: …`.
+  `docs:`, `test:`, `chore:`, `refactor:`, `ci:`). CMS commits use `content: …`.
 - **TypeScript:** strict, no `any`, no non-null assertions (lint error). Types come from the zod
   schemas; do not hand-write content types.
 - **Components:** Server Components unless interaction requires `'use client'`; keep client
@@ -38,6 +38,13 @@ The pre-commit hook runs Prettier and ESLint on staged files and a full type-che
 
 - **A page:** add `content/pages/<slug>.json` and a menu link. See the README.
 - **A section type:** schema in `src/lib/content/schemas.ts`, component in
-  `src/components/sections/` registered in `registry.ts`. The compiler and `registry.test.ts`
-  tell you if one is missing.
-- **A site-wide setting:** add it to `siteSchema` and to `content/site.json`.
+  `src/components/sections/` registered in `registry.ts`, CMS block in `src/lib/cms/sections.ts`.
+  The compiler and `registry.test.ts` / `config.test.ts` tell you if one of the three is missing.
+- **A site-wide setting:** add it to `siteSchema` and to `siteFields()` in `src/lib/cms/config.ts`.
+
+## Upgrading Decap CMS
+
+1. Check the new version on npm and its changelog.
+2. Update the URL in `public/admin/index.html` and the SRI hash:
+   `curl -sL https://unpkg.com/decap-cms@X.Y.Z/dist/decap-cms.js | openssl dgst -sha384 -binary | openssl base64 -A`
+3. Update the version in `e2e/admin.spec.ts`, run `npm run build && npm run test:e2e`.

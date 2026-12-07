@@ -76,6 +76,29 @@
    * what they work on.
    */
   let collapsedOnOpen = false;
+  /** Finds the CMS list for page sections and returns only its top-level section cards. */
+  function sectionItems() {
+    const label = Array.from(document.querySelectorAll('[class*="-FieldLabel"]')).find(
+      (element) => element.textContent?.trim() === 'Page sections (top to bottom)',
+    );
+    const control = label?.closest('[class*="-ControlContainer"]') ?? null;
+    const items = control
+      ? Array.from(control.querySelectorAll('[class*="-SortableListItem"]')).filter(
+          (item) => !item.parentElement?.closest('[class*="-SortableListItem"]'),
+        )
+      : [];
+    return { control, items };
+  }
+
+  /** A section card is expanded unless its toggle is labelled "Expand". */
+  function isOpen(item) {
+    const toggle = item.querySelector('[class*="-StyledListItemTopBar"] button');
+    const expanded = toggle?.getAttribute('aria-expanded');
+    if (expanded !== null && expanded !== undefined) return expanded === 'true';
+    const label = `${toggle?.getAttribute('aria-label') ?? ''} ${toggle?.textContent ?? ''}`;
+    return label.toLowerCase().includes('collapse');
+  }
+
   new MutationObserver(() => {
     const { control, items } = sectionItems();
     if (!control || items.length === 0) {

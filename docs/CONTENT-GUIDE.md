@@ -1,0 +1,164 @@
+# How to edit your website
+
+A one-page guide for Nora. No coding needed: everything happens in your browser.
+
+## What you need (once)
+
+- A GitHub account with **Write** access to the website repository (your developer sets this up;
+  you will get an email invitation from GitHub: click **Accept invitation**).
+
+## Log in
+
+1. Go to the content manager's address: **https://admin.radikal.co** (bookmark it).
+   _You see the RADIKAL logo for a moment, then a white page with one dark button: "Login with
+   GitHub"._
+   - `https://radikal.co/admin` also works: it takes you to the same place.
+   - Until the admin address is set up, your developer may give you a temporary one (for
+     example `https://radikal-admin.vercel.app`); it works exactly the same.
+   - The admin address is private by design: search engines never show it, and the public site
+     does not link to it.
+2. Click **Login with GitHub**. A small window opens.
+   _The first time, GitHub asks "Authorize RADIKAL website CMS?" with a green **Authorize** button.
+   Click it._ The window closes by itself.
+3. You are in. _On the left you see "Collections" with two entries: **Site settings** and
+   **Pages**. At the top: "Contents", "Media" and, on the right, **View Live ↗** (opens the
+   public website, https://radikal.co, in a new tab)._
+
+If you see "Your GitHub account does not have write access", ask your developer to add you as a
+collaborator.
+
+## Change text on a page
+
+1. Click **Pages**. _A list of all pages appears: Home, Invest in Saradi, Our Story, …_
+2. Click the page, e.g. **Our Story**. _The editor opens. Fields are in the order of the page,
+   top to bottom._
+3. At the top: **Page name** and **Search engines and sharing** (the title and short description
+   Google shows; click it to open).
+4. Below: **Page sections (top to bottom)**. Each grey bar is one section of the page, labelled
+   with its heading (for example "Text block … About"). Click a bar to open it.
+5. Change the text. In longer texts you can use **B** (bold), _I_ (italic), links, headings
+   (**H2** for a sub-title, **H3** for a smaller one), quotes and bullet lists. Leave an empty line
+   between paragraphs. In **Markdown** mode type `## ` (with a space) before a sub-title and `> `
+   before a quote; `#word` without a space stays plain text.
+6. Click **Publish** (top right) → **Publish now**. _A green message says "Entry saved"._
+7. Wait one to two minutes, then reload the website. Your change is live.
+
+## Change a picture
+
+1. Open the section that holds the picture. You see **Image** (a thumbnail with "Choose different
+   image" and "Remove image") and **Image description (alt text)** right below.
+2. Click **Choose different image** → **Upload** → pick the file from your computer (JPG or PNG;
+   large photos are fine, the site resizes them) → **Choose selected**.
+3. Update the **Image description**: one short sentence saying what the photo shows, e.g.
+   "Women seated in a circle during a training session". This is read aloud to blind visitors and
+   helps Google. Never leave it as a file name like "IMG_2720.jpg".
+4. **Publish → Publish now**.
+
+## Edit visually: the live page next to the form
+
+The right half of the editor shows **your real page**, exactly as visitors will see it (same
+design, menu and footer), and it changes as you type, before you publish.
+
+- **Click any part of the page** (a heading, a photo, a block of posts): a green frame and
+  "✎ Edit" label appear on hover, and a click opens that section's fields on the left, with a
+  short green flash so you find them.
+- Clicking into a section's fields on the left frames that section on the page.
+- **Desktop / Mobile** (top of the preview): see the page on a computer screen or on a phone.
+- If a required field is empty, the page keeps showing the last complete version and a note at
+  the bottom says what to fill in (e.g. "Section 1 → heading: must not be empty").
+- Pictures you just uploaded appear immediately, before publishing.
+- Make the preview bigger by dragging the line between the form and the preview; hide it with
+  the eye button. **View Live** (top right) opens the published page.
+
+## Add a new page
+
+1. **Pages** → **New page** (top right).
+2. Type the **Page name**, e.g. "Our Team". It also sets the address: `/our-team`.
+3. Open **Search engines and sharing** and fill in the title and description.
+4. The page starts with one **Hero** section: write its heading (it becomes the page title) and
+   add more sections with **Add section**.
+5. **Publish → Publish now**. Then add the page to the menu: **Site settings → Main menu**, add a
+   link with the address (e.g. `/our-team`), publish.
+
+Pages cannot be deleted from the editor (so nothing disappears by accident); ask your developer.
+Use the **Filter** button on the Pages list to see which pages are hidden from search engines,
+and **Sort by** to sort them by name.
+
+## Add, remove or reorder sections
+
+- **Reorder:** drag a section bar up or down by its handle (the dotted grip on the bar).
+- **Add:** at the bottom of "Page sections", click **Add section** and choose a type:
+  _Text block_ (heading, text, optional photo and button), _List of items_ (cards like the values
+  or solutions), _Call to action_, _Donation levels_, _Photo gallery_, _Questions and answers_,
+  _Social account or podcast_, _Video_, _Hero_.
+- **Remove:** click the **×** on the right of a section bar.
+- The **first section of a page must have a heading**: it becomes the page title that Google reads.
+
+Every section has a **Background colour** (cream, pale green, sage green, moss green, forest green)
+so you can keep the alternating look.
+
+## Change the menu, footer, contact details or social links
+
+**Site settings** → **Site settings**. Groups: Header, Main menu, Contact details, Social media
+links, Footer, Share links, Small interface texts, "Page not found" page, Search engine defaults.
+To add a page to the menu, open **Main menu**, open a group and add a link with the page address
+(for example `/our-story`).
+
+## Buttons and links
+
+A button has **Text** and **Link to**:
+
+- a page on this site: starts with `/`, e.g. `/invest-in-saradi`
+- a section on a page: `/fund-our-initiatives#makaya`
+- another website: starts with `https://`
+- an email: `mailto:info@radikal.co`
+
+## Podcast posts (The Rooting Project)
+
+The "Our Podcast" section (Home) and "Podcast" section (Take Action) look like the Instagram feed
+of _therootingproject_ on the old site, but the posts are copies you control: the site does not
+load anything from Instagram. To add a new post:
+
+1. **Pages** → **Home** → open the bar **Social account or podcast … Our Podcast**.
+2. Scroll to **Posts** → **Add post**. Upload the **Picture**, write its **Image description**,
+   paste the **Post text** (line breaks are kept) and type the **Date** as you want it shown
+   (e.g. "March 5, 2020").
+3. Drag the new post to the top of the list (newest first). Tick **Show large** on about one post
+   in five for the collage look.
+4. **Posts shown before "Load more"** sets how many appear before the button (5 today).
+5. **Publish → Publish now**, then do the same on **Take Action** (each page has its own copy).
+
+The **Follow** button goes to the Instagram profile; the link under the description is the
+podcast's Apple Podcasts page. Both are editable in the same section.
+
+## Donation buttons
+
+Each "Donation levels" section has a **Give button**. Today it opens an email to
+info@radikal.co. When you have a payment page (Stripe, PayPal, Givebutter, Donorbox…), paste its
+address into **Give button → Link to** and publish.
+
+## Rules the site checks for you
+
+The site checks every edit before it goes live. If something is missing (an empty required field,
+a picture without description, a link that does not start with `/`, `https://` or `mailto:`), the
+CMS shows a red message on the field and will not publish until it is fixed. Each field also has a
+length limit shown in red if exceeded.
+
+## If something goes wrong
+
+Your published change did not appear after five minutes?
+
+1. The site keeps showing **the last good version**: nothing is broken for visitors.
+2. Most likely one field was not accepted. Ask your developer, or look yourself: on GitHub open the
+   repository → the red ✗ next to the latest commit → **Details**; the message says which page and
+   which field, e.g. `content/pages/faq.json: sections[0].items[2].question: must not be empty`
+   (that is: FAQ page, first section, third question, empty).
+3. Fix it in the CMS and publish again, **or** ask your developer to "revert the last content
+   commit" (undo it). Your developer has the exact steps in the README.
+
+## Good to know
+
+- There is no "draft" step: **Publish now** goes live after the automatic rebuild.
+- Two people editing the same page at the same time: the second save wins. Coordinate.
+- Videos: keep them short (under 20 MB). Upload a captions file (.vtt) if people speak.
+- Log out: click your avatar (top right) → **Log out**.

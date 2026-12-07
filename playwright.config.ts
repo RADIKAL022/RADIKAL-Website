@@ -3,7 +3,10 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = 3000;
 const baseURL = `http://localhost:${PORT}`;
 
-/** Smoke tests run against the production build (`npm run build` first). */
+/**
+ * Smoke tests run against the production build (`npm run build` first), plus the Decap
+ * local backend so the /admin editing flow can be exercised without GitHub credentials.
+ */
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -18,12 +21,21 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: /admin\.spec\.ts/ },
   ],
-  webServer: {
-    command: `npm run start -- --port ${PORT}`,
-    url: baseURL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: `npm run start -- --port ${PORT}`,
+      url: baseURL,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+    {
+      command: 'npm run cms:server',
+      // decap-server has no GET health route; wait for the port instead.
+      port: 8081,
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+    },
+  ],
 });

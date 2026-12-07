@@ -99,8 +99,6 @@ export function imageField(
   label: string,
   options: { required?: boolean; hint?: string } = {},
 ): CmsObjectField {
-  // The whole photo may be optional (required: false = the section works without it), but once a
-  // photo is there its file and description are mandatory — the schema requires them.
   const required = options.required ?? true;
   return {
     name,
@@ -114,12 +112,12 @@ export function imageField(
         name: 'src',
         label: 'Image',
         widget: 'image',
-        required: true,
+        required,
         choose_url: false,
         hint: 'JPG or PNG. Large photos are fine; the site resizes them automatically.',
       },
       stringField('alt', 'Image description (alt text)', {
-        required: true,
+        required,
         max: 250,
         hint: 'Needed whenever the photo is used. Describe what it shows for people using screen readers, e.g. "Two women talking at a street food stall".',
       }),

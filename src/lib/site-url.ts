@@ -28,6 +28,16 @@ export function resolveSiteUrl(env: Env): string {
   return normaliseOrigin(vercel ? `https://${vercel}` : undefined);
 }
 
+/**
+ * Origin the content manager (/admin) is used from: `NEXT_PUBLIC_ADMIN_URL` when the admin lives
+ * on its own domain (e.g. `https://admin.radikal.co`, or a free `*.vercel.app` domain of the same
+ * project), else the site itself. The GitHub login returns to this origin and only talks to it.
+ */
+export function resolveAdminUrl(env: Env): string {
+  const explicit = env.NEXT_PUBLIC_ADMIN_URL?.trim();
+  return explicit ? normaliseOrigin(explicit) : resolveSiteUrl(env);
+}
+
 /** Public origin of the site, e.g. `https://radikal.co`. */
 export function getSiteUrl(): string {
   return resolveSiteUrl(process.env);

@@ -149,7 +149,8 @@ test('security headers, robots.txt and sitemap.xml', async ({ request }) => {
   expect(headers['x-powered-by']).toBeUndefined();
 
   const robots = await (await request.get('/robots.txt')).text();
-  expect(robots).toContain('Allow: /');
+  expect(robots).toContain('Disallow: /admin');
+  expect(robots).toContain('Disallow: /api/');
   expect(robots).toContain('Sitemap:');
 
   const sitemap = await (await request.get('/sitemap.xml')).text();

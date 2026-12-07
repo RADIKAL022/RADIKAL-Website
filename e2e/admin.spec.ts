@@ -1,0 +1,161 @@
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+
+import { expect, test } from '@playwright/test';
+
+import { pageSchema } from '../src/lib/content/schemas';
+
+/**
+ * The /admin flow against Decap's local backend (`npm run cms:server`), which reads and writes
+ * the working copy instead of GitHub. Read-only: nothing is published from the test.
+ */
+test('admin is served with noindex and the admin CSP', async ({ request }) => {
+  for (const path of ['/admin', '/admin/']) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    const headers = response.headers();
+    expect(headers['x-robots-tag']).toBe('noindex, nofollow');
+    expect(headers['content-security-policy']).toContain('https://unpkg.com');
+    expect(await response.text()).toContain('decap-cms@3.18.0');
+  }
+  const config = await request.get('/admin/config.yml');
+  expect(config.status()).toBe(200);
+  expect(await config.text()).toContain('"auth_endpoint": "api/auth"');
+});
+
+test('editor can open every collection and a page with its sections', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error' && /Content Security Policy|Refused to/i.test(message.text())) {
+      problems.push(message.text());
+    }
+  });
+  page.on('pageerror', (error) => problems.push(error.message));
+
+  await page.goto('/admin');
+  // With the local backend, Decap shows a plain "Login" button (no GitHub round-trip).
+  await page.getByRole('button', { name: /login/i }).click();
+
+  const collections = page.getByRole('complementary');
+  await expect(collections.getByRole('link', { name: 'Pages' })).toBeVisible({ timeout: 30_000 });
+  await expect(collections.getByRole('link', { name: 'Site settings' })).toBeVisible();
+
+  await collections.getByRole('link', { name: 'Pages' }).click();
+  // Every content page is listed as an entry.
+  await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(15);
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: /^Home$/ })
+    .click();
+  await expect(page.getByText('Page sections (top to bottom)').first()).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(page.getByText('Welcome to RADIKAL').first()).toBeVisible();
+
+  await page.goto('/admin#/collections/settings/entries/site');
+  await expect(page.getByText('Main menu').first()).toBeVisible({ timeout: 30_000 });
+
+  expect(problems).toEqual([]);
+});
+
+test('publishing from the CMS writes JSON the site accepts', async ({ page }) => {
+  const file = path.join(process.cwd(), 'content', 'pages', 'faq.json');
+  const original = readFileSync(file, 'utf8');
+  try {
+    await page.goto('/admin#/collections/pages/entries/faq');
+    await page.getByRole('button', { name: /login/i }).click();
+    const name = page.getByLabel('Page name');
+    await expect(name).toHaveValue('FAQ', { timeout: 30_000 });
+    await name.fill('FAQ (edited in test)');
+
+    await page.getByRole('button', { name: 'Publish' }).click();
+    await page.getByRole('menuitem', { name: 'Publish now' }).click();
+    await expect
+      .poll(() => readFileSync(file, 'utf8'), { timeout: 30_000 })
+      .toContain('FAQ (edited in test)');
+
+    // Decap re-serialises the whole entry: it must still pass the build-time validation.
+    const saved = JSON.parse(readFileSync(file, 'utf8')) as unknown;
+    const result = pageSchema.safeParse(saved);
+    expect(result.error?.issues ?? []).toEqual([]);
+    expect(result.data?.sections).toEqual(pageSchema.parse(JSON.parse(original)).sections);
+  } finally {
+    writeFileSync(file, original);
+  }
+});
+
+test('editor can create a new page, and the site accepts the file', async ({ page }) => {
+  const file = path.join(process.cwd(), 'content', 'pages', 'e2e-test-page.json');
+  try {
+    await page.goto('/admin#/collections/pages/new');
+    await page.getByRole('button', { name: /login/i }).click();
+    await page.getByLabel('Page name').fill('E2E Test Page', { timeout: 30_000 });
+
+    // Open the collapsed groups (search settings, the starter Hero section).
+    const expand = page.getByRole('button', { name: 'Expand' });
+    for (let i = 0; i < 5 && (await expand.count()) > 0; i += 1) {
+      await expand.first().click();
+    }
+    await page.getByLabel('Title in search results').fill('E2E test page');
+    await page.getByLabel('Description in search results').fill('Created by the e2e test.');
+    await page.getByLabel('Heading', { exact: true }).fill('A page made in the CMS');
+
+    await page.getByRole('button', { name: 'Publish' }).click();
+    await page.getByRole('menuitem', { name: 'Publish now' }).click();
+
+    // The file name (and so the URL) comes from the page name.
+    await expect.poll(() => existsSync(file), { timeout: 30_000 }).toBe(true);
+    const saved = JSON.parse(readFileSync(file, 'utf8')) as unknown;
+    const result = pageSchema.safeParse(saved);
+    expect(result.error?.issues ?? []).toEqual([]);
+    expect(result.data?.sections[0]).toMatchObject({
+      type: 'hero',
+      heading: 'A page made in the CMS',
+    });
+  } finally {
+    rmSync(file, { force: true });
+  }
+});
+
+test('live preview shows the real page, follows edits and opens a clicked section', async ({
+  page,
+}) => {
+  await page.goto('/admin#/collections/pages/entries/faq');
+  await page.getByRole('button', { name: /login/i }).click();
+
+  const live = page
+    .locator('iframe')
+    .first()
+    .contentFrame()
+    .locator('iframe.rk-frame')
+    .contentFrame();
+  // The page is rendered by the site's own components, header and footer included.
+  await expect(live.locator('h1')).toHaveText('Questions', { timeout: 30_000 });
+  await expect(live.locator('body > header')).toHaveCount(1);
+
+  // "Edit section" opens and highlights that section's fields in the editor.
+  await live
+    .getByRole('button', { name: /Edit section/ })
+    .first()
+    .click();
+  await expect(page.locator('.rk-flash')).toHaveCount(1);
+
+  // Clicking a piece of text opens that exact field and puts the cursor in it.
+  await live.locator('h1').click();
+  const field = page.getByLabel('Heading', { exact: true }).first();
+  await expect(field).toBeFocused();
+
+  // Typing updates the preview straight away (nothing is published).
+  await field.fill('Questions (live)');
+  await expect(live.locator('h1')).toHaveText('Questions (live)');
+});
+
+test('"Search all" searches every collection when Enter is pressed', async ({ page }) => {
+  await page.goto('/admin#/collections/settings');
+  await page.getByRole('button', { name: /login/i }).click();
+  const search = page.getByPlaceholder('Search all');
+  await search.fill('story');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/#\/search\/story$/);
+  await expect(page.getByRole('main').getByText('Our Story')).toBeVisible({ timeout: 30_000 });
+});

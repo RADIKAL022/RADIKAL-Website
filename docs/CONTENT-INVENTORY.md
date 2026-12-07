@@ -64,7 +64,7 @@ neutral working option, and needs a decision from Nora.
    email to info@radikal.co. Please provide the payment page to use (for example a Stripe Payment
    Link, PayPal, Givebutter or Donorbox page) for: Invest in Saradi, Hurricane Melissa Relief,
    Makaya, Clean Water & Coastlines and Pathway to Stability. It is one field per section in the
-   content (`button.href` of the donation section). The "Other" amount, comment box and "Copy link" were not carried over.
+   CMS ("Give button → Link to"). The "Other" amount, comment box and "Copy link" were not carried over.
 2. **Newsletter.** "Sign Up" on Take Action opens an email to info@radikal.co. Provide a
    newsletter sign-up link (Mailchimp, Buttondown, etc.) to replace it.
 3. **Legal pages are unedited Wix templates.** Privacy Policy, Accessibility Statement, Terms &
@@ -88,13 +88,13 @@ neutral working option, and needs a decision from Nora.
     their captions and dates, transcribed from the widget. Instagram does not offer the original
     files without a login, so the post pictures (about 440 px) and the profile picture (50 px) were
     captured from the widget as displayed; two posts were videos and are shown as a still. Please
-    replace them with the original pictures for sharper images. Likes and comments were not copied.
+    upload the original pictures in the CMS for sharper images. Likes and comments were not copied.
 11. **Instagram posts** (home feed) are live third-party content with expiring image URLs and were
     not copied. The section links to @radikal.coop instead.
 12. **Alt text.** Wix had no alt text (only camera file names such as "IMG_2720_edited.jpg").
-    Descriptive alt texts were written from what each photo shows; please review them.
+    Descriptive alt texts were written from what each photo shows; please review them in the CMS.
 13. **Search descriptions.** Wix had none. Each page's description is a sentence taken word for
-    word from that page; adjust in each page's `seo.description`.
+    word from that page; adjust in the CMS ("Search engines and sharing").
 14. **New interface texts** that did not exist on Wix (needed for accessibility and the menu):
     "Close", "Main menu", "Legal", "Social media", "Share", gallery "Close / Previous / Next", the
     breadcrumb name "Home", and the 404 page ("Page not found" / "The page you are looking for does

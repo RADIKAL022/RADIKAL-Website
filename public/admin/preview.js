@@ -65,18 +65,44 @@
       this.observer = new frameWindow.ResizeObserver(() => this.measure());
       this.observer.observe(this.root);
       this.measure();
+      this.syncContainerMode();
       activePreview = this;
     },
 
     componentDidUpdate() {
+      this.syncContainerMode();
       this.send();
       this.sendMode();
     },
 
     componentWillUnmount() {
+      this.setContainerReadingMode(false);
       this.root.ownerDocument.defaultView.removeEventListener('message', this.onMessage);
       this.observer.disconnect();
       if (activePreview === this) activePreview = null;
+    },
+
+    /** Reading mode expands Decap's outer preview pane, not just the page inside it. */
+    setContainerReadingMode(reading) {
+      const frameWindow = this.root.ownerDocument.defaultView;
+      const frame = frameWindow && frameWindow.frameElement;
+      const container = frame && frame.parentElement;
+      if (container) {
+        this.previewContainer = container;
+        this.splitPane = container.closest('.SplitPane');
+      }
+      if (this.previewContainer) {
+        if (reading) this.previewContainer.setAttribute('data-radikal-reading-mode', 'reading');
+        else this.previewContainer.removeAttribute('data-radikal-reading-mode');
+      }
+      if (this.splitPane) {
+        if (reading) this.splitPane.setAttribute('data-radikal-reading-mode', 'reading');
+        else this.splitPane.removeAttribute('data-radikal-reading-mode');
+      }
+    },
+
+    syncContainerMode() {
+      this.setContainerReadingMode(this.state.mode === 'reading');
     },
 
     measure() {

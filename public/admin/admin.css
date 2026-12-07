@@ -115,6 +115,22 @@ button[aria-label='Sync scrolling'] {
   display: none !important;
 }
 
+/* Reading mode gives the page the whole Decap editor workspace, then restores the split on exit. */
+.SplitPane[data-radikal-reading-mode='reading'] > .Pane1,
+.SplitPane[data-radikal-reading-mode='reading'] > .Resizer {
+  display: none !important;
+}
+
+.SplitPane[data-radikal-reading-mode='reading'] > .Pane2 {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+[data-radikal-reading-mode='reading']:not(.SplitPane) {
+  width: 100% !important;
+}
+
 /*
  * Calmer form (the editor's left pane): plain labels above rounded, light-bordered fields, soft
  * group bars and more air, closer to the site builders editors already know. Decap draws grey

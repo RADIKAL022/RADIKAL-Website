@@ -62,8 +62,9 @@ design, menu and footer), and it changes as you type, before you publish.
 - **Edit mode** marks every section with a fine gold dashed outline; hovering over its content
   highlights the exact item. Click a heading, photo or text block to open its field on the left;
   use **Edit section** to open all fields in that block.
-- **Reading mode** removes section and hover outlines and edit buttons so you can read the page
-  without editor cues; switch it off to return to click-to-edit.
+- **Reading mode** expands the preview to the full editor width and removes section and hover
+  outlines and edit buttons so you can read the page without editor cues; switch it off to return
+  to the form and click-to-edit layout.
 - Clicking into a section's fields on the left frames that section on the page.
 - **Desktop / Mobile** (top of the preview): see the page on a computer screen or on a phone.
 - If a required field is empty, the page keeps showing the last complete version and a note at

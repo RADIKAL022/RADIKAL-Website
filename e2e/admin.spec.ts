@@ -150,6 +150,43 @@ test('live preview shows the real page, follows edits and opens a clicked sectio
   await expect(live.locator('h1')).toHaveText('Questions (live)');
 });
 
+test('Reading mode expands the live preview and restores the editor split', async ({ page }) => {
+  await page.goto('/admin#/collections/pages/entries/faq');
+  await page.getByRole('button', { name: /login/i }).click();
+
+  const preview = page.frameLocator('#preview-pane');
+  const modeButton = preview.getByRole('button', { name: 'Reading mode' });
+  const splitPane = page.locator('.SplitPane:has(#preview-pane)');
+  const formPane = splitPane.locator(':scope > .Pane1');
+  const resizer = splitPane.locator(':scope > .Resizer');
+  const previewContainer = page.locator('#preview-pane').locator('xpath=..');
+
+  await expect(modeButton).toBeVisible({ timeout: 30_000 });
+  const initialBox = await previewContainer.boundingBox();
+  if (!initialBox) throw new Error('The live preview container has no layout box.');
+
+  await modeButton.click();
+  await expect(splitPane).toHaveAttribute('data-radikal-reading-mode', 'reading');
+  await expect(previewContainer).toHaveAttribute('data-radikal-reading-mode', 'reading');
+  await expect(formPane).toBeHidden();
+  await expect(resizer).toBeHidden();
+  await expect
+    .poll(() => previewContainer.evaluate((element) => element.getBoundingClientRect().width))
+    .toBeGreaterThan(initialBox.width + 100);
+
+  await modeButton.click();
+  await expect(splitPane).not.toHaveAttribute('data-radikal-reading-mode');
+  await expect(previewContainer).not.toHaveAttribute('data-radikal-reading-mode');
+  await expect(formPane).toBeVisible();
+  await expect(resizer).toBeVisible();
+  await expect
+    .poll(() => previewContainer.evaluate((element) => element.getBoundingClientRect().width))
+    .toBeGreaterThan(initialBox.width - 2);
+  await expect
+    .poll(() => previewContainer.evaluate((element) => element.getBoundingClientRect().width))
+    .toBeLessThan(initialBox.width + 2);
+});
+
 test('"Search all" searches every collection when Enter is pressed', async ({ page }) => {
   await page.goto('/admin#/collections/settings');
   await page.getByRole('button', { name: /login/i }).click();

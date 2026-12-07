@@ -34,14 +34,15 @@ interface LivePreviewProps {
   origin: string;
 }
 
-/** Elements an editor can point at; hovering one outlines it (see `globals.css`). */
+/** Elements an editor can point at; hover and section outlines are in `globals.css`. */
 const PICKABLE = 'h1,h2,h3,h4,h5,p,li,blockquote,img,a,button,figcaption,span';
 
 /**
  * The CMS live preview: renders the entry being edited with the real section components (inside
  * the real header and footer), updated on every keystroke. Like a page builder, pointing at any
  * heading, paragraph, button or picture outlines it, and clicking it opens that exact field in
- * the editor; each section also has an "Edit section" button (also reachable by keyboard).
+ * the editor; each section also has an "Edit section" button (also reachable by keyboard). In
+ * reading mode, these editor cues are removed while the page remains unchanged.
  * Content is validated with the same schema as the build; while a field is incomplete the last
  * valid version stays on screen with a note saying what to fix.
  */
@@ -169,7 +170,7 @@ export function LivePreview({ site, origin }: LivePreviewProps) {
                   }
                 : undefined
             }
-            className={`group/edit relative ${selected === index ? 'outline-4 -outline-offset-4 outline-gold' : ''}`}
+            className={`group/edit relative ${mode === 'editing' ? 'cms-section-editing' : ''} ${selected === index ? 'outline-4 -outline-offset-4 outline-gold' : ''}`}
           >
             {rendered}
             {mode === 'editing' ? (

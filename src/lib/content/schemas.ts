@@ -52,6 +52,17 @@ export const linkSchema = z.object({
 /** Background colour scheme of a section; maps to design tokens in `globals.css`. */
 export const toneSchema = z.enum(['cream', 'sage', 'mint', 'moss', 'forest']);
 
+/**
+ * A dropdown with a default value. Decap can send "" while the form field was never touched (the
+ * select shows empty until saved), which would fail an enum and reject the whole page — so an
+ * empty value falls back to the default, exactly like leaving the dropdown alone would.
+ */
+const chosen = <T extends string>(values: readonly [T, ...T[]], fallback: T) =>
+  z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? fallback : value),
+    z.enum(values).default(fallback),
+  );
+
 /** Lightweight Markdown (paragraphs, bullet lists, links, bold, italic). */
 const markdown = (max: number) =>
   z.string().trim().min(1, 'must not be empty').max(max, `must be at most ${max} characters`);
@@ -59,7 +70,7 @@ const markdown = (max: number) =>
 const sectionBase = {
   /** Optional anchor id so other pages can link to `/page#anchor`. */
   anchor: opt(z.string().regex(/^[a-z0-9-]+$/, 'use lowercase letters, numbers and dashes')),
-  tone: toneSchema.default('cream'),
+  tone: chosen(['cream', 'sage', 'mint', 'moss', 'forest'], 'cream'),
 };
 
 export const heroSectionSchema = z.object({
@@ -78,10 +89,10 @@ export const textBlockSectionSchema = z.object({
   subheading: opt(trimmed(200)),
   body: opt(markdown(8000)),
   image: opt(imageSchema),
-  imagePosition: z.enum(['left', 'right', 'top', 'bottom']).default('right'),
+  imagePosition: chosen(['left', 'right', 'top', 'bottom'], 'right'),
   /** `contain` shows the whole image (for diagrams and logos); `cover` crops to fill. */
-  imageFit: z.enum(['cover', 'contain']).default('cover'),
-  align: z.enum(['left', 'center']).default('left'),
+  imageFit: chosen(['cover', 'contain'], 'cover'),
+  align: chosen(['left', 'center'], 'left'),
   button: opt(linkSchema),
 });
 
@@ -101,7 +112,7 @@ export const featureGridSectionSchema = z.object({
   eyebrow: opt(trimmed(120)),
   heading: opt(trimmed(160)),
   intro: opt(markdown(3000)),
-  layout: z.enum(['grid', 'stacked']).default('grid'),
+  layout: chosen(['grid', 'stacked'], 'grid'),
   columns: z.union([z.literal(2), z.literal(3), z.literal(4)]).default(3),
   items: z.array(featureItemSchema).min(1).max(24),
   button: opt(linkSchema),
@@ -113,7 +124,7 @@ export const callToActionSectionSchema = z.object({
   heading: trimmed(120),
   body: opt(markdown(800)),
   button: linkSchema,
-  style: z.enum(['banner', 'statement']).default('banner'),
+  style: chosen(['banner', 'statement'], 'banner'),
   /** Optional photo shown above the heading. */
   image: opt(imageSchema),
 });

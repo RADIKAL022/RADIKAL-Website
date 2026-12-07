@@ -1,0 +1,414 @@
+// @ts-check
+/**
+ * Visual editing for Decap CMS, in the spirit of a page builder:
+ *
+ * - The preview pane shows the REAL page (`/cms-preview`, rendered by the site's own components,
+ *   header and footer included), updated as the editor types.
+ * - Desktop / Mobile switch: the page is laid out at 1280 px (scaled to fit) or at phone width.
+ * - Click any heading, paragraph, button or picture in the preview to open that exact field in
+ *   the form (its group is expanded, it is scrolled into view, focused and flashes); "Edit
+ *   section" opens a whole section. Clicking into a section's fields frames it in the preview.
+ *
+ * Plain browser script (no build step) using the `CMS`, `h` and `createClass` globals Decap
+ * provides. Message types must match `src/lib/preview/protocol.ts`. Every message is sent to and
+ * accepted from this origin only.
+ */
+(function () {
+  /** @type {any} */
+  const w = window;
+  const CMS = w.CMS;
+  const h = w.h;
+  const createClass = w.createClass;
+  if (!CMS || !h || !createClass) return;
+
+  const ORIGIN = window.location.origin;
+  const DESKTOP_WIDTH = 1280;
+  const PHONE_WIDTH = 390;
+
+  /** The preview currently on screen (Decap shows one editor at a time). */
+  /** @type {any} */
+  let activePreview = null;
+
+  /** `/images/x.jpg` → `blob:` URL, for pictures uploaded in this session (not saved yet). */
+  function unsavedAssets(value, getAsset, found) {
+    if (typeof value === 'string') {
+      if (value.startsWith('/images/') && !(value in found)) {
+        const asset = getAsset(value);
+        const url = asset ? String(asset) : '';
+        if (url.startsWith('blob:')) found[value] = url;
+      }
+    } else if (Array.isArray(value)) {
+      value.forEach((item) => unsavedAssets(item, getAsset, found));
+    } else if (value && typeof value === 'object') {
+      Object.values(value).forEach((item) => unsavedAssets(item, getAsset, found));
+    }
+    return found;
+  }
+
+  const LivePagePreview = createClass({
+    getInitialState() {
+      return { device: 'desktop', width: 0, height: 0 };
+    },
+
+    componentDidMount() {
+      const frameWindow = this.root.ownerDocument.defaultView;
+      this.onMessage = (/** @type {MessageEvent} */ event) => {
+        const data = event.data;
+        if (event.origin !== ORIGIN || !data || data.type !== 'radikal:preview-ready') return;
+        if (this.frame && event.source === this.frame.contentWindow) this.send();
+      };
+      frameWindow.addEventListener('message', this.onMessage);
+      this.observer = new frameWindow.ResizeObserver(() => this.measure());
+      this.observer.observe(this.root);
+      this.measure();
+      activePreview = this;
+    },
+
+    componentDidUpdate() {
+      this.send();
+    },
+
+    componentWillUnmount() {
+      this.root.ownerDocument.defaultView.removeEventListener('message', this.onMessage);
+      this.observer.disconnect();
+      if (activePreview === this) activePreview = null;
+    },
+
+    measure() {
+      const box = this.stage.getBoundingClientRect();
+      if (box.width !== this.state.width || box.height !== this.state.height) {
+        this.setState({ width: box.width, height: box.height });
+      }
+    },
+
+    send() {
+      const target = this.frame && this.frame.contentWindow;
+      if (!target) return;
+      const data = this.props.entry.get('data');
+      const page = data ? data.toJS() : {};
+      target.postMessage(
+        {
+          type: 'radikal:preview-data',
+          page,
+          assets: unsavedAssets(page, this.props.getAsset, {}),
+        },
+        ORIGIN,
+      );
+    },
+
+    /** Highlights section `index` in the preview, ideally the exact element of `field`. */
+    focus(index, field) {
+      const target = this.frame && this.frame.contentWindow;
+      if (target) target.postMessage({ type: 'radikal:preview-focus', index, field }, ORIGIN);
+    },
+
+    render() {
+      const phone = this.state.device === 'phone';
+      const pageWidth = phone ? PHONE_WIDTH : DESKTOP_WIDTH;
+      const available = Math.max(this.state.width - (phone ? 32 : 0), 1);
+      const scale = Math.min(1, available / pageWidth);
+      const height = Math.max(this.state.height - (phone ? 32 : 0), 1) / scale;
+      const deviceButton = (device, label) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'rk-device' + (this.state.device === device ? ' is-active' : ''),
+            'aria-pressed': this.state.device === device,
+            onClick: () => this.setState({ device }),
+          },
+          label,
+        );
+
+      return h('div', { className: 'rk-preview', ref: (el) => (this.root = el) }, [
+        h('div', { key: 'bar', className: 'rk-bar' }, [
+          h(
+            'div',
+            {
+              key: 'devices',
+              className: 'rk-devices',
+              role: 'group',
+              'aria-label': 'Preview size',
+            },
+            [deviceButton('desktop', '🖥  Desktop'), deviceButton('phone', '📱  Mobile')],
+          ),
+          h('p', { key: 'hint', className: 'rk-hint' }, 'Click any part of the page to edit it'),
+        ]),
+        h(
+          'div',
+          {
+            key: 'stage',
+            className: 'rk-stage' + (phone ? ' is-phone' : ''),
+            ref: (el) => (this.stage = el),
+          },
+          h('iframe', {
+            title: 'Live preview of the page',
+            src: '/cms-preview',
+            ref: (el) => (this.frame = el),
+            className: 'rk-frame',
+            style: {
+              width: pageWidth + 'px',
+              height: height + 'px',
+              transform: 'scale(' + scale + ')',
+            },
+          }),
+        ),
+      ]);
+    },
+  });
+
+  // ---- Editor side: open a section's fields, and tell the preview which section is focused ----
+
+  /** The "Page sections" list in the editor, and its top-level items. */
+  function sectionItems() {
+    const label = Array.from(document.querySelectorAll('label')).find((el) =>
+      /Page sections/.test(el.textContent || ''),
+    );
+    const control = label && label.closest('[class*="-ControlContainer"]');
+    if (!control) return { control: null, items: [] };
+    const items = Array.from(control.querySelectorAll('[class*="-SortableListItem"]')).filter(
+      (item) => {
+        const outer =
+          item.parentElement && item.parentElement.closest('[class*="-SortableListItem"]');
+        return !outer || !control.contains(outer);
+      },
+    );
+    return { control, items };
+  }
+
+  function isOpen(item) {
+    const field = item.querySelector('[class*="-ControlContainer"]');
+    return Boolean(field && /** @type {HTMLElement} */ (field).offsetParent);
+  }
+
+  const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
+  const visible = (/** @type {Element} */ el) => el.getClientRects().length > 0;
+
+  /** Restarts the green flash on `el` so the eye finds it. */
+  /** The element that scrolls `el` (Decap's form pane), or the page. */
+  function scrollParent(el) {
+    for (let node = el.parentElement; node; node = node.parentElement) {
+      const { overflowY } = window.getComputedStyle(node);
+      if (/(auto|scroll)/.test(overflowY) && node.scrollHeight > node.clientHeight) return node;
+    }
+    return document.scrollingElement || document.documentElement;
+  }
+
+  /**
+   * Glides the form to `el` (eased, about half a second, longer for long distances) so the eye
+   * can follow where the field is, instead of jumping. Resolves when the movement ends.
+   */
+  function glideTo(el, align = 'start') {
+    const scroller = scrollParent(el);
+    const box = el.getBoundingClientRect();
+    const frame =
+      scroller === document.scrollingElement
+        ? { top: 0, height: window.innerHeight }
+        : scroller.getBoundingClientRect();
+    const offset =
+      align === 'center'
+        ? box.top - frame.top - (frame.height - box.height) / 2
+        : box.top - frame.top - 16;
+    const from = scroller.scrollTop;
+    const to = Math.max(0, Math.min(from + offset, scroller.scrollHeight - scroller.clientHeight));
+    const distance = to - from;
+    if (Math.abs(distance) < 2) return Promise.resolve();
+    const duration = Math.min(900, 380 + Math.abs(distance) * 0.25);
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    return new Promise((resolve) => {
+      const start = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / duration);
+        scroller.scrollTop = from + distance * ease(t);
+        if (t < 1) window.requestAnimationFrame(step);
+        else resolve(undefined);
+      };
+      window.requestAnimationFrame(step);
+    });
+  }
+
+  function flash(el) {
+    el.classList.remove('rk-flash');
+    void (/** @type {HTMLElement} */ (el).offsetWidth); // restart the animation
+    el.classList.add('rk-flash');
+  }
+
+  /** Opens section `index` in the form (expanding the list and the item) and returns it. */
+  async function openSection(index) {
+    let { control, items } = sectionItems();
+    if (!control) return null;
+    // The whole list may be collapsed: expand it first.
+    if (!items[index] || !visible(items[index])) {
+      const expand = control.querySelector('button[aria-label="Expand"]');
+      if (expand) /** @type {HTMLElement} */ (expand).click();
+      await wait(80);
+      items = sectionItems().items;
+    }
+    const item = /** @type {HTMLElement | undefined} */ (items[index]);
+    if (!item) return null;
+    if (!isOpen(item)) {
+      const toggle = item.querySelector('[class*="-StyledListItemTopBar"] button');
+      if (toggle) /** @type {HTMLElement} */ (toggle).click();
+      await wait(80);
+    }
+    return item;
+  }
+
+  /** Same rule as `normalise` in src/lib/preview/match.ts. */
+  function normalise(text) {
+    return String(text || '')
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
+
+  /** The input, text area, rich-text editor or picture that holds `field` inside `item`. */
+  function findControl(item, field) {
+    if (field.kind === 'image') {
+      const image = Array.from(item.querySelectorAll('img')).find((img) => {
+        const src = img.getAttribute('src') || '';
+        return src === field.value || decodeURIComponent(src).endsWith(field.value);
+      });
+      return image ? image.closest('[class*="-ControlContainer"]') : null;
+    }
+    const inputs = Array.from(
+      item.querySelectorAll('input[type="text"], input:not([type]), textarea'),
+    );
+    const exact = inputs.find(
+      (input) => /** @type {HTMLInputElement} */ (input).value === field.value,
+    );
+    if (exact) return exact;
+    // Rich-text (Markdown) fields show formatted text: compare the visible words.
+    const words = normalise(field.plain).slice(0, 60);
+    if (!words) return null;
+    return (
+      Array.from(item.querySelectorAll('[contenteditable="true"]')).find((editor) =>
+        normalise(editor.textContent).includes(words),
+      ) || null
+    );
+  }
+
+  /**
+   * Decap keeps the fields of collapsed groups in the page but hides them. Opens, from the
+   * outside in, each collapsed group around `el` by clicking its toggle.
+   */
+  async function reveal(el) {
+    for (let round = 0; round < 8 && !visible(el); round += 1) {
+      let hidden = el;
+      while (hidden.parentElement && !visible(hidden.parentElement)) hidden = hidden.parentElement;
+      const parent = hidden.parentElement;
+      if (!parent) return;
+      const toggles = Array.from(
+        parent.querySelectorAll(
+          'button[aria-label="Expand"], [class*="-StyledListItemTopBar"] > button:first-child',
+        ),
+      ).filter(
+        (button) =>
+          visible(button) &&
+          Boolean(button.compareDocumentPosition(hidden) & Node.DOCUMENT_POSITION_FOLLOWING),
+      );
+      const toggle = toggles[toggles.length - 1];
+      if (!toggle) return;
+      /** @type {HTMLElement} */ (toggle).click();
+      await wait(80);
+    }
+  }
+
+  /**
+   * Keeps the form where the editor was looking while groups open: Decap jumps the form when a
+   * section or list expands, which would hide the movement. Returns a function that releases the
+   * pin and glides from the original position to `target`.
+   */
+  function pinScroll() {
+    const anchor = sectionItems().control;
+    const scroller = anchor ? scrollParent(anchor) : null;
+    if (!scroller)
+      return async (/** @type {Element} */ target, align = 'start') => glideTo(target, align);
+    const before = scroller.scrollTop;
+    const hold = () => {
+      if (scroller.scrollTop !== before) scroller.scrollTop = before;
+    };
+    scroller.addEventListener('scroll', hold);
+    return async (/** @type {Element} */ target, align = 'start') => {
+      scroller.removeEventListener('scroll', hold);
+      scroller.scrollTop = before;
+      await glideTo(target, align);
+    };
+  }
+
+  async function editSection(index) {
+    const release = pinScroll();
+    const item = await openSection(index);
+    if (!item) return void release(document.body);
+    await release(item);
+    flash(item);
+  }
+
+  async function editField(index, field) {
+    const release = pinScroll();
+    const item = await openSection(index);
+    if (!item) return void release(document.body);
+    let control = findControl(item, field);
+    // Collapsed lists (e.g. posts) do not render their items at all: open the collapsed groups
+    // of this section one at a time until the field appears.
+    for (let round = 0; !control && round < 12; round += 1) {
+      const expand = Array.from(item.querySelectorAll('button[aria-label="Expand"]')).find(visible);
+      if (!expand) break;
+      /** @type {HTMLElement} */ (expand).click();
+      await wait(80);
+      control = findControl(item, field);
+    }
+    if (!control) {
+      await release(item);
+      flash(item);
+      return;
+    }
+    await reveal(control);
+    const box = control.closest('[class*="-ControlContainer"]') || control;
+    if (field.kind === 'text') /** @type {HTMLElement} */ (control).focus({ preventScroll: true });
+    await release(box, 'center');
+    flash(box);
+  }
+
+  window.addEventListener('message', (event) => {
+    const data = event.data;
+    if (event.origin !== ORIGIN || !data || typeof data.index !== 'number') return;
+    if (data.type === 'radikal:edit-section') void editSection(data.index);
+    if (data.type === 'radikal:edit-field' && data.field) void editField(data.index, data.field);
+  });
+
+  /**
+   * The text value of the control the editor focused (input, text area or rich-text editor), so
+   * the preview can outline the exact element instead of just the whole section.
+   */
+  function focusedValue(target) {
+    if (!(target instanceof Element)) return null;
+    const editor = target.closest('[contenteditable="true"]');
+    if (editor) return editor.textContent;
+    if (target instanceof HTMLTextAreaElement) return target.value;
+    if (target instanceof HTMLInputElement && (target.type === 'text' || !target.type)) {
+      return target.value;
+    }
+    return null;
+  }
+
+  let lastFocusedKey = '';
+  document.addEventListener('focusin', (event) => {
+    if (!activePreview) return;
+    const index = sectionItems().items.findIndex((item) =>
+      item.contains(/** @type {Node} */ (event.target)),
+    );
+    if (index === -1) return;
+    const value = focusedValue(/** @type {Element} */ (event.target));
+    const field = value && value.trim().length >= 2 ? { kind: 'text', value } : null;
+    const key = index + ':' + (field ? field.value : '');
+    if (key === lastFocusedKey) return;
+    lastFocusedKey = key;
+    activePreview.focus(index, field);
+  });
+
+  CMS.registerPreviewStyle('/admin/preview.css');
+  CMS.registerPreviewTemplate('pages', LivePagePreview);
+})();

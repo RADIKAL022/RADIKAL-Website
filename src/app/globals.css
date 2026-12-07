@@ -12,6 +12,7 @@
   --color-moss: #445d4a; /* hero background, buttons */
   --color-sage: #9db39f; /* light green bands */
   --color-mint: #d4e9cf; /* pale green panels */
+  --color-gold: #e9b949; /* accent: admin glow, CMS preview hover/pick outlines */
   --color-cream: #fffaf1; /* page background */
   --color-white: #ffffff;
   --color-black: #000000;
@@ -236,4 +237,40 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/*
+ * CMS live preview only (/cms-preview): the element under the pointer is outlined (only the
+ * innermost pickable one), and the clicked element stays outlined while its field is edited.
+ * Thick on purpose: the editor shows the page at about 40% to fit beside the form. Gold, not
+ * moss: sections with a moss (or forest) background would hide a green outline.
+ */
+[data-preview-section] {
+  cursor: pointer;
+}
+
+[data-preview-section]
+  :is(h1, h2, h3, h4, h5, p, li, blockquote, a, button, figcaption):hover:not(
+    :has(:is(h1, h2, h3, h4, h5, p, li, blockquote, img, a, button, figcaption):hover)
+  ) {
+  outline: 6px dashed var(--color-gold);
+  outline-offset: 8px;
+}
+
+/*
+ * Pictures get the same dashed (hover) and solid (picked) outline as text, drawn inside because
+ * their frames clip anything outside.
+ */
+[data-preview-section] img:hover {
+  outline: 6px dashed var(--color-gold);
+  outline-offset: -6px;
+}
+
+[data-preview-picked] {
+  outline: 6px solid var(--color-gold);
+  outline-offset: 8px;
+}
+
+img[data-preview-picked] {
+  outline-offset: -6px;
 }

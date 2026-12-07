@@ -164,3 +164,27 @@ describe('parseContent', () => {
     ).toThrow(/sections\[0\]\.items\[0\]\.question/);
   });
 });
+
+describe('defaulted dropdowns', () => {
+  it('falls back to the default when Decap sends an empty string', () => {
+    const page = pageSchema.parse({
+      ...minimalPage,
+      sections: [
+        {
+          type: 'textBlock',
+          heading: 'Hello',
+          imagePosition: 'top',
+          imageFit: '',
+          align: '',
+          tone: '',
+        },
+      ],
+    });
+    expect(page.sections[0]).toMatchObject({
+      imagePosition: 'top',
+      imageFit: 'cover',
+      align: 'left',
+      tone: 'cream',
+    });
+  });
+});

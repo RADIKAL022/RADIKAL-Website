@@ -1,0 +1,157 @@
+// @ts-check
+/**
+ * Small behaviour fixes for the Decap CMS interface (plain browser script, no build step).
+ *
+ * Search: the box says "Search all", but Decap pre-selects the collection you are in, so pressing
+ * Enter searched only that collection (e.g. "Site settings", which never matches page text).
+ * Enter now searches every collection, unless the editor chose a collection in the list with the
+ * arrow keys first; clicking a collection in the list works as before.
+ *
+ * Removing: the × on a section or a post removed it at once (the only way back was discarding
+ * every unsaved change). It now asks first, naming what will be removed.
+ *
+ * Unsaved changes: the browser tab title starts with "● " while there are unpublished edits, so
+ * they are visible even from another tab.
+ */
+(function () {
+  let choseWithArrows = false;
+
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement) || !input.closest('[class*="-SearchContainer"]')) {
+        return;
+      }
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        choseWithArrows = true;
+        return;
+      }
+      if (event.key !== 'Enter') {
+        if (event.key.length === 1 || event.key === 'Backspace') choseWithArrows = false;
+        return;
+      }
+      if (choseWithArrows || !input.value.trim()) return;
+      event.preventDefault();
+      event.stopPropagation();
+      input.blur();
+      window.location.hash = '#/search/' + encodeURIComponent(input.value.trim());
+    },
+    true,
+  );
+
+  document.addEventListener(
+    'click',
+    (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const button = target.closest('[class*="-StyledListItemTopBar"] > button:last-child');
+      if (!button) return;
+      const item = button.closest('[class*="-SortableListItem"]');
+      const kind = item?.querySelector(':scope > [class*="-FieldLabel"]')?.textContent?.trim();
+      const name = item?.querySelector('[class*="-NestedObjectLabel"]')?.textContent?.trim();
+      const what = [kind, name ? `"${name.slice(0, 60)}"` : ''].filter(Boolean).join(' ');
+      const question = `Remove ${what || 'this item'}?\n\nIt disappears from the page when you publish.`;
+      if (!window.confirm(question)) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    },
+    true,
+  );
+
+  const baseTitle = document.title;
+  const markUnsaved = () => {
+    const unsaved = Boolean(document.querySelector('[class*="-BackStatusChanged"]'));
+    const title = unsaved ? `● ${baseTitle}` : baseTitle;
+    if (document.title !== title) document.title = title;
+  };
+  new MutationObserver(markUnsaved).observe(document.body, { childList: true, subtree: true });
+
+  /**
+   * Collapsed sections: Decap stores which list items are expanded in the entry's metadata, so an
+   * entry that was never opened (or a freshly added section) shows everything expanded, even
+   * though the list is configured collapsed. When an editor opens, collapse the top-level
+   * "Page sections" items once, so the editor sees the page structure first and expands only
+   * what they work on.
+   */
+  let collapsedOnOpen = false;
+  new MutationObserver(() => {
+    const { control, items } = sectionItems();
+    if (!control || items.length === 0) {
+      collapsedOnOpen = false; // a new editor will open: collapse its sections too
+      return;
+    }
+    if (collapsedOnOpen) return;
+    collapsedOnOpen = true;
+    for (const item of items) {
+      if (!isOpen(item)) continue;
+      const toggle = item.querySelector('[class*="-StyledListItemTopBar"] button');
+      if (toggle) /** @type {HTMLElement} */ (toggle).click();
+    }
+  }).observe(document.body, { childList: true, subtree: true });
+
+  /**
+   * Alt text from the file name: choosing a picture pre-fills the still-empty description field
+   * with its name ("sunset-beach.jpg" → "Sunset beach"), so the editor only adjusts the wording.
+   * The description is required for every photo; this saves most of the typing.
+   */
+
+  /** "…/sunset-beach.jpg" → "Sunset beach"; empty when there is nothing usable. */
+  function altFromName(value) {
+    const base = (String(value).split('/').pop() || '')
+      .replace(/\.[a-z0-9]+$/i, '')
+      .replace(/[-_]+/g, ' ')
+      .trim();
+    return base ? base[0].toUpperCase() + base.slice(1) : '';
+  }
+
+  /** The photo object's box: the nearest ancestor that also holds the sibling fields. */
+  function objectBox(el) {
+    let node = el.closest('[class*="-ControlContainer"]');
+    for (let up = 0; node && up < 5; up += 1) {
+      node = node.parentElement;
+      if (node && node.querySelector('input[type="text"], input:not([type])')) return node;
+    }
+    return null;
+  }
+
+  /** Fills the first visible empty text input in `box` with `suggested`, if it yields a name. */
+  function fillEmptyAlt(box, suggested) {
+    const value = altFromName(suggested);
+    if (!box || !value) return;
+    const empty = Array.from(box.querySelectorAll('input[type="text"], input:not([type])')).find(
+      (input) => !input.disabled && input.offsetParent && !input.value,
+    );
+    if (!empty) return;
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    setValue.call(empty, value);
+    empty.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  // Uploads ("Choose different image" → pick a file): the file input knows the name.
+  document.addEventListener(
+    'change',
+    (event) => {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement) || input.type !== 'file') return;
+      const file = input.files && input.files[0];
+      if (file) fillEmptyAlt(objectBox(input), file.name);
+    },
+    true,
+  );
+
+  // Media-library picks: the control shows the picture, and its src carries the real path.
+  new MutationObserver((records) => {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (!(node instanceof HTMLElement)) continue;
+        const img = node.matches('img') ? node : node.querySelector('img');
+        if (!img) continue;
+        const path = decodeURIComponent(new URL(img.src, location.href).pathname);
+        if (!path.startsWith('/images/')) continue; // blob: and other previews have no name yet
+        fillEmptyAlt(objectBox(img), path);
+      }
+    }
+  }).observe(document.body, { childList: true, subtree: true });
+})();

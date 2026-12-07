@@ -64,9 +64,10 @@ contain` exists for diagrams and logos.
   for pictures not saved yet. In edit mode, each section gets an overlay button: clicking it asks
   the editor to open that list item (located by Decap's `SortableListItem` labels); focusing a
   section's fields frames it in the preview. Desktop renders at 1280 px scaled to fit, Mobile at
-  390 px. The toolbar switches between edit and reading modes; edit mode marks section boundaries,
-  while reading mode hides those marks and edit controls and disables click-to-edit without
-  pausing live updates. Messages are typed in
+  390 px. The toolbar switches between edit and reading modes; reading mode shows a simplified
+  article in the same preview pane and keeps the editor split in place. It preserves text and
+  links, turns image descriptions into text, and hides site navigation and media. Messages are
+  typed in
   `src/lib/preview/protocol.ts` and accepted from the same origin only; `/cms-preview`
   is the one route whose CSP allows framing, and only by this origin (`frame-ancestors 'self'`,
   `X-Frame-Options: SAMEORIGIN`). _Why not a custom editor:_ Decap keeps Git-based publishing,

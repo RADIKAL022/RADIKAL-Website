@@ -5,7 +5,7 @@
  * - The preview pane shows the REAL page (`/cms-preview`, rendered by the site's own components,
  *   header and footer included), updated as the editor types.
  * - Desktop / Mobile switch: the page is laid out at 1280 px (scaled to fit) or at phone width.
- * - Reading mode shows the page without edit outlines or click-to-edit controls.
+ * - Reading mode shows a text-first article view inside the preview pane.
  * - In edit mode, clicking a heading, paragraph, button or picture opens that exact field in the
  *   form (its group is expanded, it is scrolled into view, focused and flashes); "Edit section"
  *   opens a whole section. Clicking into a section's fields frames it in the preview.
@@ -65,44 +65,18 @@
       this.observer = new frameWindow.ResizeObserver(() => this.measure());
       this.observer.observe(this.root);
       this.measure();
-      this.syncContainerMode();
       activePreview = this;
     },
 
     componentDidUpdate() {
-      this.syncContainerMode();
       this.send();
       this.sendMode();
     },
 
     componentWillUnmount() {
-      this.setContainerReadingMode(false);
       this.root.ownerDocument.defaultView.removeEventListener('message', this.onMessage);
       this.observer.disconnect();
       if (activePreview === this) activePreview = null;
-    },
-
-    /** Reading mode expands Decap's outer preview pane, not just the page inside it. */
-    setContainerReadingMode(reading) {
-      const frameWindow = this.root.ownerDocument.defaultView;
-      const frame = frameWindow && frameWindow.frameElement;
-      const container = frame && frame.parentElement;
-      if (container) {
-        this.previewContainer = container;
-        this.splitPane = container.closest('.SplitPane');
-      }
-      if (this.previewContainer) {
-        if (reading) this.previewContainer.setAttribute('data-radikal-reading-mode', 'reading');
-        else this.previewContainer.removeAttribute('data-radikal-reading-mode');
-      }
-      if (this.splitPane) {
-        if (reading) this.splitPane.setAttribute('data-radikal-reading-mode', 'reading');
-        else this.splitPane.removeAttribute('data-radikal-reading-mode');
-      }
-    },
-
-    syncContainerMode() {
-      this.setContainerReadingMode(this.state.mode === 'reading');
     },
 
     measure() {
@@ -143,9 +117,13 @@
     render() {
       const phone = this.state.device === 'phone';
       const reading = this.state.mode === 'reading';
-      const pageWidth = phone ? PHONE_WIDTH : DESKTOP_WIDTH;
       const available = Math.max(this.state.width - (phone ? 32 : 0), 1);
-      const scale = Math.min(1, available / pageWidth);
+      const pageWidth = phone
+        ? PHONE_WIDTH
+        : reading
+          ? Math.max(Math.floor(available), 1)
+          : DESKTOP_WIDTH;
+      const scale = reading && !phone ? 1 : Math.min(1, available / pageWidth);
       const height = Math.max(this.state.height - (phone ? 32 : 0), 1) / scale;
       const deviceButton = (device, label) =>
         h(
@@ -178,9 +156,7 @@
               type: 'button',
               className: 'rk-mode' + (reading ? ' is-active' : ''),
               'aria-pressed': reading,
-              title: reading
-                ? 'Click to return to edit mode'
-                : 'Read the page without edit controls',
+              title: reading ? 'Click to return to edit mode' : 'Open the simplified reader view',
               onClick: () => this.setState({ mode: reading ? 'editing' : 'reading' }),
             },
             'Reading mode',
@@ -188,9 +164,7 @@
           h(
             'p',
             { key: 'hint', className: 'rk-hint' },
-            reading
-              ? 'Read the page without edit outlines'
-              : 'Click any part of the page to edit it',
+            reading ? 'Simplified, text-first view' : 'Click any part of the page to edit it',
           ),
         ]),
         h(

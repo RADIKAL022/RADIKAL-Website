@@ -150,8 +150,9 @@ test('live preview shows the real page, follows edits and opens a clicked sectio
   await expect(live.locator('h1')).toHaveText('Questions (live)');
 });
 
-test('Reading mode expands the live preview and restores the editor split', async ({ page }) => {
-  await page.goto('/admin#/collections/pages/entries/faq');
+test('Reading mode shows a simplified article inside the preview pane', async ({ page }) => {
+  await page.setViewportSize({ width: 720, height: 820 });
+  await page.goto('/admin#/collections/pages/entries/home');
   await page.getByRole('button', { name: /login/i }).click();
 
   const preview = page.frameLocator('#preview-pane');
@@ -160,31 +161,42 @@ test('Reading mode expands the live preview and restores the editor split', asyn
   const formPane = splitPane.locator(':scope > .Pane1');
   const resizer = splitPane.locator(':scope > .Resizer');
   const previewContainer = page.locator('#preview-pane').locator('xpath=..');
+  const livePage = preview.frameLocator('iframe.rk-frame');
 
   await expect(modeButton).toBeVisible({ timeout: 30_000 });
   const initialBox = await previewContainer.boundingBox();
   if (!initialBox) throw new Error('The live preview container has no layout box.');
 
   await modeButton.click();
-  await expect(splitPane).toHaveAttribute('data-radikal-reading-mode', 'reading');
-  await expect(previewContainer).toHaveAttribute('data-radikal-reading-mode', 'reading');
-  await expect(formPane).toBeHidden();
-  await expect(resizer).toBeHidden();
-  await expect
-    .poll(() => previewContainer.evaluate((element) => element.getBoundingClientRect().width))
-    .toBeGreaterThan(initialBox.width + 100);
-
-  await modeButton.click();
-  await expect(splitPane).not.toHaveAttribute('data-radikal-reading-mode');
-  await expect(previewContainer).not.toHaveAttribute('data-radikal-reading-mode');
+  await expect(modeButton).toHaveAttribute('aria-pressed', 'true');
   await expect(formPane).toBeVisible();
   await expect(resizer).toBeVisible();
+  const article = livePage.getByRole('article');
+  await expect(article).toBeVisible();
+  await expect(article.getByRole('heading', { level: 1 })).toHaveText('Welcome to RADIKAL');
+  await expect(article.getByRole('heading', { name: 'Our Podcast' })).toBeVisible();
+  await expect(article.locator('a[href^="https://podcasts.apple.com"]')).toHaveCSS(
+    'word-break',
+    'break-all',
+  );
+  await expect(livePage.locator('body > header')).toBeHidden();
+  await expect(livePage.locator('body > footer')).toBeHidden();
+  const horizontalOverflow = await livePage.locator('body').evaluate((body) => {
+    const root = body.ownerDocument.documentElement;
+    return root.scrollWidth - root.clientWidth;
+  });
+  expect(horizontalOverflow).toBeLessThanOrEqual(0);
   await expect
     .poll(() => previewContainer.evaluate((element) => element.getBoundingClientRect().width))
-    .toBeGreaterThan(initialBox.width - 2);
-  await expect
-    .poll(() => previewContainer.evaluate((element) => element.getBoundingClientRect().width))
-    .toBeLessThan(initialBox.width + 2);
+    .toBeCloseTo(initialBox.width, 0);
+
+  await modeButton.click();
+  await expect(modeButton).toHaveAttribute('aria-pressed', 'false');
+  await expect(article).toHaveCount(0);
+  await expect(livePage.locator('body > header')).toBeVisible();
+  await expect(livePage.locator('body > footer')).toBeVisible();
+  await expect(formPane).toBeVisible();
+  await expect(resizer).toBeVisible();
 });
 
 test('"Search all" searches every collection when Enter is pressed', async ({ page }) => {

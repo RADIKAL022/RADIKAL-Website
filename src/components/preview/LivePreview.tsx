@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react';
 
+import { ReadingView } from '@/components/preview/ReadingView';
 import { SectionRenderer } from '@/components/sections/SectionRenderer';
 import { SECTION_BLOCKS } from '@/lib/cms/sections';
 import { describeIssues } from '@/lib/content/parse';
@@ -41,8 +42,8 @@ const PICKABLE = 'h1,h2,h3,h4,h5,p,li,blockquote,img,a,button,figcaption,span';
  * The CMS live preview: renders the entry being edited with the real section components (inside
  * the real header and footer), updated on every keystroke. Like a page builder, pointing at any
  * heading, paragraph, button or picture outlines it, and clicking it opens that exact field in
- * the editor; each section also has an "Edit section" button (also reachable by keyboard). In
- * reading mode, these editor cues are removed while the page remains unchanged.
+ * the editor; each section also has an "Edit section" button (also reachable by keyboard).
+ * Reading mode shows the page's text-first article view inside the same preview pane.
  * Content is validated with the same schema as the build; while a field is incomplete the last
  * valid version stays on screen with a note saying what to fix.
  */
@@ -156,25 +157,22 @@ export function LivePreview({ site, origin }: LivePreviewProps) {
 
   return (
     <div ref={rootRef} data-preview-mode={mode}>
-      <SectionRenderer
-        sections={page.sections}
-        context={{ site, pageUrl: origin }}
-        wrap={(rendered, section, index) => (
-          // Clicks are a pointer shortcut (capture phase); keyboard users get the section button.
-          <div
-            data-preview-section={index}
-            onClickCapture={
-              mode === 'editing'
-                ? (event) => {
-                    pick(event, section, index);
-                  }
-                : undefined
-            }
-            className={`group/edit relative ${mode === 'editing' ? 'cms-section-editing' : ''} ${selected === index ? 'outline-4 -outline-offset-4 outline-gold' : ''}`}
-          >
-            {rendered}
-            {mode === 'editing' ? (
-              /* Large on purpose: the editor shows the page scaled down to fit beside the form. */
+      {mode === 'reading' ? (
+        <ReadingView page={page} />
+      ) : (
+        <SectionRenderer
+          sections={page.sections}
+          context={{ site, pageUrl: origin }}
+          wrap={(rendered, section, index) => (
+            // Clicks are a pointer shortcut (capture phase); keyboard users get the section button.
+            <div
+              data-preview-section={index}
+              onClickCapture={(event) => {
+                pick(event, section, index);
+              }}
+              className={`group/edit cms-section-editing relative ${selected === index ? 'outline-4 -outline-offset-4 outline-gold' : ''}`}
+            >
+              {rendered}
               <button
                 type="button"
                 data-preview-edit
@@ -185,10 +183,10 @@ export function LivePreview({ site, origin }: LivePreviewProps) {
               >
                 ✎ Edit section · {sectionLabel(section.type)}
               </button>
-            ) : null}
-          </div>
-        )}
-      />
+            </div>
+          )}
+        />
+      )}
       {issues.length > 0 ? (
         <div className="fixed inset-x-0 bottom-0 z-50 border-t-4 border-moss bg-cream px-6 py-4 shadow-lg">
           <IssueList issues={issues} />

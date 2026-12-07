@@ -281,6 +281,12 @@ img[data-preview-picked] {
   outline-offset: -6px;
 }
 
+/* Reader view focuses on the article rather than the surrounding site navigation. */
+body:has([data-preview-mode='reading']) > header,
+body:has([data-preview-mode='reading']) > footer {
+  display: none;
+}
+
 /* Reading mode removes the section boundaries, hover rings and click-to-edit overlays. */
 [data-preview-mode='reading'] [data-preview-section] {
   cursor: auto;

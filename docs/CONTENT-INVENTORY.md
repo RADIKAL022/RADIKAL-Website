@@ -65,8 +65,9 @@ neutral working option, and needs a decision from Nora.
    Link, PayPal, Givebutter or Donorbox page) for: Invest in Saradi, Hurricane Melissa Relief,
    Makaya, Clean Water & Coastlines and Pathway to Stability. It is one field per section in the
    CMS ("Give button → Link to"). The "Other" amount, comment box and "Copy link" were not carried over.
-2. **Newsletter.** "Sign Up" on Take Action opens an email to info@radikal.co. Provide a
-   newsletter sign-up link (Mailchimp, Buttondown, etc.) to replace it.
+2. **Newsletter.** The new-look Get Involved page does not show a signup form until RADIKAL
+   chooses a newsletter provider and supplies its signup URL. The prior Wix form is not connected
+   on the replacement site; no email addresses are collected.
 3. **Legal pages are unedited Wix templates.** Privacy Policy, Accessibility Statement, Terms &
    Conditions and Refund Policy contain Wix's own instructions ("[enter relevant date]", "check out
    our article…", "you need to delete this section"). They were copied word for word as required,

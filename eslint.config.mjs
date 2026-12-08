@@ -16,6 +16,7 @@ export default tseslint.config(
       'test-results/**',
       'next-env.d.ts',
       'public/**',
+      'radikal-site/**',
     ],
   },
   js.configs.recommended,

@@ -16,8 +16,8 @@ interface SectionProps {
 
 const SPACING = {
   none: '',
-  regular: 'py-16 sm:py-20',
-  large: 'py-20 sm:py-28',
+  regular: 'py-20 sm:py-24 lg:py-32',
+  large: 'py-24 sm:py-32 lg:py-36',
 } as const;
 
 /** A full-width page band with a background tone from the design tokens. */

@@ -1,0 +1,30 @@
+{
+  "title": "Contact",
+  "seo": {
+    "title": "Contact RADIKAL",
+    "description": "Contact RADIKAL with questions about its work and ways to get involved."
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "tone": "forest",
+      "heading": "Contact Us",
+      "body": "We welcome questions about RADIKAL’s work and ways to connect.",
+      "image": {
+        "src": "/images/market-stall-standing.jpg",
+        "alt": "A woman stands beside her market stall"
+      },
+      "presentation": "compact"
+    },
+    {
+      "type": "textBlock",
+      "tone": "cream",
+      "heading": "Reach RADIKAL",
+      "body": "For general questions, email **info@radikal.co** or call **877-723-4525**.",
+      "button": {
+        "label": "Email RADIKAL",
+        "href": "mailto:info@radikal.co"
+      }
+    }
+  ]
+}

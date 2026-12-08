@@ -22,6 +22,7 @@ const NON_TEXT_KEYS = new Set([
   'src',
   'alt',
   'style',
+  'presentation',
   'layout',
   'imagePosition',
   'imageFit',

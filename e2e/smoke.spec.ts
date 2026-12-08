@@ -13,7 +13,7 @@ for (const route of ROUTES) {
     });
     page.on('pageerror', (error) => problems.push(`page error: ${error.message}`));
     page.on('response', (response) => {
-      if (response.status() >= 400 && new URL(response.url()).host === 'localhost:3000') {
+      if (response.status() >= 400 && new URL(response.url()).hostname === 'localhost') {
         problems.push(`HTTP ${response.status()} ${response.url()}`);
       }
     });
@@ -78,25 +78,82 @@ for (const route of ROUTES) {
   });
 }
 
+/** Below wide screens the full-screen menu replaces the inline navigation. */
+const PHONE = { width: 390, height: 844 };
+
+test('inner pages show a visible breadcrumb under the compact hero', async ({ page }) => {
+  await page.goto('/about');
+  const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
+  await expect(crumbs.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+  await expect(crumbs.getByText('About Us', { exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await page.goto('/');
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveCount(0);
+});
+
+test('wide screens show inline links with dropdowns', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Main menu' }).first();
+  await expect(nav.getByRole('link', { name: 'The Bag' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeHidden();
+  const toggle = page.getByRole('button', { name: 'Show Our Impact links' });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(nav.getByRole('link', { name: 'About Us' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(nav.getByRole('link', { name: 'About Us' })).toBeHidden();
+});
+
 test('menu opens as a dialog, traps focus and closes with Escape', async ({ page }) => {
+  await page.setViewportSize(PHONE);
   await page.goto('/');
   const button = page.getByRole('button', { name: 'Menu' });
   await button.click();
   const dialog = page.getByRole('dialog', { name: 'Main menu' });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('link', { name: 'Our Story' })).toBeVisible();
+  await expect(dialog.getByRole('link', { name: 'The Bag' })).toHaveAttribute('href', '/the-bag');
+  await expect(dialog.getByRole('link', { name: 'Our Impact' })).toBeVisible();
+  await expect(dialog.getByRole('link', { name: 'About Us' })).toBeVisible();
+  await expect(dialog.getByRole('link', { name: 'Our Work' })).toBeVisible();
+  await expect(dialog.getByRole('link', { name: 'Impact', exact: true })).toHaveAttribute(
+    'href',
+    '/our-impact#impact-pillars',
+  );
+  await expect(dialog.getByRole('link', { name: 'Shop' })).toBeVisible();
+  await expect(dialog.getByRole('link', { name: 'Our Voice' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(button).toBeFocused();
 });
 
 test('menu links navigate and close the menu', async ({ page }) => {
+  await page.setViewportSize(PHONE);
   await page.goto('/');
   await page.getByRole('button', { name: 'Menu' }).click();
   await page.getByRole('dialog').getByRole('link', { name: 'FAQ' }).click();
   await expect(page).toHaveURL(/\/faq$/);
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.locator('h1')).toHaveText('Questions');
+});
+
+test('Our Impact follows the new-look organization structure', async ({ page }) => {
+  await page.goto('/our-impact');
+
+  await expect(page.locator('main h1')).toHaveText('Our Impact');
+  await expect(page.getByRole('heading', { name: 'Our Impact', level: 2 })).toBeVisible();
+  for (const heading of [
+    'What Makes Us RADIKAL',
+    'Mission',
+    'Our Credo — Guiding Principles: MAPOU',
+    'Our Goals',
+    'Achieving the Sustainable Development Goals',
+  ]) {
+    await expect(page.getByRole('heading', { name: heading, level: 2 })).toBeVisible();
+  }
 });
 
 test('skip link moves focus to the main content', async ({ page }) => {
@@ -126,6 +183,7 @@ test('unknown pages return the custom 404', async ({ page }) => {
 
 test('old Wix URLs redirect permanently', async ({ request }) => {
   for (const [from, to] of [
+    ['/invest', '/invest-in-saradi'],
     ['/investinsaradi', '/invest-in-saradi'],
     ['/s-projects-side-by-side', '/our-solutions'],
     ['/projects-6', '/our-initiatives'],
@@ -154,7 +212,7 @@ test('security headers, robots.txt and sitemap.xml', async ({ request }) => {
   expect(robots).toContain('Sitemap:');
 
   const sitemap = await (await request.get('/sitemap.xml')).text();
-  expect(sitemap).toContain('<loc>http://localhost:3000/</loc>');
+  expect(sitemap).toMatch(/<loc>https?:\/\/[^<]+\/<\/loc>/);
   expect(sitemap).toContain('/our-story</loc>');
   expect(sitemap).not.toContain('/privacy-policy</loc>');
 });
@@ -193,6 +251,7 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     test.use({ reducedMotion });
 
     test('menu links and newly loaded posts animate in', async ({ page }) => {
+      await page.setViewportSize(PHONE);
       // Reduced motion still gets feedback, as a plain fade instead of a rise.
       const expected = reducedMotion === 'reduce' ? 'fade' : 'rise';
       const keyframesShipped = (name: string) =>
@@ -206,7 +265,7 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
           name,
         );
 
-      await page.goto('/get-involved');
+      await page.goto('/our-voice');
       expect(await keyframesShipped(expected)).toBe(true);
 
       await page.getByRole('button', { name: 'Menu' }).click();

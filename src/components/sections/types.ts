@@ -8,6 +8,8 @@ export interface SectionContext {
   site: Site;
   /** Absolute URL of the current page (for share links). */
   pageUrl: string;
+  /** Name of the current page, shown as the last item of the visible breadcrumb. */
+  pageTitle: string;
 }
 
 /** Props every section component receives from the SectionRenderer. */

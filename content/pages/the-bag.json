@@ -1,0 +1,77 @@
+{
+  "title": "The Bag",
+  "seo": {
+    "title": "The Bag",
+    "description": "Learn about the RADIKAL beauty and wellness bag and the women-owned Haitian businesses behind its products."
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "tone": "forest",
+      "heading": "The Bag",
+      "body": "A beauty and wellness bag featuring products made by women-owned small businesses in Haiti.",
+      "image": {
+        "src": "/images/basket-sweet-potatoes.jpg",
+        "alt": "Sweet potatoes gathered in a woven basket"
+      },
+      "presentation": "compact",
+      "button": {
+        "label": "How it works",
+        "href": "#how-it-works"
+      }
+    },
+    {
+      "type": "featureGrid",
+      "tone": "cream",
+      "anchor": "how-it-works",
+      "heading": "How It Works",
+      "layout": "grid",
+      "columns": 4,
+      "items": [
+        {
+          "label": "01",
+          "title": "Choose your bag",
+          "body": "Essential holds medium-sized samples in a hand-woven white and blue clutch. Luxe holds deluxe samples in a hand-woven white and gold clutch. Counts and sizes are being confirmed."
+        },
+        {
+          "label": "02",
+          "title": "Choose your commitment",
+          "body": "Bags are billed monthly. Plan lengths and billing details are being confirmed."
+        },
+        {
+          "label": "03",
+          "title": "Receive it every six weeks",
+          "body": "A bag full of your soon-to-be favorite products, delivered straight to your door."
+        },
+        {
+          "label": "04",
+          "title": "Reuse the straw bag",
+          "body": "Shipped in reusable straw bags (hand-woven, of course) and kept snug in dried banana leaves."
+        }
+      ]
+    },
+    {
+      "type": "textBlock",
+      "tone": "tan",
+      "heading": "Bye-Bye Delivery Guilt",
+      "subheading": "Hello ethical indulgence!",
+      "body": "You can **FEEL** good knowing our products are produced with zero waste, filled in biodegradable paper packaging, sustainably shipped in reusable straw bags (hand-woven, of course), and kept snug in some good-ole dried banana leaves.\n\nAnd to top it all off, every item in your beauty bag is organic and produced by women-owned small business in Haiti.",
+      "image": {
+        "src": "/images/market-smile-basket.jpg",
+        "alt": "A market vendor smiling beside a basket of produce"
+      },
+      "imagePosition": "right"
+    },
+    {
+      "type": "callToAction",
+      "tone": "forest",
+      "heading": "Explore the current overview",
+      "body": "Read about the bag and see updates as plan details are confirmed.",
+      "button": {
+        "label": "The Bag on Home",
+        "href": "/#subscribe"
+      },
+      "style": "banner"
+    }
+  ]
+}

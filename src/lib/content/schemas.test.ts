@@ -53,6 +53,44 @@ describe('pageSchema', () => {
     expect('button' in section && section.button).toBeFalsy();
   });
 
+  it('accepts the new-look full-cover hero and optional button', () => {
+    expect(
+      sectionSchema.parse({
+        type: 'hero',
+        heading: 'Luxury products, RADIKAL-Y Produced',
+        presentation: 'cover',
+        button: { label: 'Get the Bag', href: '#subscribe' },
+      }),
+    ).toMatchObject({
+      type: 'hero',
+      presentation: 'cover',
+      button: { label: 'Get the Bag', href: '#subscribe' },
+    });
+  });
+
+  it('defaults a blank hero layout to the standard presentation', () => {
+    expect(
+      sectionSchema.parse({ type: 'hero', heading: 'A page made in the CMS', presentation: '' }),
+    ).toMatchObject({ presentation: 'standard' });
+  });
+
+  it('requires a production-story mosaic to have three to six described images', () => {
+    const story = {
+      type: 'productionStory',
+      heading: 'Our RADIKAL Production',
+      body: 'Our work is about more than products.',
+      images: [
+        { src: '/images/one.jpg', alt: 'A hillside' },
+        { src: '/images/two.jpg', alt: 'A market' },
+        { src: '/images/three.jpg', alt: 'A vendor' },
+      ],
+    };
+    expect(sectionSchema.parse(story)).toMatchObject({ type: 'productionStory' });
+    expect(sectionSchema.safeParse({ ...story, images: story.images.slice(0, 2) }).success).toBe(
+      false,
+    );
+  });
+
   it('still rejects half-filled optional objects', () => {
     const result = sectionSchema.safeParse({
       type: 'textBlock',
@@ -112,6 +150,43 @@ describe('pageSchema', () => {
       seo: { title: 'x'.repeat(71), description: 'ok' },
     });
     expect(result.success).toBe(false);
+  });
+});
+
+describe('new-look layouts and settings', () => {
+  it('accepts the timeline feature layout and a display line on text blocks', () => {
+    const page = pageSchema.parse({
+      ...minimalPage,
+      sections: [
+        {
+          type: 'featureGrid',
+          heading: 'Our History',
+          layout: 'timeline',
+          items: [{ title: '2016', body: 'A year.' }],
+        },
+        { type: 'textBlock', heading: 'Mission', display: 'M A P O U', body: 'Text.' },
+      ],
+    });
+    expect(page.sections[0]).toMatchObject({ layout: 'timeline' });
+    expect(page.sections[1]).toMatchObject({ display: 'M A P O U' });
+  });
+
+  it('rejects unknown feature layouts', () => {
+    const result = pageSchema.safeParse({
+      ...minimalPage,
+      sections: [
+        { type: 'featureGrid', heading: 'X', layout: 'carousel', items: [{ title: 'a' }] },
+      ],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('accepts the compact hero presentation for inner pages', () => {
+    const page = pageSchema.parse({
+      ...minimalPage,
+      sections: [{ type: 'hero', heading: 'About', presentation: 'compact' }],
+    });
+    expect(page.sections[0]).toMatchObject({ presentation: 'compact' });
   });
 });
 

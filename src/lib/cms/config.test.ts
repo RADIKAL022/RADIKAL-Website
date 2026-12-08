@@ -84,6 +84,11 @@ describe('CMS fields cover the whole content model', () => {
 });
 
 describe('generated config', () => {
+  it('leaves the hero layout optional so new pages can use its schema default', () => {
+    const presentation = SECTION_BLOCKS.hero.fields.find((field) => field.name === 'presentation');
+    expect(presentation).toMatchObject({ default: 'standard', required: false });
+  });
+
   it('keeps fields inside optional images optional', () => {
     const seo = config.collections[1].fields.find((field) => field.name === 'seo');
     const image = seo?.fields as CmsField[] | undefined;

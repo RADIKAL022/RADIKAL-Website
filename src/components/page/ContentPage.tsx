@@ -26,7 +26,7 @@ export function ContentPage({ slug }: { slug: string }) {
       )}
       <SectionRenderer
         sections={page.sections}
-        context={{ site, pageUrl: absoluteUrl(pathname, origin) }}
+        context={{ site, pageUrl: absoluteUrl(pathname, origin), pageTitle: page.title }}
       />
     </>
   );

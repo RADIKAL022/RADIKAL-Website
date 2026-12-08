@@ -94,11 +94,11 @@ and **Sort by** to sort them by name.
 - **Add:** at the bottom of "Page sections", click **Add section** and choose a type:
   _Text block_ (heading, text, optional photo and button), _List of items_ (cards like the values
   or solutions), _Call to action_, _Donation levels_, _Photo gallery_, _Questions and answers_,
-  _Social account or podcast_, _Video_, _Hero_.
+  _Social account or podcast_, _Video_, _Hero_, _Production story with photo mosaic_.
 - **Remove:** click the **×** on the right of a section bar.
 - The **first section of a page must have a heading**: it becomes the page title that Google reads.
 
-Every section has a **Background colour** (cream, pale green, sage green, moss green, forest green)
+Every section has a **Background colour** (cream, pale green, soft sage, sage green, moss green, forest green)
 so you can keep the alternating look.
 
 ## Change the menu, footer, contact details or social links

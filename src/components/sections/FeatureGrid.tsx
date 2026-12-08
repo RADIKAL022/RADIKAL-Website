@@ -26,6 +26,65 @@ export function FeatureGrid({ section, headingLevel, headingId }: SectionProps<'
   const itemLevel = section.heading ? childLevel(headingLevel) : headingLevel;
   const stacked = section.layout === 'stacked';
 
+  if (section.layout === 'timeline') {
+    return (
+      <Section
+        tone={tone}
+        anchor={section.anchor}
+        labelledBy={section.heading ? headingId : undefined}
+      >
+        <Container className="flex flex-col gap-12">
+          {section.heading || section.intro ? (
+            <header className="flex max-w-prose flex-col gap-6">
+              {section.heading ? (
+                <Heading level={headingLevel} id={headingId}>
+                  {section.heading}
+                </Heading>
+              ) : null}
+              {section.intro ? <Markdown source={section.intro} tone={tone} /> : null}
+            </header>
+          ) : null}
+          <ol className="flex flex-col">
+            {section.items.map((item, index) => (
+              <li
+                key={`${item.title}-${index}`}
+                className={`grid gap-4 border-t border-current/30 py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-12 ${index === section.items.length - 1 ? 'border-b' : ''}`}
+              >
+                {item.label ? (
+                  <>
+                    <p
+                      className={`font-display text-h2 leading-none font-semibold ${TONES[tone].muted}`}
+                    >
+                      {item.label}
+                    </p>
+                    <div className="flex flex-col gap-3">
+                      <Heading level={itemLevel} size="h3">
+                        {item.title}
+                      </Heading>
+                      {item.body ? (
+                        <Markdown source={item.body} tone={tone} headingBase={4} />
+                      ) : null}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <Heading level={itemLevel} size="h3">
+                      {item.title}
+                    </Heading>
+                    {item.body ? <Markdown source={item.body} tone={tone} headingBase={4} /> : null}
+                  </>
+                )}
+              </li>
+            ))}
+          </ol>
+          {section.button ? (
+            <Button link={section.button} tone={tone} className="self-start" />
+          ) : null}
+        </Container>
+      </Section>
+    );
+  }
+
   return (
     <Section
       tone={tone}

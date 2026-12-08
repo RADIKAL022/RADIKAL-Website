@@ -1,0 +1,32 @@
+{
+  "title": "Shop",
+  "seo": {
+    "title": "Shop",
+    "description": "RADIKAL’s product shop is being prepared.",
+    "noindex": true
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "tone": "forest",
+      "heading": "Shop",
+      "body": "RADIKAL’s shop is being prepared. Product details and prices will be published when they are confirmed.",
+      "image": {
+        "src": "/images/limes-basket.jpg",
+        "alt": "Fresh limes gathered in a market basket"
+      },
+      "presentation": "compact"
+    },
+    {
+      "type": "callToAction",
+      "tone": "sage",
+      "heading": "Explore The Bag",
+      "body": "Learn about the bag and the women-owned businesses behind its products.",
+      "button": {
+        "label": "The Bag",
+        "href": "/the-bag"
+      },
+      "style": "banner"
+    }
+  ]
+}

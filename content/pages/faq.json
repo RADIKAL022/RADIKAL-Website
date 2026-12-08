@@ -9,26 +9,74 @@
       "type": "faq",
       "tone": "cream",
       "heading": "Questions",
-      "intro": "At RADIKAL, we understand that you may have questions about our mission and impact. Here, we provide answers to some frequently asked questions to shed light on our initiatives and their significance.",
-      "subheading": "We Can Help",
       "items": [
         {
-          "question": "How do we empower women?",
-          "answer": "We empower women through comprehensive training programs that focus on giving them skills to improve their livelihoods. Additionally, we create and support farmer and artisan collectives, and we provide access to market opportunities that foster economic independence."
+          "question": "What is RADIKAL?",
+          "answer": "RADIKAL is an impact oriented social franchising company based in Haiti. We launched in response to the 2010 earthquake, and have since shifted our strategy to address food insecurity and build climate resilience in Haiti, as well as support Haitians forced into migration throughout Latin America."
         },
         {
-          "question": "What are microfranchise opportunities?",
-          "answer": "Microfranchise opportunities allow women to start their own small businesses with the support of our organization. By providing mentorship and microfinance resources, we enable sustainable economic development for marginalized groups."
+          "question": "Where does RADIKAL operate?",
+          "answer": "RADIKAL operates in Haiti, with a focus on rural areas of the southern peninsula known as the Tiburon Peninsula. Rural areas of the Southern region were the most affected by the 2021 earthquake, which has worsened food security conditions. We are expanding our focus to support Haitians in migratory situations throughout Latin America as well as Haitians in Haiti. Currently, our focus is on supporting Haitian migrants in Mexico."
         },
         {
-          "question": "How can I contribute to RADIKAL?",
-          "answer": "You can contribute by participating in our fundraising initiatives, becoming a partner, or volunteering your time. Every effort, no matter how small, has the potential to create significant change in the lives of women and youth."
-        },
-        {
-          "question": "Who do we serve?",
-          "answer": "RADIKAL primarily serves marginalized groups in Haiti and its diaspora, focusing on women and youth. By addressing the unique challenges they face, we strive to create equitable opportunities for personal and professional growth."
+          "question": "What is RADIKAL’s role?",
+          "answer": "Both for Haitians in Haiti as well as Haitians forced into migratory situations, RADIKAL’s role is in economic empowerment. We seek to support individuals interested in entrepreneurship as a strategy for individuals to lift themselves out of poverty. However, we understand that Haitians, both in Haiti and those who find themselves in migration, face a variety of challenges. For this reason, RADIKAL is also dedicated to connecting Haitians with partner organizations who provide support in other areas"
         }
-      ]
+      ],
+      "intro": "At RADIKAL, we understand that you may have questions about our mission and impact. Here, we provide answers to some frequently asked questions to shed light on our initiatives and their significance.",
+      "subheading": "We Can Help"
+    },
+    {
+      "type": "faq",
+      "tone": "tan",
+      "heading": "Our Entrepreneurs",
+      "items": [
+        {
+          "question": "What type of entrepreneurs does RADIKAL support?",
+          "answer": "RADIKAL works with women street vendors, primarily vendors selling food items."
+        },
+        {
+          "question": "What is the profile of a RADIKAL client/entrepreneur?",
+          "answer": "Most RADIKAL entrepreneurs share the following qualities:\n\n- Underserved and disadvantaged women who live in rural areas\n- Must show a limited access to our products\n- Between the ages of 18 and 36\n- Semi-literate to literate (high use of illustrations as well as simplified text in training material)."
+        },
+        {
+          "question": "Are there any prerequisites to join RADIKAL?",
+          "answer": "In order to join RADIKAL as a micro-entrepreneur, there are currently no specific prerequisites. However, we are looking for a certain profile in potential RADIKAL franchisees, which can be found in the above question."
+        },
+        {
+          "question": "What are the needs of these entrepreneurs? What could add value to their lives?",
+          "answer": "Given the potential limited education of our target consumer, initial and ongoing business skills training is likely to be necessary for their success as a micro-entrepreneur. Training would help them better run their micro-enterprises; they would come away with accounting skills, budgeting skills, inventory management skills, marketing tactics and so forth. RADIKAL would provide the initial and ongoing training to each active micro-entrepreneur in the distribution network."
+        },
+        {
+          "question": "Why provide training to entrepreneurs? How does this help Haitian women?",
+          "answer": "Many Haitian women street vendors lack any formal schooling or training, it is often the reason they turn to this work, as it requires low education as well as low investment. It is often this lack of education that prevents them from adequately managing their money and going into debt. By providing training that develops women vendor’s ability to manage their business and finances we are maximizing their ability to make a living out of street food vending."
+        },
+        {
+          "question": "Does RADIKAL target both men and women, or only women?",
+          "answer": "RADIKAL focuses on women to join our economic empowerment program."
+        }
+      ],
+      "anchor": "our-entrepreneurs"
+    },
+    {
+      "type": "faq",
+      "tone": "cream",
+      "heading": "Logistics",
+      "items": [
+        {
+          "question": "Will RADIKAL link participants to any MFIs or financial products?",
+          "answer": "In our model, we are establishing two tiers of financial engagement for start-up capital; in the first tier, the entrepreneurs obtain funding for their businesses through our partnership with Kiva (for which we are applying); in the second tier, we link them with an MFI or they obtain micro-consignment through us. We are also looking to establish a partnership with MFIs to provide our micro-entrepreneurs with access to financial products that encourage wealth-building, even at the micro level; micro-savings, micro-investments, etc…"
+        },
+        {
+          "question": "What is the number and list of partner organizations that RADIKAL has engaged?",
+          "answer": "We are currently working with a variety of partners to support our work in Haiti. These includes the following:\n\n- Organization for the Rehabilitation of the Environment (ORE)\n- Clean Cooking Alliance\n- MonCash\n- World Central Kitchen"
+        },
+        {
+          "question": "Does RADIKAL have any idea of donors interested in joining the project?",
+          "answer": "RADIKAL is currently in talks with the Kellogg Foundation, who have shown an interest in our project."
+        }
+      ],
+      "anchor": "logistics"
     }
   ]
 }

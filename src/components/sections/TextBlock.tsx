@@ -61,6 +61,13 @@ export function TextBlock({
       anchor={section.anchor}
       labelledBy={section.heading ? headingId : undefined}
     >
+      {section.display ? (
+        <Container className="pb-10">
+          <p className="font-display text-statement leading-none tracking-[0.35em] text-current">
+            {section.display}
+          </p>
+        </Container>
+      ) : null}
       <Container
         className={
           beside

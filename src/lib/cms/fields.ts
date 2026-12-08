@@ -172,6 +172,7 @@ export function toneField(): CmsField {
     options: [
       { label: 'Cream (light)', value: 'cream' },
       { label: 'Pale green', value: 'mint' },
+      { label: 'Soft sage', value: 'tan' },
       { label: 'Sage green', value: 'sage' },
       { label: 'Moss green (dark, white text)', value: 'moss' },
       { label: 'Forest green (darkest, white text)', value: 'forest' },

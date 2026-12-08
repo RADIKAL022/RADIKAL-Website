@@ -57,13 +57,52 @@ export const SECTION_BLOCKS: Readonly<Record<SectionType, CmsSectionType>> = {
   hero: block('hero', 'Hero (large opening heading)', '{{fields.heading}}', [
     stringField('heading', 'Heading', { max: 120 }),
     markdownField('body', 'Introduction', { required: false, max: 1500 }),
-    imageField('image', 'Wide photo below', { required: false }),
+    imageField('image', 'Hero photo', { required: false }),
+    {
+      ...selectField(
+        'presentation',
+        'Hero layout',
+        [
+          { label: 'Standard (heading above photo)', value: 'standard' },
+          { label: 'Full image cover', value: 'cover' },
+          { label: 'Compact cover (inner pages)', value: 'compact' },
+        ],
+        'standard',
+      ),
+      required: false,
+    },
+    linkField('button', 'Button', { required: false }),
   ]),
+  productionStory: block(
+    'productionStory',
+    'Production story with photo mosaic',
+    '{{fields.heading}}',
+    [
+      stringField('heading', 'Heading', { max: 160 }),
+      stringField('lead', 'Lead sentence', { required: false, max: 500 }),
+      markdownField('body', 'Text', { max: 8000 }),
+      {
+        name: 'images',
+        label: 'Mosaic photos',
+        label_singular: 'photo',
+        widget: 'list',
+        summary: '{{fields.alt}}',
+        min: 3,
+        max: 6,
+        fields: imageField('image', 'Photo').fields,
+      },
+      linkField('button', 'Button', { required: false }),
+    ],
+  ),
   textBlock: block(
     'textBlock',
     'Text block (with optional photo and button)',
     '{{fields.heading}}',
     [
+      stringField('display', 'Large letters or word above the block (optional)', {
+        required: false,
+        max: 60,
+      }),
       stringField('eyebrow', 'Small label above the heading', {
         required: false,
         max: 120,
@@ -125,6 +164,7 @@ export const SECTION_BLOCKS: Readonly<Record<SectionType, CmsSectionType>> = {
         [
           { label: 'Cards side by side', value: 'grid' },
           { label: 'One per row, photos alternating left and right', value: 'stacked' },
+          { label: 'Timeline (heading beside each text)', value: 'timeline' },
         ],
         'grid',
       ),

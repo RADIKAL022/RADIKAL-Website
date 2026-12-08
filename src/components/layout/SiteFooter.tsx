@@ -14,18 +14,36 @@ export function SiteFooter({ site }: { site: Site }) {
   const { contact } = site;
   const tel = `tel:${contact.phone.replace(/[^\d+]/g, '')}`;
   return (
-    <footer className="bg-cream text-forest">
-      <Container className="flex flex-col gap-10 border-y border-forest/40 py-12">
+    <footer className="bg-forest text-cream">
+      <Container className="flex flex-col gap-10 border-y border-cream/30 py-12">
         <Link href="/" className="self-start">
           <Image
             src={site.logo.src}
             alt={site.logo.alt}
             width={97}
             height={80}
-            className="h-16 w-auto object-contain"
+            className="h-16 w-auto object-contain brightness-0 invert"
           />
         </Link>
-        <div className="grid gap-10 sm:grid-cols-2">
+        <nav aria-label={site.ui.mainNavLabel}>
+          <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {site.footer.groups.map((group) => (
+              <li key={group.title} className="flex min-w-0 flex-col gap-3">
+                <h2 className="text-eyebrow font-medium uppercase">{group.title}</h2>
+                <ul className="flex flex-col gap-2">
+                  {group.links.map((link) => (
+                    <li key={link.href} className="min-w-0">
+                      <SmartLink href={link.href} className={`break-words ${linkClass}`}>
+                        {link.label}
+                      </SmartLink>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="grid gap-10 border-t border-cream/20 pt-8 sm:grid-cols-2">
           <div className="flex flex-col gap-6">
             <address className="flex flex-col gap-1 not-italic">
               <a href={tel} className={`self-start ${linkClass}`}>
@@ -44,7 +62,7 @@ export function SiteFooter({ site }: { site: Site }) {
                       <SmartLink
                         href={link.href}
                         aria-label={link.label}
-                        className="flex size-11 items-center justify-center rounded-full hover:bg-mint"
+                        className="flex size-11 items-center justify-center rounded-full hover:bg-cream/10"
                       >
                         <SocialIcon platform={link.platform} />
                       </SmartLink>

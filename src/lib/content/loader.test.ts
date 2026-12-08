@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Section } from '@/types/content';
 
+import { LEGACY_SLUGS } from '../redirects';
 import { getPage, getPageSlugs, getSite, HOME_SLUG, pathForSlug } from './loader';
 
 /** Every image or video path referenced by a section. */
@@ -27,10 +28,13 @@ function mediaPaths(section: Section): string[] {
 describe('content loader (real content files)', () => {
   const slugs = getPageSlugs();
 
-  it('finds the home page and every page from the old site', () => {
+  it('finds every current CMS page', () => {
     expect(slugs).toEqual(
       [
+        'about',
         'accessibility-statement',
+        'careers',
+        'contact',
         'faq',
         'fund-our-initiatives',
         'get-involved',
@@ -42,9 +46,14 @@ describe('content loader (real content files)', () => {
         'our-solutions',
         'our-story',
         'our-values',
+        'our-voice',
+        'our-work',
         'privacy-policy',
         'refund-policy',
+        'resources',
+        'shop',
         'terms-and-conditions',
+        'the-bag',
       ].sort(),
     );
   });
@@ -68,7 +77,10 @@ describe('content loader (real content files)', () => {
 
   it('only links menu, footer and page buttons to pages that exist', () => {
     const site = getSite();
-    const internal = new Set(slugs.map(pathForSlug));
+    const internal = new Set([
+      ...slugs.map(pathForSlug),
+      ...Object.keys(LEGACY_SLUGS).map((slug) => `/${slug}`),
+    ]);
     const hrefs = [
       site.header.button.href,
       ...site.menu.flatMap((item) => [item.href, ...item.children.map((child) => child.href)]),

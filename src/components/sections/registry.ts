@@ -6,6 +6,7 @@ import { Faq } from './Faq';
 import { FeatureGrid } from './FeatureGrid';
 import { Gallery } from './Gallery';
 import { Hero } from './Hero';
+import { ProductionStory } from './ProductionStory';
 import { SocialProfile } from './SocialProfile';
 import { TextBlock } from './TextBlock';
 import type { SectionComponent } from './types';
@@ -17,6 +18,7 @@ import { Video } from './Video';
  */
 export const SECTION_REGISTRY: { readonly [K in SectionType]: SectionComponent<K> } = {
   hero: Hero,
+  productionStory: ProductionStory,
   textBlock: TextBlock,
   featureGrid: FeatureGrid,
   callToAction: CallToAction,

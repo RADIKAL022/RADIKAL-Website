@@ -4,6 +4,7 @@
  * both forms are covered.
  */
 export const LEGACY_SLUGS: Readonly<Record<string, string>> = {
+  invest: '/invest-in-saradi',
   investinsaradi: '/invest-in-saradi',
   's-projects-side-by-side': '/our-solutions',
   'projects-6': '/our-initiatives',

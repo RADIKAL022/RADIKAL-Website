@@ -63,8 +63,9 @@ npm run admin        # Decap local backend (:8081) + dev server; open http://loc
                                ▼  (src/lib/content: schemas → loader)
  src/app (routes only) ──► ContentPage ──► SectionRenderer ──► SECTION_REGISTRY[type]
    /, /[slug], 404,                          (first section      ├─ Hero, TextBlock, FeatureGrid
-   sitemap, robots, icons                     heading = h1)      ├─ CallToAction, Donation, Gallery*
-                                                                 └─ Faq, SocialProfile, Video
+   sitemap, robots, icons                     heading = h1)      ├─ ProductionStory, CallToAction
+                                                                 ├─ Donation, Gallery*, Faq
+                                                                 └─ SocialProfile, Video
  src/components/ui ── Button, SmartLink, Container, Section, Heading, Card, ContentImage, Markdown
  src/components/layout ── SiteHeader + MainMenu*, SiteFooter, SkipLink        (* = client island)
 
@@ -106,17 +107,18 @@ test/stubs/              Test-only stand-ins
   `title`, `seo` (`title`, `description`, optional `image`, `noindex`) and `sections`, an ordered
   list of typed blocks:
 
-| `type`          | Used for                                                                               |
-| --------------- | -------------------------------------------------------------------------------------- |
-| `hero`          | Large opening heading + introduction + wide photo (home)                               |
-| `textBlock`     | Heading, text, optional photo (left/right/top/bottom) and button                       |
-| `featureGrid`   | Lists of items: values, solutions, programmes, initiatives (cards or alternating rows) |
-| `callToAction`  | Prompt to act, optionally as a huge statement ("INVEST IN WOMEN")                      |
-| `donation`      | Giving levels, give button, share links                                                |
-| `gallery`       | Photo grid with full-size viewer                                                       |
-| `faq`           | Questions and answers                                                                  |
-| `socialProfile` | Instagram-style profile: picture, bio, links, follow buttons, optional post grid       |
-| `video`         | Self-hosted video with poster and optional captions                                    |
+| `type`            | Used for                                                                               |
+| ----------------- | -------------------------------------------------------------------------------------- |
+| `hero`            | Large opening heading + introduction + wide photo (home)                               |
+| `productionStory` | Narrative text with an editable photo mosaic                                           |
+| `textBlock`       | Heading, text, optional photo (left/right/top/bottom) and button                       |
+| `featureGrid`     | Lists of items: values, solutions, programmes, initiatives (cards or alternating rows) |
+| `callToAction`    | Prompt to act, optionally as a huge statement ("INVEST IN WOMEN")                      |
+| `donation`        | Giving levels, give button, share links                                                |
+| `gallery`         | Photo grid with full-size viewer                                                       |
+| `faq`             | Questions and answers                                                                  |
+| `socialProfile`   | Instagram-style profile: picture, bio, links, follow buttons, optional post grid       |
+| `video`           | Self-hosted video with poster and optional captions                                    |
 
 Text fields that need formatting use a small Markdown subset (bold, italic, links, lists),
 rendered as React elements (never raw HTML). A bad edit fails the build with a message naming the

@@ -1,200 +1,138 @@
 {
   "title": "Home",
   "seo": {
-    "title": "Home",
-    "description": "Empowering women to lead, RADIKAL cultivates sovereignty and resilience across Haiti and its diaspora."
+    "title": "Luxury products, RADIKAL-Y Produced",
+    "description": "Haitian beauty & wellness, produced by women-owned small businesses in Haiti. Get the Bag: a bag full of your soon-to-be favorite products every six weeks."
   },
   "sections": [
     {
       "type": "hero",
-      "tone": "moss",
-      "heading": "Welcome to RADIKAL",
-      "body": "a pioneering social enterprise at the intersection of **technology**, **food systems**, and community empowerment.\n\nwe are building sustainable futures by investing in **local communities**, fostering economic self-sufficiency, and championing **environmental resilience** in Haiti and beyond.",
+      "tone": "forest",
+      "heading": "Luxury products, RADIKAL-Y Produced",
+      "body": "Look good, smell good, AND feel good with our beauty bag subscription.",
       "image": {
-        "src": "/images/home-street-food-vendor.jpg",
-        "alt": "Two women talking at a street food stall, one holding a blue basin"
+        "src": "/images/hillside-sunlight.jpg",
+        "alt": "Sunlight across rolling green hills"
+      },
+      "presentation": "cover",
+      "button": {
+        "label": "Get the Bag",
+        "href": "#subscribe"
       }
-    },
-    {
-      "type": "textBlock",
-      "tone": "sage",
-      "align": "center",
-      "imagePosition": "right",
-      "heading": "Rooting Livelihoods. Cultivating Sovereignty.",
-      "body": "Empowering women to lead, RADIKAL cultivates sovereignty and resilience across Haiti and its diaspora. We're transforming communities through sustainable micro-enterprise, planting the seeds for a self-determined future."
     },
     {
       "type": "textBlock",
       "tone": "cream",
-      "align": "left",
-      "imagePosition": "right",
-      "heading": "The Power of the Madan Sara: The Origin",
+      "anchor": "get-the-bag",
+      "heading": "Get the Bag",
+      "subheading": "Look good, smell good, AND feel good with our beauty bag subscription.",
+      "body": "Every six weeks, get a bag full of your soon-to-be favorite products delivered straight to your door.\n\nWe’re talking goodies like luscious 100% cocoa butter body bars, exhilarating rapadou scrubs, and purifying volcanic ash masks.\n\n## Bye-bye delivery guilt, hello ethical indulgence!\n\nYou can **FEEL** good knowing our products are produced with zero waste, filled in biodegradable paper packaging, sustainably shipped in reusable straw bags (hand-woven, of course), and kept snug in some good-ole dried banana leaves.\n\nAnd to top it all off, every item in your beauty bag is organic and produced by women-owned small business in Haiti.",
       "image": {
-        "src": "/images/madan-sara-bird.png",
-        "alt": "A yellow and grey bird in flight"
-      }
+        "src": "/images/basket-sweet-potatoes.jpg",
+        "alt": "Hands lift sweet potatoes from a hand-woven basket"
+      },
+      "imagePosition": "right",
+      "imageFit": "cover",
+      "align": "left"
     },
     {
-      "type": "textBlock",
-      "tone": "sage",
-      "align": "center",
-      "imagePosition": "right",
-      "heading": "Our Aspiration. Their Legacy.",
-      "body": "At RADIKAL, our work is built upon the fierce, indispensable legacy of the Madan Sara; the legendary women traders who serve as the economic and literal backbone of Haiti.",
+      "type": "featureGrid",
+      "tone": "mint",
+      "anchor": "subscribe",
+      "heading": "Pick a Subscription",
+      "intro": "The new-look reference lists Essential and Luxe options. Final bag contents and pricing are still pending confirmation.",
+      "layout": "grid",
+      "columns": 2,
+      "items": [
+        {
+          "title": "Essential Bag",
+          "body": "Plan contents and pricing are being confirmed."
+        },
+        {
+          "title": "Luxe Bag",
+          "body": "Plan contents and pricing are being confirmed."
+        }
+      ]
+    },
+    {
+      "type": "productionStory",
+      "tone": "tan",
+      "heading": "Our RADIKAL Production",
+      "lead": "RADIKAL is about feeling good from the inside out.",
+      "body": "Yes, our products will leave your skin glowing. Yes, you will get the pampering you deserve. But RADIKAL is about more than just you...\n\n- It’s about empowering women.\n- It’s about tackling the root causes of poverty.\n- It’s about building-up Haiti.\n- It’s about respecting the environment.\n\nIt’s about you, us, our communities, our earth, and our dreams.\n\nThat’s what makes us RADIKAL.",
+      "images": [
+        {
+          "src": "/images/hillside-sunlight.jpg",
+          "alt": "Sunlight across rolling green hills"
+        },
+        {
+          "src": "/images/market-sweet-potato.jpg",
+          "alt": "Sweet potatoes laid out for sale at a market"
+        },
+        {
+          "src": "/images/children-beach.jpg",
+          "alt": "Children playing together on a beach"
+        },
+        {
+          "src": "/images/vendor-avocados-smile.jpg",
+          "alt": "Woman vendor smiling behind a display of avocados"
+        },
+        {
+          "src": "/images/market-smile-basket.jpg",
+          "alt": "Market vendor smiling beside a basket of produce"
+        },
+        {
+          "src": "/images/children-beach-2.jpg",
+          "alt": "Children at the shoreline"
+        }
+      ],
       "button": {
         "label": "Learn More",
-        "href": "/invest-in-saradi"
+        "href": "/our-impact"
       }
     },
     {
-      "type": "callToAction",
+      "type": "textBlock",
       "tone": "cream",
-      "style": "statement",
-      "image": {
-        "src": "/images/home-our-aspiration.jpg",
-        "alt": "A woman vendor at her stall, with red and blue containers on a painted wall"
-      },
-      "heading": "Invest in Women",
-      "body": "Cultivating Sovereignty. Empowering Women. Building Resilience.",
-      "button": {
-        "label": "Start Now",
-        "href": "/invest-in-saradi"
-      }
+      "anchor": "mission-vision",
+      "heading": "Mission & Vision",
+      "body": "RADIKAL’s goal is to alleviate poverty and improve the quality of life for Haitian women and the diaspora through sustainable micro-enterprise while building food security. RADIKAL addresses Haiti’s nutritional and climate related problems by creating an integrated supply chain that benefits various actors by centering around strategies that promote women’s and environmental well-being."
     },
     {
-      "type": "socialProfile",
+      "type": "featureGrid",
       "tone": "sage",
-      "heading": "Follow us on Instagram",
-      "links": [
+      "layout": "grid",
+      "columns": 3,
+      "items": [
         {
-          "label": "@radikal.coop",
-          "href": "https://www.instagram.com/radikal.coop"
+          "title": "Invest",
+          "href": "/invest-in-saradi"
+        },
+        {
+          "title": "Volunteer",
+          "href": "/get-involved"
+        },
+        {
+          "title": "Learn More",
+          "href": "/our-impact"
         }
       ]
     },
     {
       "type": "socialProfile",
-      "tone": "cream",
-      "heading": "Our Podcast",
-      "name": "therootingproject",
-      "description": "The Rooting Project\n@radikal.coop 🎙 : an afrodiasporic sanctuary + arsenal for ancestral healing, radical action and collective liberation. Host 🎧 @norajeannej",
-      "image": {
-        "src": "/images/podcast-the-rooting-project-profile.png",
-        "alt": "The Rooting Project profile picture: a map of Africa"
-      },
-      "website": {
-        "label": "https://podcasts.apple.com/us/podcast/the-rooting-project/id1498319102",
-        "href": "https://podcasts.apple.com/us/podcast/the-rooting-project/id1498319102"
-      },
+      "tone": "mint",
+      "heading": "We’re All a Little RADIKAL",
       "links": [
         {
-          "label": "Follow",
-          "href": "https://www.instagram.com/therootingproject/"
+          "label": "Instagram",
+          "href": "https://www.instagram.com/radikal.coop"
+        },
+        {
+          "label": "Our Voice",
+          "href": "/our-voice"
         }
       ],
-      "posts": [
-        {
-          "image": {
-            "src": "/images/podcast-post-school-was-the-path-out.jpg",
-            "alt": "The Rooting Project, a RADIKAL podcast: cover art with a sound wave, from a video clip"
-          },
-          "caption": "“School was the path out!” @nadegefleurimond talks about how growing up in a strict Haitian household pushed her to excel academically.\n\nGo to our bio link to download the whole episode. 🎧 Enjoy!\n———————————\n#podcast #podcasting #podcaster #growinguphaitian #haitian #haiti #haitianamerican #applepodcasts #iheartradio",
-          "date": "March 5, 2020",
-          "large": false,
-          "href": "https://www.instagram.com/reel/B9XOPh7p-vT/"
-        },
-        {
-          "image": {
-            "src": "/images/podcast-post-we-are-live.jpg",
-            "alt": "Screenshot of The Rooting Project by RADIKAL on Apple Podcasts, showing Season 1"
-          },
-          "caption": "And we’re LIVE!!! Check us out on @applepodcasts ! (link in bio)\n1. Subscribe\n2. Download our first episode with @nadegefleurimond.\n3. Come back and let us know what you thought in the comments.\nEnjoy! 🎧",
-          "date": "February 12, 2020",
-          "large": false,
-          "href": "https://www.instagram.com/p/B8eUToGJVNM/"
-        },
-        {
-          "image": {
-            "src": "/images/podcast-post-tree-quote.jpg",
-            "alt": "Quote over a mossy tree trunk: “A tree’s beauty lies in its branches, but its strength lies in its roots.” Matshona Dhliwayo"
-          },
-          "caption": "A tree’s beauty lies in its branches but its strength lies in its roots.\n—— Matshona Dhliwayo",
-          "date": "February 8, 2020",
-          "large": true,
-          "href": "https://www.instagram.com/p/B8Tux3kJRcf/"
-        },
-        {
-          "image": {
-            "src": "/images/podcast-post-whole-episode.jpg",
-            "alt": "The Rooting Project, a RADIKAL podcast: cover art with a sound wave, from a video clip"
-          },
-          "caption": "Click the link in our bio to listen to the whole episode with guest @nadegefleurimond 🎧",
-          "date": "February 13, 2020",
-          "large": false,
-          "href": "https://www.instagram.com/reel/B8hDrzPpEpq/"
-        },
-        {
-          "image": {
-            "src": "/images/podcast-post-commitment-to-excellence.jpg",
-            "alt": "Quote card: “…be committed enough to excellence… do the groundwork.” Nadege Fleurimond, #therootingproject"
-          },
-          "caption": "The commitment to excellence is 🔑",
-          "date": "February 8, 2020",
-          "large": false,
-          "href": "https://www.instagram.com/p/B8Tu4V0pWG3/"
-        },
-        {
-          "image": {
-            "src": "/images/podcast-post-discipline-is-key.jpg",
-            "alt": "Quote card: “discipline is key. passion and love alone will never get you there.” Nadege Fleurimond, #therootingproject"
-          },
-          "caption": "Passion and love are just not enough. Coach @nadegefleurimond tells it like it is on our upcoming podcast. Stay tuned.",
-          "date": "January 23, 2020",
-          "large": true,
-          "href": "https://www.instagram.com/p/B7qq3SmpWJj/"
-        },
-        {
-          "image": {
-            "src": "/images/podcast-post-a-radikal-podcast.jpg",
-            "alt": "The Rooting Project, a RADIKAL podcast: cover art with a brown root-shaped check mark"
-          },
-          "caption": "A podcast by @radikal.coop featuring entrepreneurs, activists and artist who are intentional about staying connected to their homeland. Hosted by @norajeannej. First episode drops this week.",
-          "date": "January 20, 2020",
-          "large": false,
-          "href": "https://www.instagram.com/p/B7jPucRpUDQ/"
-        },
-        {
-          "image": {
-            "src": "/images/podcast-post-first-guest.jpg",
-            "alt": "Portrait of the first guest, Nadege Fleurimond, in green sunglasses and a black top"
-          },
-          "caption": "Our very first guest: @nadegefleurimond, multi passionate entrepreneur extraordinaire!! So excited to load and share this episode full of gems and inspiration on @anchor.fm this week.",
-          "date": "January 12, 2020",
-          "large": false,
-          "href": "https://www.instagram.com/p/B7NBtbspX7w/"
-        },
-        {
-          "image": {
-            "src": "/images/podcast-post-solution-in-the-roots.jpg",
-            "alt": "The Rooting Project logo: a brown root-shaped check mark"
-          },
-          "caption": "The solution is in the roots.",
-          "date": "January 14, 2020",
-          "large": false,
-          "href": "https://www.instagram.com/p/B7TvQUXJqkz/"
-        },
-        {
-          "image": {
-            "src": "/images/podcast-post-logo.jpg",
-            "alt": "Hand-lettered The Rooting Project logo in two shades of brown"
-          },
-          "date": "January 1, 2020",
-          "large": false,
-          "href": "https://www.instagram.com/p/B6yJYMhAoyl/"
-        }
-      ],
-      "visiblePosts": 5,
-      "loadMoreLabel": "Load More"
+      "posts": []
     }
   ]
 }

@@ -50,7 +50,7 @@ export const linkSchema = z.object({
 });
 
 /** Background colour scheme of a section; maps to design tokens in `globals.css`. */
-export const toneSchema = z.enum(['cream', 'sage', 'mint', 'moss', 'forest']);
+export const toneSchema = z.enum(['cream', 'sage', 'mint', 'tan', 'moss', 'forest']);
 
 /**
  * A dropdown with a default value. Decap can send "" while the form field was never touched (the
@@ -70,7 +70,7 @@ const markdown = (max: number) =>
 const sectionBase = {
   /** Optional anchor id so other pages can link to `/page#anchor`. */
   anchor: opt(z.string().regex(/^[a-z0-9-]+$/, 'use lowercase letters, numbers and dashes')),
-  tone: chosen(['cream', 'sage', 'mint', 'moss', 'forest'], 'cream'),
+  tone: chosen(['cream', 'sage', 'mint', 'tan', 'moss', 'forest'], 'cream'),
 };
 
 export const heroSectionSchema = z.object({
@@ -79,11 +79,25 @@ export const heroSectionSchema = z.object({
   heading: trimmed(120),
   body: opt(markdown(1500)),
   image: opt(imageSchema),
+  presentation: chosen(['standard', 'cover', 'compact'], 'standard'),
+  button: opt(linkSchema),
+});
+
+export const productionStorySectionSchema = z.object({
+  type: z.literal('productionStory'),
+  ...sectionBase,
+  heading: trimmed(160),
+  lead: opt(trimmed(500)),
+  body: markdown(8000),
+  images: z.array(imageSchema).min(3).max(6),
+  button: opt(linkSchema),
 });
 
 export const textBlockSectionSchema = z.object({
   type: z.literal('textBlock'),
   ...sectionBase,
+  /** Large spaced letters or a word shown above the block (for example the MAPOU letters). */
+  display: opt(trimmed(60)),
   eyebrow: opt(trimmed(120)),
   heading: opt(trimmed(160)),
   subheading: opt(trimmed(200)),
@@ -112,7 +126,7 @@ export const featureGridSectionSchema = z.object({
   eyebrow: opt(trimmed(120)),
   heading: opt(trimmed(160)),
   intro: opt(markdown(3000)),
-  layout: chosen(['grid', 'stacked'], 'grid'),
+  layout: chosen(['grid', 'stacked', 'timeline'], 'grid'),
   columns: z.union([z.literal(2), z.literal(3), z.literal(4)]).default(3),
   items: z.array(featureItemSchema).min(1).max(24),
   button: opt(linkSchema),
@@ -226,6 +240,7 @@ export const videoSectionSchema = z.object({
 /** Every section type a page can contain. Add new types here (and in the registry and CMS). */
 export const sectionSchema = z.discriminatedUnion('type', [
   heroSectionSchema,
+  productionStorySectionSchema,
   textBlockSectionSchema,
   featureGridSectionSchema,
   callToActionSectionSchema,
@@ -273,6 +288,11 @@ export const socialLinkSchema = z.object({
   href: z.url({ protocol: /^https$/ }),
 });
 
+export const footerGroupSchema = z.object({
+  title: trimmed(60),
+  links: z.array(linkSchema).min(1).max(12),
+});
+
 export const siteSchema = z.object({
   name: trimmed(60),
   tagline: trimmed(200),
@@ -290,6 +310,7 @@ export const siteSchema = z.object({
   }),
   social: z.array(socialLinkSchema).max(8),
   footer: z.object({
+    groups: z.array(footerGroupSchema).max(6).default([]),
     legalLinks: z.array(linkSchema).max(8),
     copyright: trimmed(200),
   }),
@@ -310,6 +331,7 @@ export const siteSchema = z.object({
     /** Name of the Instagram icon in a post's full-size view (read by screen readers). */
     postLink: trimmed(60),
     breadcrumbHome: trimmed(30),
+    breadcrumbLabel: trimmed(40),
   }),
   notFound: z.object({
     title: trimmed(80),

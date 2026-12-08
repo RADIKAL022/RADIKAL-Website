@@ -8,30 +8,31 @@
 @theme {
   /* Colours */
   --color-*: initial;
-  --color-forest: #052812; /* deep green: primary text, dark sections */
-  --color-moss: #445d4a; /* hero background, buttons */
+  --color-forest: #445d4a; /* new-look forest: primary text and dark sections */
+  --color-moss: #445d4a; /* new-look primary green */
   --color-sage: #9db39f; /* light green bands */
-  --color-mint: #d4e9cf; /* pale green panels */
+  --color-mint: #eef0e1; /* soft green panels */
+  --color-tan: #e1e8da; /* warm sage background */
   --color-gold: #e9b949; /* accent: admin glow, CMS preview hover/pick outlines */
-  --color-cream: #fffaf1; /* page background */
+  --color-cream: #fcf8ec; /* new-look paper background */
   --color-white: #ffffff;
   --color-black: #000000;
   --color-transparent: transparent;
   --color-current: currentColor;
 
   /* Typography (variables set by next/font in src/lib/fonts.ts) */
-  --font-display: var(--font-fraunces), Georgia, 'Times New Roman', serif;
-  --font-sans: var(--font-nunito-sans), 'Helvetica Neue', Arial, sans-serif;
+  --font-display: var(--font-poppins), system-ui, sans-serif;
+  --font-sans: var(--font-poppins), system-ui, sans-serif;
 
   --text-eyebrow: 0.875rem;
   --text-eyebrow--letter-spacing: 0.12em;
-  --text-body: 1.0625rem;
+  --text-body: 1rem;
   --text-body--line-height: 1.7;
   --text-lead: 1.25rem;
   --text-lead--line-height: 1.6;
-  --text-h3: 1.5rem;
+  --text-h3: 1.5625rem;
   --text-h3--line-height: 1.25;
-  --text-h2: clamp(1.875rem, 1.4rem + 2vw, 3rem);
+  --text-h2: clamp(1.875rem, 1.5rem + 1vw, 2.5rem);
   --text-h2--line-height: 1.12;
   --text-h1: clamp(2.5rem, 1.6rem + 4vw, 4.75rem);
   --text-h1--line-height: 1.04;
@@ -41,10 +42,10 @@
   --text-statement--letter-spacing: -0.04em;
 
   /* Layout */
-  --container-content: 75rem;
+  --container-content: 82.5rem;
   --container-prose: 46rem;
   --radius-control: 0.125rem;
-  --radius-card: 0.375rem;
+  --radius-card: 0.125rem;
 
   /* Motion (a plain fade for visitors who ask for reduced motion, see below) */
   --animate-rise: rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -121,7 +122,7 @@
 
 @keyframes header-lift {
   to {
-    box-shadow: 0 6px 24px rgb(5 40 18 / 0.08);
+    box-shadow: 0 6px 24px rgb(68 93 74 / 0.08);
   }
 }
 
@@ -207,9 +208,7 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    font-weight: 300;
-    /* Fraunces "120pt" optical size: the thin, high-contrast cut of the old site. */
-    font-variation-settings: 'opsz' 120;
+    font-weight: 500;
     text-wrap: balance;
   }
 
@@ -279,6 +278,66 @@
 
 img[data-preview-picked] {
   outline-offset: -6px;
+}
+
+/* New-look Home opening image and production mosaic. */
+.hero-cover {
+  min-height: min(86vh, 820px);
+}
+
+.hero-cover__shade {
+  background: linear-gradient(180deg, rgb(24 29 24 / 0.42), rgb(24 29 24 / 0.76));
+}
+
+.hero-cover h1 {
+  font-size: clamp(2.625rem, 7.4vw, 6.75rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+.hero-cover .hero-cover__cta {
+  border: 1px solid var(--color-sage);
+  border-radius: 2px;
+  background-color: var(--color-sage);
+  color: var(--color-forest);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hero-cover .hero-cover__cta:hover {
+  border-color: var(--color-cream);
+  background-color: var(--color-cream);
+}
+
+.production-story__copy {
+  max-width: 46rem;
+}
+
+.production-story__mosaic {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  max-width: 48rem;
+  margin: 2.5rem auto 0;
+}
+
+@media (min-width: 768px) {
+  .production-story__copy {
+    width: 53%;
+  }
+
+  .production-story__mosaic {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 56%;
+    max-width: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / 0.25) 18%, #000 52%);
+  }
 }
 
 /* Reader view focuses on the article rather than the surrounding site navigation. */

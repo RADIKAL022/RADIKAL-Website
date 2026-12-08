@@ -1,0 +1,50 @@
+{
+  "title": "Resources",
+  "seo": {
+    "title": "Resources",
+    "description": "Explore RADIKAL’s information about its work, impact and frequently asked questions."
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "tone": "forest",
+      "heading": "Resources",
+      "body": "Learn about RADIKAL’s work, the communities it serves and the ideas behind its approach.",
+      "image": {
+        "src": "/images/limes-basket.jpg",
+        "alt": "Fresh limes gathered in a market basket"
+      },
+      "presentation": "compact"
+    },
+    {
+      "type": "featureGrid",
+      "tone": "cream",
+      "heading": "Explore",
+      "layout": "grid",
+      "columns": 3,
+      "items": [
+        {
+          "title": "Our Work",
+          "body": "See how RADIKAL connects women entrepreneurs, local producers and communities.",
+          "href": "/our-work"
+        },
+        {
+          "title": "Our Impact",
+          "body": "Read about RADIKAL’s mission, guiding principles and goals.",
+          "href": "/our-impact"
+        },
+        {
+          "title": "Frequently Asked Questions",
+          "body": "Find answers about RADIKAL’s work and the communities it serves.",
+          "href": "/faq"
+        }
+      ]
+    },
+    {
+      "type": "textBlock",
+      "tone": "sage",
+      "heading": "Reports and publications",
+      "body": "RADIKAL is preparing a curated list of reports and publications. This page will be updated as materials are confirmed."
+    }
+  ]
+}

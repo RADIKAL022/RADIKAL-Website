@@ -1,9 +1,12 @@
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { expect, test } from '@playwright/test';
 
 import { pageSchema } from '../src/lib/content/schemas';
+
+// These CMS tests share the local backend and content/pages filesystem.
+test.describe.configure({ mode: 'serial' });
 
 /**
  * The /admin flow against Decap's local backend (`npm run cms:server`), which reads and writes
@@ -115,7 +118,10 @@ test('editor can open every collection and a page with its sections', async ({ p
 
   await collections.getByRole('link', { name: 'Pages' }).click();
   // Every content page is listed as an entry.
-  await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(15);
+  const pageCount = readdirSync(path.join(process.cwd(), 'content', 'pages')).filter((name) =>
+    name.endsWith('.json'),
+  ).length;
+  await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(pageCount);
   await page
     .getByRole('main')
     .getByRole('link', { name: /^Home$/ })
@@ -123,7 +129,7 @@ test('editor can open every collection and a page with its sections', async ({ p
   await expect(page.getByText('Page sections (top to bottom)').first()).toBeVisible({
     timeout: 30_000,
   });
-  await expect(page.getByText('Welcome to RADIKAL').first()).toBeVisible();
+  await expect(page.getByText('Luxury products, RADIKAL-Y Produced').first()).toBeVisible();
 
   await page.goto('/admin#/collections/settings/entries/site');
   await expect(page.getByText('Main menu').first()).toBeVisible({ timeout: 30_000 });
@@ -223,9 +229,57 @@ test('live preview shows the real page, follows edits and opens a clicked sectio
   await expect(live.locator('h1')).toHaveText('Questions (live)');
 });
 
+test('Our Impact uses its new-look content in the embedded preview', async ({ page }) => {
+  await page.goto('/admin#/collections/pages/entries/our-impact');
+  await page.getByRole('button', { name: /login/i }).click();
+
+  const live = page
+    .locator('iframe')
+    .first()
+    .contentFrame()
+    .locator('iframe.rk-frame')
+    .contentFrame();
+  await expect(live.locator('h1')).toHaveText('Our Impact', { timeout: 30_000 });
+  await expect(live.getByRole('heading', { name: 'What Makes Us RADIKAL' })).toBeVisible();
+  await expect(live.getByRole('heading', { name: 'Our Goals' })).toBeVisible();
+});
+
+test('About uses the same new-look content in the embedded preview', async ({ page }) => {
+  await page.goto('/admin#/collections/pages/entries/about');
+  await page.getByRole('button', { name: /login/i }).click();
+
+  const live = page
+    .locator('iframe')
+    .first()
+    .contentFrame()
+    .locator('iframe.rk-frame')
+    .contentFrame();
+  await expect(live.locator('h1')).toHaveText('About Us', { timeout: 30_000 });
+  await expect(live.getByRole('heading', { name: 'Our History' })).toBeVisible();
+  await expect(live.getByRole('heading', { name: 'Mission, Vision & Values' })).toBeVisible();
+  await expect(live.getByRole('heading', { name: 'Our Values' })).toBeVisible();
+  await expect(live.getByRole('heading', { name: 'MAPOU' })).toBeVisible();
+  await expect(live.getByText(/women street vendors, or Madan Sara/)).toBeVisible();
+});
+
+test('Our Voice preview carries the moved podcast feed', async ({ page }) => {
+  await page.goto('/admin#/collections/pages/entries/our-voice');
+  await page.getByRole('button', { name: /login/i }).click();
+
+  const live = page
+    .locator('iframe')
+    .first()
+    .contentFrame()
+    .locator('iframe.rk-frame')
+    .contentFrame();
+  await expect(live.locator('h1')).toHaveText('Our Voice', { timeout: 30_000 });
+  await expect(live.getByRole('heading', { name: 'Our Podcast' })).toBeVisible();
+  await expect(live.getByRole('button', { name: 'Load More' })).toBeVisible();
+});
+
 test('Reading mode shows a simplified article inside the preview pane', async ({ page }) => {
   await page.setViewportSize({ width: 720, height: 820 });
-  await page.goto('/admin#/collections/pages/entries/home');
+  await page.goto('/admin#/collections/pages/entries/our-voice');
   await page.getByRole('button', { name: /login/i }).click();
 
   const preview = page.frameLocator('#preview-pane');
@@ -244,14 +298,13 @@ test('Reading mode shows a simplified article inside the preview pane', async ({
   await expect(modeButton).toHaveAttribute('aria-pressed', 'true');
   await expect(formPane).toBeVisible();
   await expect(resizer).toBeVisible();
-  const article = livePage.getByRole('article');
-  await expect(article).toBeVisible();
-  await expect(article.getByRole('heading', { level: 1 })).toHaveText('Welcome to RADIKAL');
-  await expect(article.getByRole('heading', { name: 'Our Podcast' })).toBeVisible();
-  await expect(article.locator('a[href^="https://podcasts.apple.com"]')).toHaveCSS(
-    'word-break',
-    'break-all',
-  );
+  const readerArticle = livePage.getByRole('article', { name: 'Our Voice' });
+  await expect(readerArticle).toBeVisible();
+  await expect(readerArticle.getByRole('heading', { level: 1 })).toHaveText('Our Voice');
+  await expect(readerArticle.getByRole('heading', { name: 'Our Podcast' })).toBeVisible();
+  const podcastLink = readerArticle.locator('a[href^="https://podcasts.apple.com"]');
+  await expect(podcastLink).toBeVisible();
+  await expect(podcastLink).toHaveCSS('word-break', 'break-all');
   await expect(livePage.locator('body > header')).toBeHidden();
   await expect(livePage.locator('body > footer')).toBeHidden();
   const horizontalOverflow = await livePage.locator('body').evaluate((body) => {
@@ -265,7 +318,7 @@ test('Reading mode shows a simplified article inside the preview pane', async ({
 
   await modeButton.click();
   await expect(modeButton).toHaveAttribute('aria-pressed', 'false');
-  await expect(article).toHaveCount(0);
+  await expect(readerArticle).toHaveCount(0);
   await expect(livePage.locator('body > header')).toBeVisible();
   await expect(livePage.locator('body > footer')).toBeVisible();
   await expect(formPane).toBeVisible();

@@ -1,0 +1,30 @@
+{
+  "title": "Careers",
+  "seo": {
+    "title": "Careers at RADIKAL",
+    "description": "Contact RADIKAL about career and fellowship opportunities."
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "tone": "forest",
+      "heading": "Careers",
+      "body": "Bring your skills and ideas to work that supports women entrepreneurs and resilient communities.",
+      "image": {
+        "src": "/images/vendor-yellow-portrait.jpg",
+        "alt": "A woman vendor at her market stall"
+      },
+      "presentation": "compact"
+    },
+    {
+      "type": "textBlock",
+      "tone": "cream",
+      "heading": "Opportunities",
+      "body": "Current roles and fellowship openings are not listed yet. For career inquiries, contact RADIKAL directly.",
+      "button": {
+        "label": "Contact Us",
+        "href": "/contact"
+      }
+    }
+  ]
+}

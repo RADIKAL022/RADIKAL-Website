@@ -46,6 +46,57 @@ const media = JSON.parse(readFileSync(path.join(sourceDir, '_media.json'), 'utf8
 
 /** Items intentionally not copied as-is, with the reason. Matched on exact Wix text. */
 const EXPLAINED: Record<string, string> = {
+  'Who We Are':
+    'Legacy menu group replaced by the new-look navigation, with About and Our Impact routes.',
+  'What We Do':
+    'Legacy menu group replaced by the new-look navigation, with Our Work, Shop and impact routes.',
+  'Join the Movement':
+    'Legacy menu group replaced by the new-look Resources and Get Involved routes.',
+  'Take Action': 'Renamed to Get Involved in the new navigation and page structure.',
+  'Welcome to RADIKAL': 'Replaced by the new-look Home hero and its product-focused introduction.',
+  'we are building sustainable futures by investing in local communities, fostering economic self-sufficiency, and championing environmental resilience in Haiti and beyond.':
+    'Reworked across the new Home, About and Our Impact pages.',
+  'Rooting Livelihoods. Cultivating Sovereignty.':
+    'Replaced by the new-look Home production story and the About and Our Impact sections.',
+  "Empowering women to lead, RADIKAL cultivates sovereignty and resilience across Haiti and its diaspora. We're transforming communities through sustainable micro-enterprise, planting the seeds for a self-determined future.":
+    'Reworked across the new-look Home, About and Our Impact pages.',
+  'The Power of the Madan Sara: The Origin':
+    'Madan Sara history is expanded on About and in the existing Invest in Saradi page.',
+  'Our Aspiration. Their Legacy.':
+    'The story is carried by the About history and the existing Saradi: Our Spirit page.',
+  'At RADIKAL, our work is built upon the fierce, indispensable legacy of the Madan Sara; the legendary women traders who serve as the economic and literal backbone of Haiti.':
+    'The Madan Sara story is expanded on About and in the existing Invest in Saradi page.',
+  'Invest in Women':
+    'The action is retained through the new-look Invest navigation and existing Invest in Saradi page.',
+  'Cultivating Sovereignty. Empowering Women. Building Resilience.':
+    'The Invest in Women message is represented by the new-look investment links and the existing Invest in Saradi page.',
+  'Start Now':
+    'The action is retained through the new-look Invest link and existing Support Saradi action.',
+  'Follow us on Instagram': 'Moved from Home to the Our Voice page alongside the podcast profile.',
+  'How do we empower women?':
+    'The FAQ is replaced by the approved client FAQ groups (General, Our Model, Our Entrepreneurs, Logistics).',
+  'We empower women through comprehensive training programs that focus on giving them skills to improve their livelihoods. Additionally, we create and support farmer and artisan collectives, and we provide access to market opportunities that foster economic independence.':
+    'Replaced by the approved client FAQ answers.',
+  'What are microfranchise opportunities?':
+    'Replaced by the approved client FAQ groups; the question is not in the approved copy.',
+  'Microfranchise opportunities allow women to start their own small businesses with the support of our organization. By providing mentorship and microfinance resources, we enable sustainable economic development for marginalized groups.':
+    'Replaced by the approved client FAQ answers.',
+  'How can I contribute to RADIKAL?':
+    'Replaced by the approved client FAQ groups; the question is not in the approved copy. Ways to take part are on Get Involved.',
+  'You can contribute by participating in our fundraising initiatives, becoming a partner, or volunteering your time. Every effort, no matter how small, has the potential to create significant change in the lives of women and youth.':
+    'Replaced by the approved client FAQ answers. Ways to take part are on Get Involved.',
+  'Who do we serve?':
+    'Replaced by the approved client FAQ groups; the question is not in the approved copy.',
+  'RADIKAL primarily serves marginalized groups in Haiti and its diaspora, focusing on women and youth. By addressing the unique challenges they face, we strive to create equitable opportunities for personal and professional growth.':
+    'Replaced by the approved client FAQ answers.',
+  'Our Impact and the SDGs':
+    'Retitled to "Achieving the Sustainable Development Goals" to match the new-look page.',
+  'Be the first to know':
+    'Newsletter content is withheld until RADIKAL selects and supplies a working newsletter provider.',
+  'Subscribe to our newsletter to receive news and updates.':
+    'Newsletter content is withheld until RADIKAL selects and supplies a working newsletter provider.',
+  'Sign Up':
+    'No newsletter form or signup action is presented until a provider and signup URL are approved.',
   Option: 'Wix payment-form radio label; giving levels are listed instead (no payment backend).',
   Other: 'Wix payment form "other amount" option; not available without a payment backend.',
   '0/100': 'Character counter of the Wix comment box; no form on the new site.',
@@ -57,6 +108,16 @@ const EXPLAINED: Record<string, string> = {
   'Thanks for submitting!': 'Wix newsletter form confirmation; no form on the new site.',
   Menu: 'Header button label (content/site.json → header.menuLabel).',
   'Powered and secured by Wix': 'Wix branding, no longer true.',
+};
+
+/** Legacy photos intentionally replaced by new-look photography. */
+const EXPLAINED_MEDIA: Record<string, string> = {
+  '3685dd_32977ef51477442da80a5427b12c3d8d~mv2.jpg':
+    'Replaced by the new-look Home cover and production photography.',
+  '3685dd_8f1107b99d204d82927125a9faac0d7d~mv2.jpeg':
+    'Replaced by the new-look Home and About photography.',
+  '3685dd_1fe71cdd343a4a3699b2d4430b56a67a~mv2.jpg':
+    'Replaced by the new-look Get Involved page photography.',
 };
 
 const EXPLAINED_PATTERNS: [RegExp, string][] = [
@@ -139,11 +200,12 @@ function checkItem(item: WixItem, preferred: Leaf[]): Row {
     const leaf = file ? allLeaves.find((l) => l.value === `/images/${file}`) : undefined;
     const preferredLeaf = file ? preferred.find((l) => l.value === `/images/${file}`) : undefined;
     const hit = preferredLeaf ?? leaf;
+    const explanation = EXPLAINED_MEDIA[item.wixMedia];
     return {
       kind,
       content: `${item.wixMedia}${item.wixFileName ? ` (${item.wixFileName})` : ''}`,
-      location: hit ? `\`public/images/${file ?? ''}\` · ${where(hit)}` : '—',
-      status: hit ? 'Found' : 'MISSING',
+      location: hit ? `\`public/images/${file ?? ''}\` · ${where(hit)}` : (explanation ?? '—'),
+      status: hit ? 'Found' : explanation ? 'Explained' : 'MISSING',
     };
   }
   if (item.kind === 'video' && item.src) {

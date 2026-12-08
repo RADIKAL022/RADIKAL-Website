@@ -246,6 +246,26 @@ function siteFields(): CmsField[] {
       collapsed: true,
       fields: [
         {
+          name: 'groups',
+          label: 'Link columns',
+          label_singular: 'column',
+          widget: 'list',
+          summary: '{{fields.title}}',
+          max: 6,
+          fields: [
+            stringField('title', 'Column heading', { max: 60 }),
+            {
+              name: 'links',
+              label: 'Links',
+              label_singular: 'link',
+              widget: 'list',
+              summary: '{{fields.label}}',
+              max: 12,
+              fields: linkField('link', 'Link').fields,
+            },
+          ],
+        },
+        {
           name: 'legalLinks',
           label: 'Legal links',
           label_singular: 'link',
@@ -285,6 +305,7 @@ function siteFields(): CmsField[] {
         stringField('galleryNext', 'Gallery: next button', { max: 30 }),
         stringField('postLink', 'Posts: name of the Instagram link', { max: 60 }),
         stringField('breadcrumbHome', 'Name of the home page in breadcrumbs', { max: 30 }),
+        stringField('breadcrumbLabel', 'Breadcrumb label (read by screen readers)', { max: 40 }),
       ],
     },
     {

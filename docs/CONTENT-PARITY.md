@@ -14,20 +14,20 @@ split over several lines (e.g. the home introduction) are one paragraph in the n
 |---|---|---|---|---|
 | 1 | image | 3685dd_bea7e75cbd894bc7b437fe94fa70cc82~mv2.png | `public/images/radikal-logo.png` · `content/site.json` → `logo.src` | Found |
 | 2 | button | Menu | `content/site.json` → `header.menuLabel` | Found |
-| 3 | link | Invest | `content/site.json` → `header.button.label` · link: `/investinsaradi` → `/invest-in-saradi` | Found |
-| 4 | menu-group | Who We Are | `content/site.json` → `menu[0].label` | Found |
-| 5 | link | Our Story | `content/site.json` → `menu[0].children[0].label` · link: `/our-story` → `/our-story` | Found |
-| 6 | link | Our Values | `content/site.json` → `menu[0].children[1].label` · link: `/our-values` → `/our-values` | Found |
-| 7 | menu-group | What We Do | `content/site.json` → `menu[1].label` | Found |
-| 8 | link | Our Solutions | `content/site.json` → `menu[1].children[0].label` · link: `/s-projects-side-by-side` → `/our-solutions` | Found |
-| 9 | link | Our Impact | `content/site.json` → `menu[1].children[1].label` · link: `/our-impact` → `/our-impact` | Found |
-| 10 | link | Invest in Saradi | `content/site.json` → `menu[2].label` · link: `/investinsaradi` → `/invest-in-saradi` | Found |
-| 11 | link | Our Initiatives | `content/site.json` → `menu[3].label` · link: `/projects-6` → `/our-initiatives` | Found |
-| 12 | link | Hurricane Melissa Relief | `content/site.json` → `menu[3].children[0].label` · link: `/melissahurricanerelief` → `/hurricane-melissa-relief` | Found |
-| 13 | link | Fund Our Initiatives | `content/site.json` → `menu[3].children[1].label` · link: `/fundourinitiatives` → `/fund-our-initiatives` | Found |
-| 14 | menu-group | Join the Movement | `content/site.json` → `menu[4].label` | Found |
-| 15 | link | Take Action | `content/site.json` → `menu[4].children[0].label` · link: `/get-involved` → `/get-involved` | Found |
-| 16 | link | FAQ | `content/site.json` → `menu[5].label` · link: `/faq` → `/faq` | Found |
+| 3 | link | Invest | `content/site.json` → `menu[2].children[4].label` · link: `/investinsaradi` → `/invest-in-saradi` | Found |
+| 4 | menu-group | Who We Are | Legacy menu group replaced by the new-look navigation, with About and Our Impact routes. | Explained |
+| 5 | link | Our Story | `content/pages/our-story.json` → `title` · link: `/our-story` → `/our-story` (target set per section) | Found |
+| 6 | link | Our Values | `content/pages/about.json` → `sections[3].heading` · link: `/our-values` → `/our-values` (target set per section) | Found |
+| 7 | menu-group | What We Do | Legacy menu group replaced by the new-look navigation, with Our Work, Shop and impact routes. | Explained |
+| 8 | link | Our Solutions | `content/pages/our-solutions.json` → `title` · link: `/s-projects-side-by-side` → `/our-solutions` (target set per section) | Found |
+| 9 | link | Our Impact | `content/site.json` → `menu[2].label` · link: `/our-impact` → `/our-impact` | Found |
+| 10 | link | Invest in Saradi | `content/pages/invest-in-saradi.json` → `title` · link: `/investinsaradi` → `/invest-in-saradi` | Found |
+| 11 | link | Our Initiatives | `content/pages/our-initiatives.json` → `title` · link: `/projects-6` → `/our-initiatives` (target set per section) | Found |
+| 12 | link | Hurricane Melissa Relief | `content/pages/hurricane-melissa-relief.json` → `title` · link: `/melissahurricanerelief` → `/hurricane-melissa-relief` (target set per section) | Found |
+| 13 | link | Fund Our Initiatives | `content/pages/fund-our-initiatives.json` → `title` · link: `/fundourinitiatives` → `/fund-our-initiatives` (target set per section) | Found |
+| 14 | menu-group | Join the Movement | Legacy menu group replaced by the new-look Resources and Get Involved routes. | Explained |
+| 15 | link | Take Action | Renamed to Get Involved in the new navigation and page structure. | Explained |
+| 16 | link | FAQ | `content/site.json` → `menu[4].children[0].label` · link: `/faq` → `/faq` | Found |
 | 17 | paragraph | 877-723-4525 | `content/site.json` → `contact.phone` | Found |
 | 18 | link | info@radikal.co | `content/site.json` → `contact.email` · link fixed: Wix pointed to `mailto:info@mysite.com` (template error); now `mailto:<contact.email>` | Found |
 | 19 | paragraph | Haiti | `content/site.json` → `contact.location` | Found |
@@ -38,7 +38,7 @@ split over several lines (e.g. the home introduction) are one paragraph in the n
 | 24 | link | Privacy Policy | `content/site.json` → `footer.legalLinks[0].label` · link: `/blank` → `/privacy-policy` | Found |
 | 25 | link | Accessibility Statement | `content/site.json` → `footer.legalLinks[1].label` · link: `/blank-1` → `/accessibility-statement` | Found |
 | 26 | link | Terms & Conditions | `content/site.json` → `footer.legalLinks[2].label` · link: `/blank-2` → `/terms-and-conditions` | Found |
-| 27 | link | Refund Policy | `content/site.json` → `footer.legalLinks[3].label` · link: `/blank-3` → `/refund-policy` | Found |
+| 27 | link | Refund Policy | `content/site.json` → `footer.groups[0].links[2].label` · link: `/blank-3` → `/refund-policy` | Found |
 | 28 | paragraph | © 2035 by radikal.co. Powered and secured by Wix | `content/site.json` → `footer.copyright` ("Powered and secured by Wix" removed) | Explained |
 | 29 | link | Skip to Main Content | `content/site.json` → `ui.skipLink` | Found |
 
@@ -50,27 +50,27 @@ split over several lines (e.g. the home introduction) are one paragraph in the n
 
 | # | Wix element | Wix content | New location | Status |
 |---|---|---|---|---|
-| 1 | h1 | Welcome to RADIKAL | `content/pages/home.json` → `sections[0].heading` | Found |
-| 2 | paragraph | a pioneering social enterprise at the | `content/pages/home.json` → `sections[0].body` | Found |
-| 3 | paragraph | intersection of technology, food systems, and | `content/pages/home.json` → `sections[0].body` | Found |
-| 4 | paragraph | community empowerment. | `content/pages/home.json` → `sections[0].body` | Found |
-| 5 | paragraph | we are building sustainable futures by investing in local communities, fostering economic self-sufficiency,… | `content/pages/home.json` → `sections[0].body` | Found |
-| 6 | image | 3685dd_32977ef51477442da80a5427b12c3d8d~mv2.jpg | `public/images/home-street-food-vendor.jpg` · `content/pages/home.json` → `sections[0].image.src` | Found |
-| 7 | h2 | Rooting Livelihoods. Cultivating Sovereignty. | `content/pages/home.json` → `sections[1].heading` | Found |
-| 8 | paragraph | Empowering women to lead, RADIKAL cultivates sovereignty and resilience across Haiti and its diaspora. We'r… | `content/pages/home.json` → `sections[1].body` | Found |
-| 9 | h2 | The Power of the Madan Sara: The Origin | `content/pages/home.json` → `sections[2].heading` | Found |
-| 10 | image | 3685dd_fa274908553649429648f83c9753c832~mv2.png | `public/images/madan-sara-bird.png` · `content/pages/home.json` → `sections[2].image.src` | Found |
-| 11 | h2 | Our Aspiration. Their Legacy. | `content/pages/home.json` → `sections[3].heading` | Found |
-| 12 | paragraph | At RADIKAL, our work is built upon the fierce, indispensable legacy of the Madan Sara; the legendary women … | `content/pages/home.json` → `sections[3].body` | Found |
+| 1 | h1 | Welcome to RADIKAL | Replaced by the new-look Home hero and its product-focused introduction. | Explained |
+| 2 | paragraph | a pioneering social enterprise at the | `content/site.json` → `tagline` | Found |
+| 3 | paragraph | intersection of technology, food systems, and | `content/site.json` → `tagline` | Found |
+| 4 | paragraph | community empowerment. | `content/site.json` → `tagline` | Found |
+| 5 | paragraph | we are building sustainable futures by investing in local communities, fostering economic self-sufficiency,… | Reworked across the new Home, About and Our Impact pages. | Explained |
+| 6 | image | 3685dd_32977ef51477442da80a5427b12c3d8d~mv2.jpg | Replaced by the new-look Home cover and production photography. | Explained |
+| 7 | h2 | Rooting Livelihoods. Cultivating Sovereignty. | Replaced by the new-look Home production story and the About and Our Impact sections. | Explained |
+| 8 | paragraph | Empowering women to lead, RADIKAL cultivates sovereignty and resilience across Haiti and its diaspora. We'r… | Reworked across the new-look Home, About and Our Impact pages. | Explained |
+| 9 | h2 | The Power of the Madan Sara: The Origin | Madan Sara history is expanded on About and in the existing Invest in Saradi page. | Explained |
+| 10 | image | 3685dd_fa274908553649429648f83c9753c832~mv2.png | `public/images/madan-sara-bird.png` · `content/pages/invest-in-saradi.json` → `sections[0].image.src` | Found |
+| 11 | h2 | Our Aspiration. Their Legacy. | The story is carried by the About history and the existing Saradi: Our Spirit page. | Explained |
+| 12 | paragraph | At RADIKAL, our work is built upon the fierce, indispensable legacy of the Madan Sara; the legendary women … | The Madan Sara story is expanded on About and in the existing Invest in Saradi page. | Explained |
 | 13 | link | Learn More | `content/pages/home.json` → `sections[3].button.label` · link: `/investinsaradi` → `/invest-in-saradi` | Found |
-| 14 | image | 3685dd_8f1107b99d204d82927125a9faac0d7d~mv2.jpeg | `public/images/home-our-aspiration.jpg` · `content/pages/home.json` → `sections[4].image.src` | Found |
-| 15 | h1 | Invest in Women | `content/pages/home.json` → `sections[4].heading` | Found |
-| 16 | paragraph | Cultivating Sovereignty. Empowering Women. Building Resilience. | `content/pages/home.json` → `sections[4].body` | Found |
-| 17 | link | Start Now | `content/pages/home.json` → `sections[4].button.label` · link: `/investinsaradi` → `/invest-in-saradi` | Found |
-| 18 | h2 | Follow us on Instagram | `content/pages/home.json` → `sections[5].heading` | Found |
-| 19 | link | @radikal.coop | `content/pages/home.json` → `sections[5].links[0].label` · link: `https://www.instagram.com/radikal.coop` → `https://www.instagram.com/radikal.coop` | Found |
+| 14 | image | 3685dd_8f1107b99d204d82927125a9faac0d7d~mv2.jpeg | Replaced by the new-look Home and About photography. | Explained |
+| 15 | h1 | Invest in Women | The action is retained through the new-look Invest navigation and existing Invest in Saradi page. | Explained |
+| 16 | paragraph | Cultivating Sovereignty. Empowering Women. Building Resilience. | The Invest in Women message is represented by the new-look investment links and the existing Invest in Saradi page. | Explained |
+| 17 | link | Start Now | The action is retained through the new-look Invest link and existing Support Saradi action. | Explained |
+| 18 | h2 | Follow us on Instagram | Moved from Home to the Our Voice page alongside the podcast profile. | Explained |
+| 19 | link | @radikal.coop | `content/pages/our-voice.json` → `sections[1].description` · link: `https://www.instagram.com/radikal.coop` → `https://www.instagram.com/radikal.coop` | Found |
 | 20 | button | Load more | Button of the embedded Instagram feed; replaced by a link to the profile. | Explained |
-| 21 | h2 | Our Podcast | `content/pages/home.json` → `sections[6].heading` | Found |
+| 21 | h2 | Our Podcast | `content/pages/our-voice.json` → `sections[1].heading` | Found |
 | 22 | embed | Instagram Feed | Replaced by a "socialProfile" section: profile, links and (for the podcast) a static copy of the posts; no third-party script. | Explained |
 
 ## Invest in Saradi
@@ -220,21 +220,21 @@ split over several lines (e.g. the home introduction) are one paragraph in the n
 
 | # | Wix element | Wix content | New location | Status |
 |---|---|---|---|---|
-| 1 | h2 | Our Approach | `content/pages/our-impact.json` → `sections[0].heading` | Found |
-| 2 | paragraph | We don't just talk about change—we cultivate it! Our approach commits to integrating community-driven initi… | `content/pages/our-impact.json` → `sections[0].intro` | Found |
-| 3 | h3 | Training | `content/pages/our-impact.json` → `sections[0].items[0].title` | Found |
-| 4 | paragraph | Skill Enhancement | `content/pages/our-impact.json` → `sections[0].items[0].subtitle` | Found |
-| 5 | paragraph | We equip farmers with climate-smart practices and sustainable techniques that dramatically boost crop yield… | `content/pages/our-impact.json` → `sections[0].items[0].body` | Found |
-| 6 | h3 | Cooperatives | `content/pages/our-impact.json` → `sections[0].items[1].title` | Found |
-| 7 | paragraph | Community Building | `content/pages/our-impact.json` → `sections[0].items[1].subtitle` | Found |
-| 8 | paragraph | Our collaborative networks unite local farmers and craftspeople, breaking down barriers to market access an… | `content/pages/our-impact.json` → `sections[0].items[1].body` | Found |
-| 9 | h3 | Microfinance | `content/pages/our-impact.json` → `sections[0].items[2].title` | Found |
-| 10 | paragraph | Financial Support | `content/pages/our-impact.json` → `sections[0].items[2].subtitle` | Found |
-| 11 | paragraph | Our targeted microfinance programs provide Saradi with the essential capital and resources needed to launch… | `content/pages/our-impact.json` → `sections[0].items[2].body` | Found |
-| 12 | h2 | Our Impact and the SDGs | `content/pages/our-impact.json` → `sections[1].heading` | Found |
-| 13 | paragraph | Our impact is directly aligned with several critical UN Sustainable Development Goals (SDGs), notably with … | `content/pages/our-impact.json` → `sections[1].body` | Found |
-| 14 | link | Support Us | `content/pages/our-impact.json` → `sections[1].button.label` · link: `/investinsaradi` → `/invest-in-saradi` | Found |
-| 15 | image | 3685dd_174bb3be698c460dbb654763a1562111~mv2.png | `public/images/our-impact.png` · `content/pages/our-impact.json` → `sections[1].image.src` | Found |
+| 1 | h2 | Our Approach | `content/pages/our-impact.json` → `sections[3].heading` | Found |
+| 2 | paragraph | We don't just talk about change—we cultivate it! Our approach commits to integrating community-driven initi… | `content/pages/our-impact.json` → `sections[3].intro` | Found |
+| 3 | h3 | Training | `content/pages/our-impact.json` → `sections[3].items[0].title` | Found |
+| 4 | paragraph | Skill Enhancement | `content/pages/our-impact.json` → `sections[3].items[0].subtitle` | Found |
+| 5 | paragraph | We equip farmers with climate-smart practices and sustainable techniques that dramatically boost crop yield… | `content/pages/our-impact.json` → `sections[3].items[0].body` | Found |
+| 6 | h3 | Cooperatives | `content/pages/our-impact.json` → `sections[3].items[1].title` | Found |
+| 7 | paragraph | Community Building | `content/pages/our-impact.json` → `sections[3].items[1].subtitle` | Found |
+| 8 | paragraph | Our collaborative networks unite local farmers and craftspeople, breaking down barriers to market access an… | `content/pages/our-impact.json` → `sections[3].items[1].body` | Found |
+| 9 | h3 | Microfinance | `content/pages/our-impact.json` → `sections[3].items[2].title` | Found |
+| 10 | paragraph | Financial Support | `content/pages/our-impact.json` → `sections[3].items[2].subtitle` | Found |
+| 11 | paragraph | Our targeted microfinance programs provide Saradi with the essential capital and resources needed to launch… | `content/pages/our-impact.json` → `sections[3].items[2].body` | Found |
+| 12 | h2 | Our Impact and the SDGs | Retitled to "Achieving the Sustainable Development Goals" to match the new-look page. | Explained |
+| 13 | paragraph | Our impact is directly aligned with several critical UN Sustainable Development Goals (SDGs), notably with … | `content/pages/our-impact.json` → `sections[8].body` | Found |
+| 14 | link | Support Us | `content/pages/our-impact.json` → `sections[8].button.label` · link: `/investinsaradi` → `/invest-in-saradi` | Found |
+| 15 | image | 3685dd_174bb3be698c460dbb654763a1562111~mv2.png | `public/images/our-impact.png` · `content/pages/our-impact.json` → `sections[8].image.src` | Found |
 
 ## Our Initiatives
 
@@ -443,14 +443,14 @@ split over several lines (e.g. the home introduction) are one paragraph in the n
 
 | # | Wix element | Wix content | New location | Status |
 |---|---|---|---|---|
-| 1 | image | 3685dd_1fe71cdd343a4a3699b2d4430b56a67a~mv2.jpg | `public/images/take-action.jpg` · `content/pages/get-involved.json` → `sections[0].image.src` | Found |
-| 2 | h2 | Be the first to know | `content/pages/get-involved.json` → `sections[0].heading` | Found |
-| 3 | paragraph | Subscribe to our newsletter to receive news and updates. | `content/pages/get-involved.json` → `sections[0].body` | Found |
+| 1 | image | 3685dd_1fe71cdd343a4a3699b2d4430b56a67a~mv2.jpg | Replaced by the new-look Get Involved page photography. | Explained |
+| 2 | h2 | Be the first to know | Newsletter content is withheld until RADIKAL selects and supplies a working newsletter provider. | Explained |
+| 3 | paragraph | Subscribe to our newsletter to receive news and updates. | Newsletter content is withheld until RADIKAL selects and supplies a working newsletter provider. | Explained |
 | 4 | form-label | Enter your email here | Wix newsletter form field; replaced by the "Sign Up" button (email link) until a newsletter provider is chosen. | Explained |
 | 5 | form-input | email | Wix form control; the new site has no forms (see "Needs the owner"). | Explained |
-| 6 | button | Sign Up | `content/pages/get-involved.json` → `sections[0].button.label` | Found |
+| 6 | button | Sign Up | No newsletter form or signup action is presented until a provider and signup URL are approved. | Explained |
 | 7 | paragraph | Thanks for submitting! | Wix newsletter form confirmation; no form on the new site. | Explained |
-| 8 | h2 | Podcast | `content/pages/get-involved.json` → `sections[1].heading` | Found |
+| 8 | h2 | Podcast | `content/pages/our-voice.json` → `sections[1].heading` | Found |
 | 9 | embed | Instagram Feed | Replaced by a "socialProfile" section: profile, links and (for the podcast) a static copy of the posts; no third-party script. | Explained |
 
 ## FAQ
@@ -464,14 +464,14 @@ split over several lines (e.g. the home introduction) are one paragraph in the n
 | 1 | h1 | Questions | `content/pages/faq.json` → `sections[0].heading` | Found |
 | 2 | paragraph | At RADIKAL, we understand that you may have questions about our mission and impact. Here, we provide answer… | `content/pages/faq.json` → `sections[0].intro` | Found |
 | 3 | paragraph | We Can Help | `content/pages/faq.json` → `sections[0].subheading` | Found |
-| 4 | h2 | How do we empower women? | `content/pages/faq.json` → `sections[0].items[0].question` | Found |
-| 5 | paragraph | We empower women through comprehensive training programs that focus on giving them skills to improve their … | `content/pages/faq.json` → `sections[0].items[0].answer` | Found |
-| 6 | h2 | What are microfranchise opportunities? | `content/pages/faq.json` → `sections[0].items[1].question` | Found |
-| 7 | paragraph | Microfranchise opportunities allow women to start their own small businesses with the support of our organi… | `content/pages/faq.json` → `sections[0].items[1].answer` | Found |
-| 8 | h2 | How can I contribute to RADIKAL? | `content/pages/faq.json` → `sections[0].items[2].question` | Found |
-| 9 | paragraph | You can contribute by participating in our fundraising initiatives, becoming a partner, or volunteering you… | `content/pages/faq.json` → `sections[0].items[2].answer` | Found |
-| 10 | h2 | Who do we serve? | `content/pages/faq.json` → `sections[0].items[3].question` | Found |
-| 11 | paragraph | RADIKAL primarily serves marginalized groups in Haiti and its diaspora, focusing on women and youth. By add… | `content/pages/faq.json` → `sections[0].items[3].answer` | Found |
+| 4 | h2 | How do we empower women? | The FAQ is replaced by the approved client FAQ groups (General, Our Model, Our Entrepreneurs, Logistics). | Explained |
+| 5 | paragraph | We empower women through comprehensive training programs that focus on giving them skills to improve their … | Replaced by the approved client FAQ answers. | Explained |
+| 6 | h2 | What are microfranchise opportunities? | Replaced by the approved client FAQ groups; the question is not in the approved copy. | Explained |
+| 7 | paragraph | Microfranchise opportunities allow women to start their own small businesses with the support of our organi… | Replaced by the approved client FAQ answers. | Explained |
+| 8 | h2 | How can I contribute to RADIKAL? | Replaced by the approved client FAQ groups; the question is not in the approved copy. Ways to take part are on Get Involved. | Explained |
+| 9 | paragraph | You can contribute by participating in our fundraising initiatives, becoming a partner, or volunteering you… | Replaced by the approved client FAQ answers. Ways to take part are on Get Involved. | Explained |
+| 10 | h2 | Who do we serve? | Replaced by the approved client FAQ groups; the question is not in the approved copy. | Explained |
+| 11 | paragraph | RADIKAL primarily serves marginalized groups in Haiti and its diaspora, focusing on women and youth. By add… | Replaced by the approved client FAQ answers. | Explained |
 
 ## Privacy Policy
 

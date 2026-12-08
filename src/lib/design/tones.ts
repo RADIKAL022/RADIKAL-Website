@@ -25,6 +25,12 @@ export const TONES: Readonly<Record<Tone, ToneClasses>> = {
     muted: 'text-moss',
     link: 'text-forest underline decoration-1 underline-offset-4',
   },
+  tan: {
+    section: 'bg-tan text-forest',
+    button: 'bg-moss text-cream hover:bg-forest',
+    muted: 'text-moss',
+    link: 'text-forest underline decoration-1 underline-offset-4',
+  },
   sage: {
     section: 'bg-sage text-forest',
     button: 'bg-moss text-cream hover:bg-forest',

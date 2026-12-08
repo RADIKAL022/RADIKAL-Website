@@ -36,6 +36,23 @@ function ReaderSection({ section, level }: { section: Section; level: 1 | 2 }) {
           <ReaderHeading level={level}>{section.heading}</ReaderHeading>
           {section.body ? <ReaderMarkdown source={section.body} /> : null}
           {section.image ? <ImageDescription text={section.image.alt} /> : null}
+          {section.button ? <ReaderLink link={section.button} /> : null}
+        </ReaderSectionShell>
+      );
+    case 'productionStory':
+      return (
+        <ReaderSectionShell>
+          <ReaderHeading level={level}>{section.heading}</ReaderHeading>
+          {section.lead ? <p className="font-display text-lead">{section.lead}</p> : null}
+          <ReaderMarkdown source={section.body} />
+          <ul className="space-y-3">
+            {section.images.map((image) => (
+              <li key={image.src}>
+                <ImageDescription text={image.alt} />
+              </li>
+            ))}
+          </ul>
+          {section.button ? <ReaderLink link={section.button} /> : null}
         </ReaderSectionShell>
       );
     case 'textBlock':

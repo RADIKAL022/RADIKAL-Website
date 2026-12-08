@@ -162,7 +162,7 @@ export function LivePreview({ site, origin }: LivePreviewProps) {
       ) : (
         <SectionRenderer
           sections={page.sections}
-          context={{ site, pageUrl: origin }}
+          context={{ site, pageUrl: origin, pageTitle: page.title }}
           wrap={(rendered, section, index) => (
             // Clicks are a pointer shortcut (capture phase); keyboard users get the section button.
             <div

@@ -8,10 +8,15 @@ import {
   useState,
 } from 'react';
 
+import { NotFoundView } from '@/components/layout/NotFoundView';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { ReadingView } from '@/components/preview/ReadingView';
+import { SettingsInfo } from '@/components/preview/SettingsInfo';
+import { CookieCard } from '@/components/proto/CookieCard';
+import { ArticlePageView } from '@/components/sections/collection/ArticlePageView';
 import { SectionRenderer } from '@/components/sections/SectionRenderer';
+import { ProductPageView } from '@/components/shop/ProductPageView';
 import { SECTION_BLOCKS } from '@/lib/cms/sections';
 import { shopSchema, voiceSchema } from '@/lib/content/data-schemas';
 import { describeIssues } from '@/lib/content/parse';
@@ -40,6 +45,10 @@ interface LivePreviewProps {
   voice: Voice;
   /** The real page shown when the editor is changing shared data (prices, menu, articles...). */
   basePage?: Page | undefined;
+  /** Which views the editor can switch between, e.g. ['page', 'products'] (see `viewOptions`). */
+  views?: string[] | undefined;
+  /** The view shown first ('page', 'products', 'defaults', 'articles', 'cookie'...). */
+  start?: string | undefined;
   /** Public origin, for share links rendered inside sections. */
   origin: string;
 }
@@ -56,11 +65,21 @@ const PICKABLE = 'h1,h2,h3,h4,h5,p,li,blockquote,img,a,button,figcaption,span';
  * Content is validated with the same schema as the build; while a field is incomplete the last
  * valid version stays on screen with a note saying what to fix.
  */
-export function LivePreview({ site, shop, voice, basePage, origin }: LivePreviewProps) {
+export function LivePreview({
+  site,
+  shop,
+  voice,
+  basePage,
+  views = ['page'],
+  start = 'page',
+  origin,
+}: LivePreviewProps) {
   const [page, setPage] = useState<Page | null>(null);
   // Draft shared data, while an entry other than a page is being edited.
   const [draft, setDraft] = useState<{ site?: Site; shop?: Shop; voice?: Voice }>({});
   const [kind, setKind] = useState<PreviewKind>('page');
+  // The view the editor picked in the switcher (shared-data previews only).
+  const [pickedView, setPickedView] = useState<string | null>(null);
   const [issues, setIssues] = useState<string[]>([]);
   const [assets, setAssets] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<number | null>(null);
@@ -139,6 +158,14 @@ export function LivePreview({ site, shop, voice, basePage, origin }: LivePreview
     };
   }, [showPicked]);
 
+  // Lets the stylesheet hide the live site's own cookie notice, which would cover the preview.
+  useEffect(() => {
+    document.body.dataset.cmsPreview = '';
+    return () => {
+      delete document.body.dataset.cmsPreview;
+    };
+  }, []);
+
   // Pictures uploaded in this session are not on the server yet: show their local copy.
   useEffect(() => {
     swapUnsavedImages(rootRef.current, assets);
@@ -169,7 +196,6 @@ export function LivePreview({ site, shop, voice, basePage, origin }: LivePreview
     );
   };
 
-  const shown = kind === 'page' ? page : (basePage ?? null);
   const live = {
     site: draft.site ?? site,
     shop: draft.shop ?? shop,
@@ -177,8 +203,11 @@ export function LivePreview({ site, shop, voice, basePage, origin }: LivePreview
   };
   // Editing shared data: the page is a stand-in, so clicking it cannot open a field.
   const editable = kind === 'page';
+  const options = editable ? [] : viewOptions(views, basePage, live);
+  const view = chooseView(options, pickedView, start, live);
+  const shown = editable ? page : (basePage ?? null);
 
-  if (!shown) {
+  if (editable ? !shown : view === 'page' && !shown) {
     return (
       <div className="px-6 py-16 text-center">
         {issues.length > 0 ? <IssueList issues={issues} /> : <p>Loading the preview…</p>}
@@ -189,9 +218,11 @@ export function LivePreview({ site, shop, voice, basePage, origin }: LivePreview
   return (
     <div ref={rootRef} data-preview-mode={mode}>
       {editable ? null : <OwnChrome part="header" kind={kind} live={live} />}
-      {mode === 'reading' ? (
+      {!editable && view !== 'page' ? (
+        <ViewBody view={view} live={live} />
+      ) : mode === 'reading' && shown ? (
         <ReadingView page={shown} />
-      ) : (
+      ) : shown ? (
         <SectionRenderer
           sections={shown.sections}
           context={{ ...live, pageUrl: origin, pageTitle: shown.title }}
@@ -222,8 +253,11 @@ export function LivePreview({ site, shop, voice, basePage, origin }: LivePreview
             )
           }
         />
-      )}
+      ) : null}
       {editable ? null : <OwnChrome part="footer" kind={kind} live={live} />}
+      {options.length > 1 ? (
+        <ViewSwitcher options={options} value={view} onChange={setPickedView} />
+      ) : null}
       {issues.length > 0 ? (
         <div className="fixed inset-x-0 bottom-0 z-50 border-t-4 border-moss bg-cream px-6 py-4 shadow-lg">
           <IssueList issues={issues} />
@@ -374,5 +408,126 @@ function OwnChrome({
     <SiteHeader site={live.site} shop={buildShopMenu(live.shop, live.site)} />
   ) : (
     <SiteFooter site={live.site} />
+  );
+}
+
+interface ViewOption {
+  id: string;
+  label: string;
+}
+
+/**
+ * What the editor can look at while changing shared data. `views` lists tokens: 'page' (the stand-in
+ * page), 'products' and 'articles' (one entry per draft item), 'cookie', 'notfound' and 'info'.
+ */
+function viewOptions(
+  views: string[],
+  basePage: Page | undefined,
+  live: { site: Site; shop: Shop; voice: Voice },
+): ViewOption[] {
+  const options: ViewOption[] = [];
+  for (const token of views) {
+    if (token === 'page' && basePage) options.push({ id: 'page', label: `${basePage.title} page` });
+    else if (token === 'products') {
+      for (const product of live.shop.products) {
+        options.push({ id: `product:${product.id}`, label: `Product page: ${product.name}` });
+      }
+    } else if (token === 'articles') {
+      for (const article of live.voice.articles) {
+        options.push({ id: `article:${article.id}`, label: `Article: ${article.title}` });
+      }
+    } else if (token === 'cookie') options.push({ id: 'cookie', label: 'Cookie notice' });
+    else if (token === 'notfound') options.push({ id: 'notfound', label: 'Page not found' });
+    else if (token === 'info') {
+      options.push({ id: 'info', label: 'Search, contact and screen-reader labels' });
+    }
+  }
+  return options;
+}
+
+/** The picked view while it still exists, otherwise the starting view, otherwise the first one. */
+function chooseView(
+  options: ViewOption[],
+  picked: string | null,
+  start: string,
+  live: { shop: Shop; voice: Voice },
+): string {
+  const has = (id: string | null | undefined) => options.some((option) => option.id === id);
+  if (picked && has(picked)) return picked;
+  let first: string = start;
+  if (start === 'products') first = `product:${live.shop.products[0]?.id ?? ''}`;
+  else if (start === 'defaults') {
+    // The product that shows the "Product page defaults" the most: a sample or one without text.
+    const product =
+      live.shop.products.find((item) => item.sample || !item.short) ?? live.shop.products[0];
+    first = `product:${product?.id ?? ''}`;
+  } else if (start === 'articles') first = `article:${live.voice.articles[0]?.id ?? ''}`;
+  return has(first) ? first : (options[0]?.id ?? 'page');
+}
+
+/** Draws the chosen non-page view from the draft data, inside the real header and footer. */
+function ViewBody({
+  view,
+  live,
+}: {
+  view: string;
+  live: { site: Site; shop: Shop; voice: Voice };
+}) {
+  if (view.startsWith('product:')) {
+    const product = live.shop.products.find((item) => item.id === view.slice('product:'.length));
+    return product ? <ProductPageView product={product} shop={live.shop} site={live.site} /> : null;
+  }
+  if (view.startsWith('article:')) {
+    return (
+      <ArticlePageView
+        articleId={view.slice('article:'.length)}
+        site={live.site}
+        voice={live.voice}
+      />
+    );
+  }
+  if (view === 'cookie') {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center bg-cream px-6 py-24">
+        <CookieCard cookie={live.site.cookie} inFlow />
+      </div>
+    );
+  }
+  if (view === 'notfound') return <NotFoundView site={live.site} />;
+  return <SettingsInfo site={live.site} />;
+}
+
+/** The "what am I looking at" picker, shown while editing shared data. */
+function ViewSwitcher({
+  options,
+  value,
+  onChange,
+}: {
+  options: ViewOption[];
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  return (
+    <label
+      data-preview-ui
+      className="fixed right-4 bottom-4 z-[60] flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-control bg-moss px-4 py-2 text-cream shadow-lg"
+    >
+      <span className="text-[1rem]">Showing</span>
+      <select
+        value={value}
+        onChange={(event) => {
+          onChange(event.target.value);
+        }}
+        // Inline: the site stylesheet makes every select inherit the label's colour.
+        style={{ color: '#445d4a', background: '#fcf8ec' }}
+        className="min-w-0 rounded-control px-2 py-1 text-[1rem]"
+      >
+        {options.map((option) => (
+          <option key={option.id} value={option.id}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

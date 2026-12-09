@@ -40,19 +40,29 @@
     legal: { kind: 'page' },
     careers: { kind: 'page' },
     contactTopics: { kind: 'page' },
-    prices: { kind: 'shop', base: 'shop' },
+    prices: { kind: 'shop', base: 'shop', views: 'page,products' },
     bags: { kind: 'shop', base: 'the-bag' },
-    products: { kind: 'shop', base: 'shop' },
-    productDefaults: { kind: 'shop', base: 'shop' },
-    shopCategories: { kind: 'shop', base: 'shop' },
-    brands: { kind: 'shop', base: 'shop' },
+    products: { kind: 'shop', base: 'shop', views: 'products,page', start: 'products' },
+    productDefaults: { kind: 'shop', base: 'shop', views: 'products,page', start: 'defaults' },
+    shopCategories: { kind: 'shop', base: 'shop', views: 'page,products' },
+    brands: { kind: 'shop', base: 'shop', views: 'page,products' },
     lookbooks: { kind: 'shop', base: 'lookbook' },
-    voice: { kind: 'voice', base: 'our-voice' },
-    voiceCategories: { kind: 'voice', base: 'our-voice' },
-    settings: { kind: 'site', base: 'home' },
-    nav: { kind: 'site', base: 'home' },
-    footer: { kind: 'site', base: 'home' },
+    voice: { kind: 'voice', base: 'our-voice', views: 'page,articles' },
+    voiceCategories: { kind: 'voice', base: 'our-voice', views: 'page,articles' },
+    settings: { kind: 'site', base: 'home', views: 'page,cookie,notfound,info' },
+    nav: { kind: 'site', base: 'home', views: 'page,info' },
+    footer: { kind: 'site', base: 'home', views: 'page,info' },
   };
+
+  /** The address of the preview page for the collection being edited. */
+  function previewUrl(props) {
+    const preview = previewOf(props);
+    if (!preview.base) return '/cms-preview';
+    const query = ['base=' + preview.base];
+    if (preview.views) query.push('views=' + preview.views);
+    if (preview.start) query.push('start=' + preview.start);
+    return '/cms-preview?' + query.join('&');
+  }
 
   /** The preview of the collection being edited. */
   function previewOf(props) {
@@ -151,7 +161,8 @@
 
     render() {
       const phone = this.state.device === 'phone';
-      const reading = this.state.mode === 'reading';
+      const editable = previewOf(this.props).kind === 'page';
+      const reading = editable && this.state.mode === 'reading';
       const available = Math.max(this.state.width - (phone ? 32 : 0), 1);
       const pageWidth = phone
         ? PHONE_WIDTH
@@ -184,22 +195,28 @@
             },
             [deviceButton('desktop', 'Desktop'), deviceButton('phone', 'Mobile')],
           ),
-          h(
-            'button',
-            {
-              key: 'reading-mode',
-              type: 'button',
-              className: 'rk-mode' + (reading ? ' is-active' : ''),
-              'aria-pressed': reading,
-              title: reading ? 'Click to return to edit mode' : 'Open the simplified reader view',
-              onClick: () => this.setState({ mode: reading ? 'editing' : 'reading' }),
-            },
-            'Reading mode',
-          ),
+          // The text-first reader only exists for pages; shared data has no reading view.
+          editable &&
+            h(
+              'button',
+              {
+                key: 'reading-mode',
+                type: 'button',
+                className: 'rk-mode' + (reading ? ' is-active' : ''),
+                'aria-pressed': reading,
+                title: reading ? 'Click to return to edit mode' : 'Open the simplified reader view',
+                onClick: () => this.setState({ mode: reading ? 'editing' : 'reading' }),
+              },
+              'Reading mode',
+            ),
           h(
             'p',
             { key: 'hint', className: 'rk-hint' },
-            reading ? 'Simplified, text-first view' : 'Click any part of the page to edit it',
+            !editable
+              ? 'Your draft in the real site. Use "Showing" below to switch what is shown.'
+              : reading
+                ? 'Simplified, text-first view'
+                : 'Click any part of the page to edit it',
           ),
         ]),
         h(
@@ -211,9 +228,7 @@
           },
           h('iframe', {
             title: 'Live preview of the page',
-            src:
-              '/cms-preview' +
-              (previewOf(this.props).base ? '?base=' + previewOf(this.props).base : ''),
+            src: previewUrl(this.props),
             ref: (el) => (this.frame = el),
             className: 'rk-frame',
             style: {

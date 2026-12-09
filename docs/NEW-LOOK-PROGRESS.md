@@ -1,87 +1,74 @@
 # New-look migration: progress report
 
-Branch `dev`. Written 9 December 2026 after the styling pass on Home and inner pages.
+Branch `new-look`, pushed to `dev`. Updated 9 December 2026 after the admin dashboard and live preview work.
 
 ## Done
 
-**Navigation and layout**
+**The site replicates the static prototype (`radikal-site/`)**
 
-- Header: inline links with dropdowns from the large breakpoint up, full-screen menu on phones. CTA "Get the Bag" links to `/#subscribe`.
-- Header sizing matches the original: 84px logo and 100px bar on desktop, 48px logo on phones.
-- Footer: dark green with link columns from `footer.groups` in `content/site.json`.
-- Breadcrumb under compact hero banners on inner pages (public page and CMS preview).
+- Every prototype page is a route with the prototype's layout, spacing, type (Poppins only) and palette (sage `#9DB39F`, forest `#445D4A`, cream `#FCF8EC`). Checked side by side at 1440 px and 390 px.
+- Home, The Bag, Shop (filters, search, sorting), product pages, Lookbook, Our Impact, Our Voice (articles, podcast feed), About, Our Work, Get Involved, Resources, Invest, Contact, Careers, FAQs, Shipping, legal pages, media partners, credits, cart, checkout, order confirmation, login and account.
+- Shop, cart, checkout, login and account are browser-only demos (no payment or accounts yet). Items waiting on the owner stay marked "pending".
+- Old Wix addresses redirect to the new pages (`src/lib/redirects.ts`).
+- Hadi Diab's extra pages are kept but not linked from the menus.
+- The MDG section stays removed.
 
-**Styling**
+**Admin (Decap CMS at `/admin`), restyled in RADIKAL colours**
 
-- Buttons are pills (uppercase, medium weight).
-- Hero call-to-action is a pill, matching the original (a CSS rule had forced square corners).
-- Home hero shows the cream logo above the title, intro at 40 characters wide.
-- Text block layouts (`layout` field in the CMS):
-  - `split`: default, photo beside the text.
-  - `overlap`: wide photo with a cream text panel over its lower-left edge. Used for Get the Bag on Home and on The Bag page.
-  - `aside`: heading in a narrow left column, lead-size paragraph on the right. Used for Mission & Vision on Home.
-- Timeline rows for About history and the MAPOU letters, large spaced "M A P O U" line on Our Impact, stacked alternating layout on Get Involved.
-- Production story: large statement typography and bullets styled like the original.
+- The sidebar has every section of the prototype dashboard, in five collapsible groups:
+  - Quick: Prices, Page text & photos, Site settings & contact.
+  - Home & shop: Home page, Subscription bags, Products, Product page defaults, Shop categories, Partner brands.
+  - Stories & impact: Lookbook, Testimonials, Our Impact page, Our Voice articles, Article categories.
+  - Help & legal: FAQs, Shipping & returns, Terms & privacy, Careers, Contact form topics.
+  - Structure: Main menu, Footer.
+- The photo library is Decap's Media tab. Testimonials edits the quotes section of the Home page.
+- Prices has its own table (all bag and product prices in one place); it saves only prices.
+- Single-file sections open straight in the editor. Jumping from one entry to another reloads the editor so the right entry shows.
+- The Next login page has an admin account that opens `/admin`.
 
-**Pages and content**
+**Live preview (`/cms-preview`, shown beside every editor)**
 
-- Routes built with the new copy: Home, The Bag (How It Works, Bye-Bye Delivery Guilt), Our Work (initiatives and impact stories), About, Our Impact, Get Involved, Resources, Contact, Careers, Our Voice, FAQ (approved answers only).
-- The Bag and Shop are only overview and preparation pages. No prices, plans or product catalogue.
-
-**CMS**
-
-- New fields: text block layout, hero "Show logo", breadcrumb label, footer groups. Every new field is in the Decap config and in `src/lib/content/schemas.ts`.
-- Fixed: the `showLogo` checkbox blocked Publish on new pages (missing `required: false`).
-
-**Local admin**
-
-- `npm run admin` starts the local CMS backend and the dev server. Login on localhost does not need GitHub.
-- `npm run admin:start` does the same with the production build (`npm run build` first). Added in this pass.
+- Page-style sections preview the real page and keep click-to-edit and Reading mode.
+- Shared-data sections (prices, bags, products, lookbook, articles, menu, footer, settings) are drawn inside a real page with the draft header and footer, and a "Showing" switcher chooses the view:
+  - Products and Product page defaults: each product's own page (defaults appear on a sample product).
+  - Our Voice articles and categories: the Our Voice page or any article page.
+  - Site settings: home page, cookie notice, "Page not found", and a panel with the browser tab title, search result, contact details and screen-reader labels.
+  - Main menu and Footer: home page, plus the labels panel.
+- The site's live cookie notice is hidden inside previews so it no longer covers the page; the draft cookie card shows instead.
+- Shared-data previews have no Reading mode and no click-to-edit; the preview bar says so.
 
 **Checks (last full run)**
 
-- Typecheck, lint, Prettier: pass.
-- Unit tests: 166 pass.
+- Typecheck, lint, build: pass. Prettier: pass (only the ignorable `.impeccable/hook.cache.json` notice).
+- Unit tests: 216 pass.
 - Content parity: 412 items, 0 missing.
-- Build: pass.
-- Playwright end-to-end: 86 pass (on port 3100).
+- Playwright end-to-end: 110 pass (desktop and mobile, run with Edge on port 3100).
 
 ## Remaining
 
-**Home page sections still different from the original**
+**Preview limits**
 
-- Pick a Subscription: the original shows Essential and Luxe plans with prices, billing notes and buttons. Plan prices are pending owner approval, so the app shows placeholder text only.
-- We Hear You've Been Talking…: the original is a quote carousel with sample quotes. The app leaves it out. It needs real subscriber quotes, or a placeholder carousel.
-- Every Migrant a Changemaker: the original text has dated statistics that the owner has not approved.
-- Header: the original has search, account and cart icons. Their destination pages (search/shop, login, cart) are not built, so the icons are not added.
+- Click-to-edit works only on page-style sections; shared data is shown on a stand-in page.
+- Page-style sections were not re-checked field by field for live updates in this pass (they were covered by the earlier preview tests).
 
-**Not built, waiting for owner decisions**
+**Waiting on the owner (see `docs/NEW-LOOK-HANDOFF.md`)**
 
-- Instagram grid ("We're All a Little RADIKAL"), newsletter signup, donation processing.
-- Product and article pages, cart, checkout, order confirmation, login, account, media partners, lookbook, shipping, credits.
-
-**Owner decisions (see `docs/NEW-LOOK-HANDOFF.md`)**
-
-- Get Involved: which of the two prototype versions to use.
-- Footer copyright year ("© 2035").
-- Our Work statistics.
-- The Bag: plan lengths, prices and cancellation terms.
-- FAQ: store questions.
-- Home: "Every Migrant a Changemaker" statistics.
-- Team names and job openings.
-- Photo rights for `public/images/`.
+- Plan prices for Luxe and the pending bag terms.
+- Contact email (shown as "pending").
+- Legal pages: copy is pending and the pages are marked noindex.
+- Real Instagram, Facebook and LinkedIn profile addresses are in place; any account not confirmed keeps the "link pending" notice.
+- Footer copyright year, team names and job openings, photo rights for `public/images/`.
+- Photography follows the modest-photography rule (no revealing necklines).
 
 **Not verified**
 
-- Mobile title wrap ("RADIKAL-Y" splitting across lines) on the Home hero.
-- Mission & Vision and Get the Bag on phone widths.
-- Admin Login on localhost after `npm run admin:start`: the terminal shows the backend listening, but the login click was not checked in a browser.
-- Production deploy target: `docs/DEPLOYMENT.md` still conflicts with the checked-in config (marked TODO there).
+- Mobile wrap of the Home hero title ("RADIKAL-Y") on very narrow phones.
+- Production deploy target: `docs/DEPLOYMENT.md` still conflicts with the checked-in config (marked TODO there). Nothing is deployed.
 
-**Git**
+**Housekeeping**
 
-- Local commits on `dev` are not pushed. `origin` is `RADIKAL022/RADIKAL-Website`, whose `dev` branch stops at `5c07403`.
-- Decision needed before pushing: the owner repo is meant to get a website-only version without the admin. See the push question in the chat.
+- An unintended Vercel protection-bypass secret was created earlier; it should be revoked.
+- A dev server started before the latest build is stale; restart `npm run dev`.
 
 ## How to run
 

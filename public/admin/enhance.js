@@ -98,6 +98,19 @@
     true,
   );
 
+  /*
+   * Decap keeps the open entry mounted when only the address changes from one entry to another
+   * (typed address, back and forward), so the form and preview would show the previous entry under
+   * the new title. Reloading puts the right entry on screen. Moving through the sidebar goes via
+   * the collection list, which is not affected.
+   */
+  const ENTRY = /^#\/collections\/[^/]+\/entries\//;
+  window.addEventListener('hashchange', (event) => {
+    const before = new URL(event.oldURL).hash;
+    const after = new URL(event.newURL).hash;
+    if (ENTRY.test(before) && ENTRY.test(after) && before !== after) window.location.reload();
+  });
+
   let choseWithArrows = false;
 
   document.addEventListener(

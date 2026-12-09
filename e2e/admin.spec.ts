@@ -418,10 +418,11 @@ test('every dashboard section has a working live preview', async ({ page }) => {
   await page.getByRole('button', { name: /login/i }).click();
   await expect(page.getByRole('complementary')).toBeVisible({ timeout: 30_000 });
 
-  const cases: { entry: string; heading?: string; own?: boolean }[] = [
+  const cases: { entry: string; heading?: string | RegExp; own?: boolean }[] = [
     { entry: 'prices/entries/prices', heading: 'SHOP RADIKAL' },
     { entry: 'bags/entries/bags', heading: 'The Bag' },
-    { entry: 'products/entries/products', heading: 'SHOP RADIKAL' },
+    { entry: 'products/entries/products', heading: 'Cocoa Butter Body Bar' },
+    { entry: 'productDefaults/entries/productDefaults', heading: /\S/ },
     { entry: 'lookbooks/entries/lookbooks', heading: 'Lookbooks' },
     { entry: 'voice/entries/voice', heading: 'Our Voice' },
     { entry: 'voiceCategories/entries/voiceCategories', heading: 'Our Voice' },
@@ -438,8 +439,7 @@ test('every dashboard section has a working live preview', async ({ page }) => {
   ];
   for (const item of cases) {
     await page.goto('/admin#/collections/' + item.entry);
-    // A hash change keeps the previous entry mounted: reload so the new one is what is shown.
-    await page.reload();
+    // Jumping between entries reloads the editor by itself (public/admin/enhance.js).
     const live = page
       .locator('iframe')
       .first()
@@ -458,4 +458,48 @@ test('every dashboard section has a working live preview', async ({ page }) => {
     }
     await expect(live.locator('body'), item.entry).not.toContainText('Not shown yet');
   }
+});
+
+test('shared-data previews switch to the product page, an article, the cookie notice and the 404', async ({
+  page,
+}) => {
+  await page.goto('/admin#/collections/products/entries/products');
+  await page.getByRole('button', { name: /login/i }).click();
+  const pane = page.locator('iframe').first().contentFrame();
+  const live = pane.locator('iframe.rk-frame').contentFrame();
+
+  // Products open on the first product's own page, with the draft "Product page defaults".
+  await expect(live.locator('h1').first()).toHaveText('Cocoa Butter Body Bar', { timeout: 30_000 });
+  // There is no reader view or click-to-edit for shared data, and the preview says so.
+  await expect(pane.getByRole('button', { name: 'Reading mode' })).toHaveCount(0);
+  await expect(pane.locator('.rk-hint')).toContainText('Showing');
+
+  // An article page is drawn from the draft articles.
+  await page.goto('/admin#/collections/voice/entries/voice');
+  await live.locator('select').selectOption({ index: 1 });
+  await expect(live.locator('article h1')).toBeVisible({ timeout: 30_000 });
+
+  // The cookie notice and the 404 page show the draft wording; the live notice is hidden.
+  await page.goto('/admin#/collections/settings/entries/settings');
+  await live.locator('select').selectOption({ label: 'Cookie notice' });
+  await expect(live.locator('.cookie--in-flow')).toContainText('Cookies', { timeout: 30_000 });
+  await expect(live.locator('.cookie:not(.cookie--in-flow)')).toBeHidden();
+  await live.locator('select').selectOption({ label: 'Page not found' });
+  await expect(live.locator('#not-found-heading')).toBeVisible();
+  await live.locator('select').selectOption({ index: 3 });
+  await expect(live.getByText('Labels read out by screen readers')).toBeVisible();
+});
+
+test('jumping from one entry to another shows the new entry, not the old one', async ({ page }) => {
+  await page.goto('/admin#/collections/pages/entries/home');
+  await page.getByRole('button', { name: /login/i }).click();
+  await expect(page.getByText('Page sections (top to bottom)').first()).toBeVisible({
+    timeout: 30_000,
+  });
+  await page.evaluate(() => {
+    window.location.hash = '#/collections/faqs/entries/faq';
+  });
+  await expect(page.locator('input[type="text"]').first()).toHaveValue('FAQs', {
+    timeout: 30_000,
+  });
 });

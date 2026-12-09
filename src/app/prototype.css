@@ -5058,3 +5058,14 @@ body[data-preview-own-chrome] > header,
 body[data-preview-own-chrome] > footer {
   display: none;
 }
+
+/* CMS preview: the live notice would cover the page being edited; the editor sees the draft card instead. */
+body[data-cms-preview] .cookie:not(.cookie--in-flow) {
+  display: none;
+}
+
+.cookie--in-flow {
+  position: static;
+  transform: none;
+  opacity: 1;
+}

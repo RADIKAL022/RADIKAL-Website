@@ -13,6 +13,7 @@ import {
   useState,
 } from 'react';
 
+import { CookieCard } from '@/components/proto/CookieCard';
 import { cx } from '@/lib/cx';
 import { cartSubtotal, money2, store, useCartItems } from '@/lib/demo/store';
 import type { Site } from '@/types/content';
@@ -238,51 +239,17 @@ function CookieNotice({ site }: { site: Site }) {
 
   if (!mounted) return null;
   return (
-    <section className={cx('cookie', visible && 'is-visible')} aria-label="Cookie preferences">
-      <h2 className="cookie__title">{c.title}</h2>
-      <p className="cookie__text">
-        {c.text} <Link href={c.privacyLink.href}>{c.privacyLink.label}</Link>.
-        {c.note ? (
-          <>
-            {' '}
-            <em>{c.note}</em>
-          </>
-        ) : null}
-      </p>
-      <form
-        className="cookie__form"
-        onSubmit={(event) => {
-          event.preventDefault();
-          done(false);
-        }}
-      >
-        <label className="check">
-          <input type="checkbox" checked disabled readOnly />
-          <span>{c.necessary}</span>
-        </label>
-        <label className="check">
-          <input type="checkbox" name="analytics" ref={analytics} />
-          <span>{c.analytics}</span>
-        </label>
-        <label className="check">
-          <input type="checkbox" name="marketing" ref={marketing} />
-          <span>{c.marketing}</span>
-        </label>
-        <div className="cookie__actions">
-          <button type="submit" className="btn btn--ghost">
-            {c.save}
-          </button>
-          <button
-            type="button"
-            className="btn btn--solid"
-            onClick={() => {
-              done(true);
-            }}
-          >
-            {c.acceptAll}
-          </button>
-        </div>
-      </form>
-    </section>
+    <CookieCard
+      cookie={c}
+      className={cx(visible && 'is-visible')}
+      analytics={analytics}
+      marketing={marketing}
+      onSave={() => {
+        done(false);
+      }}
+      onAcceptAll={() => {
+        done(true);
+      }}
+    />
   );
 }

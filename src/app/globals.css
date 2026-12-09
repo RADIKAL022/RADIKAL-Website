@@ -298,7 +298,6 @@ img[data-preview-picked] {
 
 .hero-cover .hero-cover__cta {
   border: 1px solid var(--color-sage);
-  border-radius: 2px;
   background-color: var(--color-sage);
   color: var(--color-forest);
   font-weight: 500;
@@ -313,6 +312,21 @@ img[data-preview-picked] {
 
 .production-story__copy {
   max-width: 46rem;
+}
+
+/* The "It's about..." statements read as large lines, without bullet markers (as in the reference). */
+.production-story__copy ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.production-story__copy li {
+  font: 500 clamp(1.375rem, 2.2vw, 1.75rem) / 1.25 var(--font-display);
+  color: var(--color-moss);
 }
 
 .production-story__mosaic {

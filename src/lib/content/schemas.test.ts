@@ -171,6 +171,28 @@ describe('new-look layouts and settings', () => {
     expect(page.sections[1]).toMatchObject({ display: 'M A P O U' });
   });
 
+  it('accepts the overlap layout on text blocks and defaults to split', () => {
+    const page = pageSchema.parse({
+      ...minimalPage,
+      sections: [
+        { type: 'textBlock', heading: 'Bag', image: { src: '/images/a.jpg', alt: 'A' } },
+        {
+          type: 'textBlock',
+          heading: 'Panel',
+          layout: 'overlap',
+          image: { src: '/images/a.jpg', alt: 'A' },
+        },
+      ],
+    });
+    expect(page.sections[0]).toMatchObject({ layout: 'split' });
+    expect(page.sections[1]).toMatchObject({ layout: 'overlap' });
+    const aside = pageSchema.parse({
+      ...minimalPage,
+      sections: [{ type: 'textBlock', heading: 'Mission', layout: 'aside', body: 'Text.' }],
+    });
+    expect(aside.sections[0]).toMatchObject({ layout: 'aside' });
+  });
+
   it('rejects unknown feature layouts', () => {
     const result = pageSchema.safeParse({
       ...minimalPage,

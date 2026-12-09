@@ -11,7 +11,7 @@ import { MainMenu } from './MainMenu';
 export function SiteHeader({ site }: { site: Site }) {
   return (
     <header className="sticky top-0 z-40 border-b border-forest/10 bg-cream/95 text-forest backdrop-blur">
-      <div className="mx-auto grid max-w-content grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-2 sm:px-6 lg:px-8">
+      <div className="mx-auto grid max-w-content grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-3 sm:px-6 sm:py-2 lg:px-8">
         <div className="justify-self-start">
           <div className="lg:hidden">
             <MainMenu
@@ -34,7 +34,7 @@ export function SiteHeader({ site }: { site: Site }) {
             width={78}
             height={64}
             preload
-            className="h-14 w-auto object-contain"
+            className="h-12 w-auto object-contain sm:h-21"
           />
         </Link>
         <div className="justify-self-end">

@@ -18,7 +18,8 @@
       "button": {
         "label": "Get the Bag",
         "href": "#subscribe"
-      }
+      },
+      "showLogo": true
     },
     {
       "type": "textBlock",
@@ -32,6 +33,7 @@
         "alt": "Hands lift sweet potatoes from a hand-woven basket"
       },
       "imagePosition": "right",
+      "layout": "overlap",
       "imageFit": "cover",
       "align": "left"
     },
@@ -96,6 +98,7 @@
       "tone": "cream",
       "anchor": "mission-vision",
       "heading": "Mission & Vision",
+      "layout": "aside",
       "body": "RADIKAL’s goal is to alleviate poverty and improve the quality of life for Haitian women and the diaspora through sustainable micro-enterprise while building food security. RADIKAL addresses Haiti’s nutritional and climate related problems by creating an integrated supply chain that benefits various actors by centering around strategies that promote women’s and environmental well-being."
     },
     {

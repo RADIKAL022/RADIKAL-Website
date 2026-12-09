@@ -27,5 +27,6 @@ process.on('SIGINT', stopAll);
 process.on('SIGTERM', stopAll);
 
 run('cms:server');
-run('dev');
+// `--start` serves the production build instead of the dev server (run `npm run build` first).
+run(process.argv.includes('--start') ? 'start' : 'dev');
 console.warn('\n[admin] Open http://localhost:3000/admin and click "Login". Ctrl+C to stop.\n');

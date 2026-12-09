@@ -80,6 +80,8 @@ export const heroSectionSchema = z.object({
   body: opt(markdown(1500)),
   image: opt(imageSchema),
   presentation: chosen(['standard', 'cover', 'compact'], 'standard'),
+  /** Shows the RADIKAL logo (light version) above the heading of a full cover hero. */
+  showLogo: z.boolean().default(false),
   button: opt(linkSchema),
 });
 
@@ -104,6 +106,11 @@ export const textBlockSectionSchema = z.object({
   body: opt(markdown(8000)),
   image: opt(imageSchema),
   imagePosition: chosen(['left', 'right', 'top', 'bottom'], 'right'),
+  /**
+   * `overlap` puts a cream text panel over the lower part of a wide photo. `aside` sets the
+   * heading in a narrow left column with the text beside it in a larger size (no photo).
+   */
+  layout: chosen(['split', 'overlap', 'aside'], 'split'),
   /** `contain` shows the whole image (for diagrams and logos); `cover` crops to fill. */
   imageFit: chosen(['cover', 'contain'], 'cover'),
   align: chosen(['left', 'center'], 'left'),

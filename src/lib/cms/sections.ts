@@ -59,6 +59,13 @@ export const SECTION_BLOCKS: Readonly<Record<SectionType, CmsSectionType>> = {
     markdownField('body', 'Introduction', { required: false, max: 1500 }),
     imageField('image', 'Hero photo', { required: false }),
     {
+      name: 'showLogo',
+      label: 'Show the RADIKAL logo above the heading (full cover only)',
+      widget: 'boolean',
+      default: false,
+      required: false,
+    },
+    {
       ...selectField(
         'presentation',
         'Hero layout',
@@ -125,6 +132,16 @@ export const SECTION_BLOCKS: Readonly<Record<SectionType, CmsSectionType>> = {
           { label: 'Below the text', value: 'bottom' },
         ],
         'right',
+      ),
+      selectField(
+        'layout',
+        'Layout',
+        [
+          { label: 'Side by side (default)', value: 'split' },
+          { label: 'Text panel over a wide photo', value: 'overlap' },
+          { label: 'Heading beside a large paragraph (no photo)', value: 'aside' },
+        ],
+        'split',
       ),
       selectField(
         'imageFit',

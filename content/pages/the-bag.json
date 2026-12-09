@@ -60,7 +60,8 @@
         "src": "/images/market-smile-basket.jpg",
         "alt": "A market vendor smiling beside a basket of produce"
       },
-      "imagePosition": "right"
+      "imagePosition": "right",
+      "layout": "overlap"
     },
     {
       "type": "callToAction",

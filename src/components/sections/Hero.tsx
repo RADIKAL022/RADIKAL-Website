@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/Button';
@@ -51,6 +52,15 @@ export function Hero({ section, headingLevel, headingId, isFirst, context }: Sec
                 </ol>
               </nav>
             ) : null}
+            {section.showLogo ? (
+              <Image
+                src={context.site.logo.src}
+                alt={context.site.logo.alt}
+                width={216}
+                height={180}
+                className="mb-8 h-32 w-auto object-contain brightness-0 invert sm:h-40"
+              />
+            ) : null}
             <Heading
               level={headingLevel}
               size="h1"
@@ -60,7 +70,7 @@ export function Hero({ section, headingLevel, headingId, isFirst, context }: Sec
               {section.heading}
             </Heading>
             {section.body ? (
-              <div className="mt-6 max-w-xl text-cream">
+              <div className="mt-6 max-w-[40ch] text-cream">
                 <Markdown source={section.body} tone="forest" />
               </div>
             ) : null}

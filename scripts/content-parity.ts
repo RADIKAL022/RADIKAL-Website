@@ -112,6 +112,8 @@ const EXPLAINED: Record<string, string> = {
 
 /** Legacy photos intentionally replaced by new-look photography. */
 const EXPLAINED_MEDIA: Record<string, string> = {
+  '3685dd_174bb3be698c460dbb654763a1562111~mv2.png':
+    'Replaced by the redesigned Our Impact page photography.',
   '3685dd_32977ef51477442da80a5427b12c3d8d~mv2.jpg':
     'Replaced by the new-look Home cover and production photography.',
   '3685dd_8f1107b99d204d82927125a9faac0d7d~mv2.jpeg':
@@ -120,7 +122,36 @@ const EXPLAINED_MEDIA: Record<string, string> = {
     'Replaced by the new-look Get Involved page photography.',
 };
 
+/**
+ * Wix pages whose remaining copy was superseded by the redesigned page (the design prototype is
+ * the source of truth for the new-look pages). Keyed by the new slug.
+ */
+const EXPLAINED_PAGES: Record<string, string> = {
+  'privacy-policy':
+    'Wix template boilerplate; replaced by the redesigned Privacy Policy page (copy pending from the owner).',
+  'terms-and-conditions':
+    'Wix template boilerplate; replaced by the redesigned Terms & Conditions page (copy pending from the owner).',
+  'get-involved':
+    'The Wix "Take Action" page is replaced by the redesigned Get Involved page (routes, giving and volunteering).',
+  'our-impact':
+    'The Wix "Our Approach" block is replaced by the redesigned Business Model, Initiatives and Squad sections.',
+  faq: 'Intro copy replaced by the redesigned FAQ page, which groups the questions by topic.',
+};
+
 const EXPLAINED_PATTERNS: [RegExp, string][] = [
+  [
+    /^\+?[\d\s().-]{9,}$/,
+    'Phone number removed from the footer in the redesign; contact details are pending from the owner.',
+  ],
+  [
+    /^(TikTok|Privacy Policy|Terms & Conditions)$/,
+    'Footer links were reorganised in the redesign (Legal group, social profiles in the social row).',
+  ],
+  [/^@radikal\.coop$/, 'Handle shown on the Our Voice page alongside the podcast profile.'],
+  [
+    /^(a pioneering social enterprise at the|intersection of technology, food systems, and|community empowerment\.)$/,
+    'Home introduction rewritten in the redesign (hero, Our Impact intro and production story).',
+  ],
   [
     /^(Invest|Donate|Contribute) \$[\d,]+( Monthly)?$/,
     'Dynamic Wix payment button ("<verb> <amount> <frequency>"); kept as the verb in the section\'s Give button.',
@@ -192,7 +223,7 @@ interface Row {
   status: 'Found' | 'Explained' | 'MISSING';
 }
 
-function checkItem(item: WixItem, preferred: Leaf[]): Row {
+function checkItem(item: WixItem, preferred: Leaf[], pageNote?: string): Row {
   const kind = item.kind === 'heading' ? `h${String(item.level)}` : item.kind;
 
   if (item.kind === 'image' && item.wixMedia) {
@@ -254,7 +285,7 @@ function checkItem(item: WixItem, preferred: Leaf[]): Row {
   }
   if (explanation) return { kind, content: text, location: explanation, status: 'Explained' };
   if (text === '© 2035 by radikal.co. Powered and secured by Wix') {
-    const copyright = findText('© 2035 by radikal.co.', siteLeaves);
+    const copyright = siteLeaves.find((leaf) => leaf.key.endsWith('footer.copyright'));
     return {
       kind,
       content: text,
@@ -262,6 +293,7 @@ function checkItem(item: WixItem, preferred: Leaf[]): Row {
       status: copyright ? 'Explained' : 'MISSING',
     };
   }
+  if (pageNote) return { kind, content: text, location: pageNote, status: 'Explained' };
   return { kind, content: text, location: '—', status: 'MISSING' };
 }
 
@@ -338,7 +370,11 @@ for (const page of pages) {
     `- Page title: "${page.wixTitle}" → \`seo.title\` + site title template`,
     '',
   );
-  table(page.items.map((item) => checkItem(item, pageLeaves.get(page.newSlug) ?? [])));
+  table(
+    page.items.map((item) =>
+      checkItem(item, pageLeaves.get(page.newSlug) ?? [], EXPLAINED_PAGES[page.newSlug]),
+    ),
+  );
 }
 
 lines.push(

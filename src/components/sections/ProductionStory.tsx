@@ -1,55 +1,49 @@
-import { Button } from '@/components/ui/Button';
-import { Container } from '@/components/ui/Container';
-import { ContentImage } from '@/components/ui/ContentImage';
-import { Heading } from '@/components/ui/Heading';
-import { Markdown } from '@/components/ui/Markdown';
-import { Section } from '@/components/ui/Section';
+import { Photo } from '@/components/proto/Photo';
+import { Rich } from '@/components/proto/Rich';
+import { SectionTitle } from '@/components/proto/SectionTitle';
+import { SmartLink } from '@/components/ui/SmartLink';
 
 import type { SectionProps } from './types';
 
-/** A production story with editable copy and the new-look photo mosaic. */
+/** "Our RADIKAL Production": photographs in three columns behind a tinted half, with the story. */
 export function ProductionStory({
   section,
   headingLevel,
   headingId,
 }: SectionProps<'productionStory'>) {
-  const { tone } = section;
-
+  const columns: (typeof section.images)[] = [];
+  for (let i = 0; i < section.images.length; i += 2) columns.push(section.images.slice(i, i + 2));
   return (
-    <Section
-      tone={tone}
-      anchor={section.anchor}
-      labelledBy={headingId}
-      className="production-story relative isolate overflow-hidden"
+    <section
+      className="production"
+      id={section.anchor}
+      data-parallax="0.12"
+      aria-labelledby={headingId}
     >
-      <Container className="production-story__content relative z-10">
-        <div className="production-story__copy flex flex-col gap-6">
-          <Heading level={headingLevel} id={headingId}>
-            {section.heading}
-          </Heading>
-          {section.lead ? <p className="text-lead font-medium">{section.lead}</p> : null}
-          <Markdown source={section.body} tone={tone} />
-          {section.button ? (
-            <Button
-              link={section.button}
-              tone={tone}
-              context={section.heading}
-              className="self-start"
-            />
-          ) : null}
-        </div>
-      </Container>
-      <div className="production-story__mosaic">
-        {section.images.map((image, index) => (
-          <ContentImage
-            key={image.src + '-' + String(index)}
-            image={image}
-            sizes="(min-width: 768px) 55vw, 50vw"
-            frame="aspect-[3/4] md:aspect-auto md:h-full"
-            className="rounded-card"
-          />
+      <div className="production__photos" data-parallax-layer aria-hidden="true">
+        {columns.map((column, index) => (
+          <figure key={index}>
+            {column.map((image) => (
+              <Photo key={image.src} image={image} decorative />
+            ))}
+          </figure>
         ))}
       </div>
-    </Section>
+      <div className="container">
+        <div className="production__text">
+          <SectionTitle id={headingId} level={headingLevel} text={section.heading}>
+            {section.heading}
+          </SectionTitle>
+          {section.lead ? <p className="lead">{section.lead}</p> : null}
+          <Rich source={section.body} listClass="its-about" />
+          {section.closing ? <p className="production__close">{section.closing}</p> : null}
+          {section.button ? (
+            <SmartLink className="btn btn--solid" href={section.button.href}>
+              {section.button.label}
+            </SmartLink>
+          ) : null}
+        </div>
+      </div>
+    </section>
   );
 }

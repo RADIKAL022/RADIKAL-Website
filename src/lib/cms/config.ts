@@ -2,6 +2,8 @@ import {
   type CmsField,
   imageField,
   linkField,
+  markdownField,
+  selectField,
   stringField,
   textField,
   urlField,
@@ -52,7 +54,7 @@ export function buildCmsConfig({ repo, branch, siteUrl, adminUrl = siteUrl }: Cm
     public_folder: '/images',
     slug: { encoding: 'ascii', clean_accents: true, sanitize_replacement: '-' },
     // A tuple, so each collection keeps its own shape (files vs folder) for callers and tests.
-    collections: [siteCollection(), pagesCollection()] as const,
+    collections: [siteCollection(), pagesCollection(), dataCollection()] as const,
   };
 }
 
@@ -153,6 +155,43 @@ function pageFields(): CmsField[] {
   ];
 }
 
+const bool = (name: string, label: string, def = false, hint?: string): CmsField => ({
+  name,
+  label,
+  widget: 'boolean',
+  required: false,
+  default: def,
+  ...(hint ? { hint } : {}),
+});
+
+const num = (
+  name: string,
+  label: string,
+  min: number,
+  extra: Record<string, unknown> = {},
+): CmsField => ({
+  name,
+  label,
+  widget: 'number',
+  value_type: 'float',
+  min,
+  ...extra,
+});
+
+const idField = (name: string, label: string, hint: string): CmsField => ({
+  name,
+  label,
+  widget: 'string',
+  pattern: ['^[a-z0-9-]+$', 'Use lowercase letters, numbers and dashes only'],
+  hint,
+});
+
+const ICONS = [
+  { label: 'Seedling', value: 'sprout' },
+  { label: 'Pen', value: 'pen' },
+  { label: 'News', value: 'news' },
+];
+
 function siteFields(): CmsField[] {
   return [
     stringField('name', 'Organisation name', { max: 60 }),
@@ -160,7 +199,8 @@ function siteFields(): CmsField[] {
       max: 200,
       hint: 'Used by search engines to describe the organisation.',
     }),
-    imageField('logo', 'Logo'),
+    imageField('logo', 'Logo (dark, used in the header)'),
+    imageField('logoLight', 'Logo (light, used in the footer and on the home cover)'),
     {
       name: 'header',
       label: 'Header',
@@ -170,12 +210,13 @@ function siteFields(): CmsField[] {
         stringField('menuLabel', 'Menu button text', { max: 30 }),
         stringField('closeMenuLabel', 'Close menu button text', { max: 30 }),
         linkField('button', 'Header button'),
+        stringField('searchPlaceholder', 'Search box hint', { max: 80 }),
       ],
     },
     {
       name: 'menu',
       label: 'Main menu',
-      label_singular: 'menu group',
+      label_singular: 'menu item',
       widget: 'list',
       summary: '{{fields.label}}',
       collapsed: true,
@@ -186,6 +227,25 @@ function siteFields(): CmsField[] {
           required: false,
           hint: 'Leave empty if this item only groups the links below.',
         }),
+        selectField(
+          'kind',
+          'What it is',
+          [
+            { label: 'Normal link or group', value: 'link' },
+            { label: 'Home (shows only a house icon)', value: 'home' },
+            { label: 'Shop (opens the shop panel)', value: 'shop' },
+          ],
+          'link',
+        ),
+        {
+          name: 'activeOn',
+          label: 'Also highlighted on these pages',
+          widget: 'list',
+          required: false,
+          default: [],
+          max: 8,
+          field: urlField('page', 'Page', { hint: 'e.g. /the-bag' }),
+        },
         {
           name: 'children',
           label: 'Links in this group',
@@ -195,8 +255,33 @@ function siteFields(): CmsField[] {
           default: [],
           summary: '{{fields.label}}',
           max: 10,
-          fields: linkField('link', 'Link').fields,
+          fields: [
+            ...linkField('link', 'Link').fields,
+            selectField(
+              'icon',
+              'Small icon (optional)',
+              [{ label: 'None', value: '' }, ...ICONS],
+              '',
+            ),
+          ],
         },
+      ],
+    },
+    {
+      name: 'shopMenu',
+      label: 'Shop panel in the menu',
+      widget: 'object',
+      collapsed: true,
+      fields: [
+        stringField('categoriesTitle', 'Categories heading', { max: 40 }),
+        stringField('allProductsLabel', '"All products" link', { max: 40 }),
+        stringField('brandsTitle', 'Brands heading', { max: 40 }),
+        stringField('brandsNote', 'Note under the brands', { required: false, max: 80 }),
+        stringField('lookbooksTitle', 'Lookbooks heading', { max: 40 }),
+        stringField('featuredProduct', 'Featured product (its id from Shop and plans)', {
+          max: 80,
+        }),
+        stringField('featuredCta', 'Featured product button', { max: 40 }),
       ],
     },
     {
@@ -210,9 +295,12 @@ function siteFields(): CmsField[] {
           name: 'email',
           label: 'Email',
           widget: 'string',
+          required: false,
           pattern: ['^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$', 'Enter a valid email address'],
+          hint: 'Leave empty while the address is not confirmed; the note below is shown instead.',
         },
-        stringField('location', 'Location', { max: 120 }),
+        stringField('emailNote', 'Note shown when there is no email', { required: false, max: 80 }),
+        stringField('location', 'Location', { max: 200 }),
       ],
     },
     {
@@ -235,10 +323,15 @@ function siteFields(): CmsField[] {
           name: 'href',
           label: 'Profile address',
           widget: 'string',
+          required: false,
           pattern: ['^https://\\S+$', 'Must start with https://'],
+          hint: 'Leave empty while the account is not confirmed: the icon then shows a small notice.',
         },
       ],
     },
+    stringField('socialPending', 'Notice shown when an icon without an address is clicked', {
+      max: 160,
+    }),
     {
       name: 'footer',
       label: 'Footer',
@@ -246,35 +339,93 @@ function siteFields(): CmsField[] {
       collapsed: true,
       fields: [
         {
+          name: 'newsletter',
+          label: 'Newsletter box',
+          widget: 'object',
+          collapsed: true,
+          fields: [
+            stringField('title', 'Heading', { max: 80 }),
+            {
+              name: 'body',
+              label: 'Lines of text',
+              widget: 'list',
+              max: 4,
+              field: stringField('line', 'Line', { max: 200 }),
+            },
+            stringField('placeholder', 'Email field hint', { max: 80 }),
+            stringField('button', 'Button text', { max: 40 }),
+          ],
+        },
+        {
           name: 'groups',
           label: 'Link columns',
           label_singular: 'column',
           widget: 'list',
           summary: '{{fields.title}}',
+          required: false,
+          default: [],
           max: 6,
           fields: [
             stringField('title', 'Column heading', { max: 60 }),
+            urlField('href', 'Make the heading a large link to', { required: false }),
             {
               name: 'links',
               label: 'Links',
               label_singular: 'link',
               widget: 'list',
               summary: '{{fields.label}}',
+              required: false,
+              default: [],
               max: 12,
-              fields: linkField('link', 'Link').fields,
+              fields: [
+                ...linkField('link', 'Link').fields,
+                selectField(
+                  'icon',
+                  'Small icon (optional)',
+                  [{ label: 'None', value: '' }, ...ICONS],
+                  '',
+                ),
+              ],
             },
           ],
         },
-        {
-          name: 'legalLinks',
-          label: 'Legal links',
-          label_singular: 'link',
-          widget: 'list',
-          summary: '{{fields.label}}',
-          max: 8,
-          fields: linkField('link', 'Link').fields,
-        },
         stringField('copyright', 'Copyright line', { max: 200 }),
+        {
+          name: 'designedBy',
+          label: '"Designed by" credit',
+          widget: 'object',
+          collapsed: true,
+          fields: [
+            stringField('text', 'Lead-in text', { max: 40 }),
+            stringField('name', 'Name', { max: 60 }),
+            urlField('href', 'Link to', {
+              required: false,
+              hint: 'Leave empty while the link is not ready.',
+            }),
+            stringField('pending', 'Notice shown when clicked without a link', {
+              required: false,
+              max: 160,
+            }),
+          ],
+        },
+        linkField('photoCredits', 'Photo credits link'),
+      ],
+    },
+    {
+      name: 'cookie',
+      label: 'Cookie banner',
+      widget: 'object',
+      collapsed: true,
+      fields: [
+        stringField('title', 'Heading', { max: 40 }),
+        textField('text', 'Text', { max: 300 }),
+        linkField('privacyLink', 'Privacy link'),
+        stringField('note', 'Small note', { required: false, max: 120 }),
+        stringField('necessary', 'Necessary cookies label', { max: 30 }),
+        stringField('analytics', 'Analytics label', { max: 30 }),
+        stringField('marketing', 'Marketing label', { max: 30 }),
+        stringField('save', 'Save button', { max: 30 }),
+        stringField('acceptAll', 'Accept all button', { max: 30 }),
       ],
     },
     {
@@ -298,7 +449,6 @@ function siteFields(): CmsField[] {
       fields: [
         stringField('skipLink', '"Skip to content" link', { max: 60 }),
         stringField('mainNavLabel', 'Name of the main menu', { max: 40 }),
-        stringField('legalNavLabel', 'Name of the legal links list', { max: 40 }),
         stringField('socialNavLabel', 'Name of the social links list', { max: 40 }),
         stringField('galleryClose', 'Gallery: close button', { max: 30 }),
         stringField('galleryPrevious', 'Gallery: previous button', { max: 30 }),
@@ -335,5 +485,250 @@ function siteFields(): CmsField[] {
         imageField('shareImage', 'Default picture when shared on social media'),
       ],
     },
+  ];
+}
+
+/** Shop products, plans and journal articles: shared lists that several pages read. */
+function dataCollection() {
+  return {
+    name: 'data',
+    label: 'Shop and Our Voice',
+    description: 'Products, subscription plans, lookbooks and Our Voice articles.',
+    editor: { preview: false },
+    files: [
+      {
+        name: 'shop',
+        label: 'Shop and plans',
+        file: 'content/shop.json',
+        format: 'json',
+        fields: shopFields(),
+      },
+      {
+        name: 'voice',
+        label: 'Our Voice articles',
+        file: 'content/voice.json',
+        format: 'json',
+        fields: voiceFields(),
+      },
+    ],
+  };
+}
+
+function shopFields(): CmsField[] {
+  const listOf = (
+    name: string,
+    label: string,
+    singular: string,
+    summary: string,
+    fields: CmsField[],
+    extra: Record<string, unknown> = {},
+  ): CmsField => ({
+    name,
+    label,
+    label_singular: singular,
+    widget: 'list',
+    summary,
+    collapsed: true,
+    fields,
+    ...extra,
+  });
+  return [
+    listOf(
+      'categories',
+      'Product categories',
+      'category',
+      '{{fields.label}}',
+      [
+        idField(
+          'id',
+          'Short name (no spaces)',
+          'Used inside links like /shop?category=bags. Do not change once products use it.',
+        ),
+        stringField('label', 'Name shown', { max: 40 }),
+      ],
+      { min: 1, max: 12 },
+    ),
+    listOf(
+      'brands',
+      'Brands',
+      'brand',
+      '{{fields.label}}',
+      [
+        idField('id', 'Short name (no spaces)', 'Do not change once products use it.'),
+        stringField('label', 'Name shown', { max: 60 }),
+      ],
+      { min: 1, max: 20 },
+    ),
+    imageField('bagImage', 'Picture of the subscription bag'),
+    {
+      name: 'plans',
+      label: 'Subscription plans',
+      widget: 'object',
+      collapsed: true,
+      fields: [
+        stringField('cadence', 'How often a bag arrives', { max: 40 }),
+        stringField('cta', 'Add-to-cart button', { max: 40 }),
+        stringField('interestLabel', 'Register-interest button', { max: 40 }),
+        stringField('tbcLabel', 'Text shown when a price is not set', { max: 60 }),
+        listOf(
+          'terms',
+          'Plan lengths',
+          'length',
+          '{{fields.label}}',
+          [
+            num('months', 'Months', 1, { value_type: 'int', max: 36 }),
+            stringField('label', 'Name shown', { max: 40 }),
+            stringField('billing', 'Billing note', { required: false, max: 40 }),
+            stringField('commitment', 'Commitment text', { max: 80 }),
+          ],
+          { min: 1, max: 6 },
+        ),
+        listOf(
+          'tiers',
+          'Bags you can subscribe to',
+          'bag',
+          '{{fields.name}}',
+          [
+            idField('id', 'Short name (no spaces)', 'e.g. everyday'),
+            stringField('name', 'Name', { max: 40 }),
+            stringField('contents', 'What is inside', { max: 160 }),
+            stringField('clutch', 'Clutch line', { max: 120 }),
+            stringField('note', 'Note under the plan cards', { max: 300 }),
+            listOf(
+              'prices',
+              'Monthly price per plan length',
+              'price',
+              '{{fields.months}} months: {{fields.price}}',
+              [
+                num('months', 'Plan length in months', 1, { value_type: 'int', max: 36 }),
+                num('price', 'Monthly price (US dollars)', 0),
+              ],
+              { required: false, default: [], collapsed: false },
+            ),
+          ],
+          { min: 1, max: 4 },
+        ),
+      ],
+    },
+    listOf(
+      'products',
+      'Products',
+      'product',
+      '{{fields.name}}',
+      [
+        idField(
+          'id',
+          'Short name for the address',
+          'The product page is /product/this-name. Do not change once the product is live.',
+        ),
+        stringField('name', 'Name', { max: 80 }),
+        stringField('category', 'Category (short name)', { max: 40 }),
+        stringField('brand', 'Brand (short name)', { max: 60 }),
+        num('price', 'Price (US dollars)', 0),
+        num('order', 'Position (higher is newer)', 1, { value_type: 'int' }),
+        bool('featured', 'Featured'),
+        bool('named', 'Named in RADIKAL copy (not a sample)'),
+        bool('sample', 'Sample listing only'),
+        stringField('short', 'Short description', { required: false, max: 300 }),
+        stringField('ingredientNote', 'Ingredients note', { required: false, max: 200 }),
+        imageField('image', 'Product picture'),
+        imageField('photo', 'Lifestyle photo (third in the gallery)'),
+      ],
+      { min: 1, max: 200 },
+    ),
+    {
+      name: 'defaults',
+      label: 'Product page texts',
+      widget: 'object',
+      collapsed: true,
+      fields: [
+        stringField('sizePending', 'Size not set', { max: 80 }),
+        stringField('descriptionPending', 'Description not set', { max: 300 }),
+        stringField('sampleListing', 'Sample listing note', { max: 300 }),
+        stringField('uprootNote', 'Uproot note', { max: 400 }),
+        {
+          name: 'promises',
+          label: 'Promises',
+          widget: 'list',
+          max: 8,
+          field: stringField('promise', 'Promise', { max: 160 }),
+        },
+      ],
+    },
+    listOf(
+      'lookbooks',
+      'Lookbooks',
+      'lookbook',
+      '{{fields.title}}',
+      [
+        idField('id', 'Short name (no spaces)', 'Used in /lookbook#name.'),
+        stringField('title', 'Title', { max: 80 }),
+        imageField('photo', 'Photo'),
+        imageField('photo2', 'Second photo'),
+        stringField('text', 'Text', { max: 400 }),
+        {
+          name: 'products',
+          label: 'Products shown (short names)',
+          widget: 'list',
+          min: 1,
+          max: 6,
+          field: stringField('product', 'Product', { max: 80 }),
+        },
+      ],
+      { required: false, default: [], max: 12 },
+    ),
+  ];
+}
+
+function voiceFields(): CmsField[] {
+  return [
+    {
+      name: 'categories',
+      label: 'Categories',
+      label_singular: 'category',
+      widget: 'list',
+      summary: '{{fields.label}}',
+      collapsed: true,
+      min: 1,
+      max: 8,
+      fields: [
+        idField('id', 'Short name (no spaces)', 'Do not change once articles use it.'),
+        stringField('label', 'Name shown', { max: 60 }),
+        selectField('icon', 'Icon', ICONS, 'pen'),
+      ],
+    },
+    {
+      name: 'articles',
+      label: 'Articles',
+      label_singular: 'article',
+      widget: 'list',
+      summary: '{{fields.title}}',
+      collapsed: true,
+      min: 1,
+      max: 200,
+      fields: [
+        idField('id', 'Short name for the address', 'The article is /article/this-name.'),
+        stringField('cat', 'Category (short name)', { max: 40 }),
+        stringField('title', 'Title', { max: 160 }),
+        {
+          name: 'date',
+          label: 'Date (YYYY-MM-DD)',
+          widget: 'string',
+          pattern: ['^\\d{4}-\\d{2}-\\d{2}$', 'Use a date like 2020-10-12'],
+        },
+        num('read', 'Minutes to read', 1, { value_type: 'int', max: 60 }),
+        imageField('image', 'Picture'),
+        bool('featured', 'Show as the featured story'),
+        bool('sample', 'Sample article (shows the sample notice)'),
+        stringField('basedOn', 'Where the text comes from', { required: false, max: 200 }),
+        textField('excerpt', 'Short summary', { max: 400 }),
+        markdownField('body', 'Article', { max: 20000 }),
+      ],
+    },
+    textField('sampleNote', 'Notice under sample articles', { max: 300 }),
+    textField('basedOnNote', 'Notice under articles based on a source', {
+      max: 300,
+      hint: 'Write {source} where the source name should appear.',
+    }),
   ];
 }

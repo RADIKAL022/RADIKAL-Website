@@ -2,77 +2,76 @@
   "title": "The Bag",
   "seo": {
     "title": "The Bag",
-    "description": "Learn about the RADIKAL beauty and wellness bag and the women-owned Haitian businesses behind its products."
+    "description": "RADIKAL’s beauty bag subscription: a hand-woven straw bag of Haitian beauty products every six weeks."
   },
   "sections": [
     {
       "type": "hero",
       "tone": "forest",
       "heading": "The Bag",
-      "body": "A beauty and wellness bag featuring products made by women-owned small businesses in Haiti.",
+      "body": "Look good, smell good, AND feel good with our beauty bag subscription.",
       "image": {
-        "src": "/images/basket-sweet-potatoes.jpg",
-        "alt": "Sweet potatoes gathered in a woven basket"
+        "src": "/images/hands-sorting-basket.jpg",
+        "alt": "Sorting the morning’s harvest"
       },
-      "presentation": "compact",
-      "button": {
-        "label": "How it works",
-        "href": "#how-it-works"
-      }
+      "presentation": "standard"
     },
     {
-      "type": "featureGrid",
+      "type": "steps",
       "tone": "cream",
       "anchor": "how-it-works",
+      "variant": "journey",
       "heading": "How It Works",
-      "layout": "grid",
-      "columns": 4,
       "items": [
         {
-          "label": "01",
           "title": "Choose your bag",
-          "body": "Essential holds medium-sized samples in a hand-woven white and blue clutch. Luxe holds deluxe samples in a hand-woven white and gold clutch. Counts and sizes are being confirmed."
+          "text": "**Essential**: medium-sized samples in a hand woven white and blue clutch, or **Luxe**: deluxe samples in a hand woven white and gold clutch."
         },
         {
-          "label": "02",
           "title": "Choose your commitment",
-          "body": "Bags are billed monthly. Plan lengths and billing details are being confirmed."
+          "text": "A 3, 6 or 12 month plan, billed monthly."
         },
         {
-          "label": "03",
           "title": "Receive it every six weeks",
-          "body": "A bag full of your soon-to-be favorite products, delivered straight to your door."
+          "text": "A bag full of your soon-to-be favorite products, delivered straight to your door."
         },
         {
-          "label": "04",
           "title": "Reuse the straw bag",
-          "body": "Shipped in reusable straw bags (hand-woven, of course) and kept snug in dried banana leaves."
+          "text": "Shipped in reusable straw bags (hand-woven, of course) and kept snug in dried banana leaves."
         }
       ]
     },
     {
-      "type": "textBlock",
-      "tone": "tan",
-      "heading": "Bye-Bye Delivery Guilt",
-      "subheading": "Hello ethical indulgence!",
-      "body": "You can **FEEL** good knowing our products are produced with zero waste, filled in biodegradable paper packaging, sustainably shipped in reusable straw bags (hand-woven, of course), and kept snug in some good-ole dried banana leaves.\n\nAnd to top it all off, every item in your beauty bag is organic and produced by women-owned small business in Haiti.",
-      "image": {
-        "src": "/images/market-smile-basket.jpg",
-        "alt": "A market vendor smiling beside a basket of produce"
-      },
-      "imagePosition": "right",
-      "layout": "overlap"
+      "type": "subscription",
+      "tone": "mint",
+      "anchor": "subscribe",
+      "heading": "Subscribe Now",
+      "note": "Billed monthly; a new bag every six weeks. Renewal and cancellation terms pending."
     },
     {
-      "type": "callToAction",
-      "tone": "forest",
-      "heading": "Explore the current overview",
-      "body": "Read about the bag and see updates as plan details are confirmed.",
+      "type": "collection",
+      "tone": "cream",
+      "anchor": "inside",
+      "kind": "bagInside",
+      "heading": "What’s Inside",
+      "intro": "We’re talking goodies like luscious 100% cocoa butter body bars, exhilarating rapadou scrubs, and purifying volcanic ash masks."
+    },
+    {
+      "type": "textBlock",
+      "tone": "cream",
+      "layout": "overlap",
+      "heading": "Bye-Bye Delivery Guilt",
+      "lead": "Hello ethical indulgence!",
+      "body": "You can **FEEL** good knowing our products are produced with zero waste, filled in biodegradable paper packaging, sustainably shipped in reusable straw bags (hand-woven, of course), and kept snug in some good-ole dried banana leaves.\n\nAnd to top it all off, every item in your beauty bag is organic and produced by women-owned small business in Haiti.",
       "button": {
-        "label": "The Bag on Home",
-        "href": "/#subscribe"
+        "label": "Read the bag FAQs",
+        "href": "/faq"
       },
-      "style": "banner"
+      "image": {
+        "src": "/images/limes-basket.jpg",
+        "alt": "Limes piled in a hand-woven basket at a market"
+      },
+      "caption": "Limes in a woven basket"
     }
   ]
 }

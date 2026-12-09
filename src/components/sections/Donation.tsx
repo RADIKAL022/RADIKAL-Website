@@ -1,74 +1,102 @@
-import { Button } from '@/components/ui/Button';
-import { Container } from '@/components/ui/Container';
-import { Heading } from '@/components/ui/Heading';
-import { Markdown } from '@/components/ui/Markdown';
-import { Section } from '@/components/ui/Section';
-import { SmartLink } from '@/components/ui/SmartLink';
-import { TONES } from '@/lib/design/tones';
-import { type SharePlatform, shareUrls } from '@/lib/share';
+'use client';
+
+import { Form } from '@/components/proto/Form';
+import { Photo } from '@/components/proto/Photo';
+import { Rich } from '@/components/proto/Rich';
+import { sectionClass, SectionTitle } from '@/components/proto/SectionTitle';
+import { shareUrls } from '@/lib/share';
 
 import type { SectionProps } from './types';
 
-const SHARE_ORDER: readonly SharePlatform[] = ['facebook', 'x', 'whatsapp'];
+const slug = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 
-/**
- * Giving levels with what each amount funds, and a button to give. The original Wix payment
- * form is replaced by a link (set per section in the CMS) because the site has no payment backend.
- */
+/** "Make a difference": pick a frequency and an amount. Demonstration only: nothing is charged. */
 export function Donation({ section, headingLevel, headingId, context }: SectionProps<'donation'>) {
-  const { tone } = section;
-  const share = shareUrls(context.pageUrl);
-  const labels = context.site.share;
-
+  const links = shareUrls(context.pageUrl);
+  const share = context.site.share;
+  const formId = `invest-${headingId}`;
+  const [firstTier] = section.tiers;
   return (
-    <Section tone={tone} anchor={section.anchor} labelledBy={headingId}>
-      <Container className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
-        <div className="flex flex-col gap-6">
-          <Heading level={headingLevel} id={headingId}>
+    <section className={sectionClass(section.tone)} id={section.anchor} aria-labelledby={headingId}>
+      <div className="invest-make container">
+        <div className="invest-make__intro">
+          <SectionTitle id={headingId} level={headingLevel} text={section.heading}>
             {section.heading}
-          </Heading>
-          {section.body ? <Markdown source={section.body} tone={tone} /> : null}
-          {section.frequencyLabel && section.frequencies.length > 0 ? (
-            <p>
-              <span className="font-normal">{section.frequencyLabel}: </span>
-              {section.frequencies.join(' · ')}
-            </p>
+          </SectionTitle>
+          {section.body ? <Rich source={section.body} /> : null}
+          {section.frequencies.length ? (
+            <fieldset className="invest-make__freq">
+              <legend className="sr-only">{section.frequencyLabel ?? 'Frequency'}</legend>
+              <span className="invest-make__label">{section.frequencyLabel ?? 'Frequency'}:</span>
+              {section.frequencies.map((frequency, index) => (
+                <label className="check" key={frequency}>
+                  <input
+                    type="radio"
+                    name="frequency"
+                    value={slug(frequency)}
+                    form={formId}
+                    defaultChecked={index === 0}
+                  />
+                  <span>{frequency}</span>
+                </label>
+              ))}
+            </fieldset>
           ) : null}
+          {section.image ? <Photo image={section.image} className="invest-make__bird" /> : null}
         </div>
-
-        <div className="flex flex-col gap-8">
-          {section.amountLabel ? (
-            <p className={`text-eyebrow uppercase ${TONES[tone].muted}`}>{section.amountLabel}</p>
-          ) : null}
-          <ul className="grid gap-4 sm:grid-cols-2">
+        <Form
+          id={formId}
+          onValid={() =>
+            'Thank you. This is a design prototype, so nothing was charged or stored. Secure payments will connect to the payment platform at launch.'
+          }
+        >
+          <div className="invest-make__label" id={`${formId}-amount`}>
+            {section.amountLabel ?? 'Amount'}
+          </div>
+          <div className="amounts" role="radiogroup" aria-labelledby={`${formId}-amount`}>
             {section.tiers.map((tier) => (
-              <li
-                key={`${tier.amount}-${tier.description}`}
-                className="flex flex-col gap-2 rounded-card border border-current/30 p-5"
-              >
-                <span className="font-display text-h3">{tier.amount}</span>
-                <span>{tier.description}</span>
-              </li>
+              // eslint-disable-next-line jsx-a11y/label-has-associated-control -- the radio sits inside; its text is in the nested spans
+              <label className="amount" key={tier.amount}>
+                <input
+                  type="radio"
+                  name="amount"
+                  value={tier.amount.replace(/[^\d.]/g, '')}
+                  required
+                  defaultChecked={tier === firstTier}
+                />
+                <span className="amount__box">
+                  <strong>{tier.amount}</strong>
+                  <span>{tier.description}</span>
+                </span>
+              </label>
             ))}
-          </ul>
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <Button link={section.button} tone={tone} />
+          </div>
+          <div className="invest-make__actions">
+            <button className="btn btn--solid" type="submit">
+              {section.button.label}
+            </button>
             {section.showShareLinks ? (
-              <nav aria-label={labels.label}>
-                <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-                  {SHARE_ORDER.map((platform) => (
-                    <li key={platform}>
-                      <SmartLink href={share[platform]} className={TONES[tone].link}>
-                        {labels[platform]}
-                      </SmartLink>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
+              <div className="invest-make__share">
+                {share.label}:
+                <a href={links.facebook} target="_blank" rel="noopener noreferrer">
+                  {share.facebook}
+                </a>
+                <a href={links.x} target="_blank" rel="noopener noreferrer">
+                  {share.x}
+                </a>
+                <a href={links.whatsapp} target="_blank" rel="noopener noreferrer">
+                  {share.whatsapp}
+                </a>
+              </div>
             ) : null}
           </div>
-        </div>
-      </Container>
-    </Section>
+          {section.note ? <p className="plan-note">{section.note}</p> : null}
+        </Form>
+      </div>
+    </section>
   );
 }

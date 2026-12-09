@@ -171,7 +171,7 @@ describe('new-look layouts and settings', () => {
     expect(page.sections[1]).toMatchObject({ display: 'M A P O U' });
   });
 
-  it('accepts the overlap layout on text blocks and defaults to split', () => {
+  it('accepts the overlap layout on text blocks and defaults to prose', () => {
     const page = pageSchema.parse({
       ...minimalPage,
       sections: [
@@ -184,7 +184,7 @@ describe('new-look layouts and settings', () => {
         },
       ],
     });
-    expect(page.sections[0]).toMatchObject({ layout: 'split' });
+    expect(page.sections[0]).toMatchObject({ layout: 'prose' });
     expect(page.sections[1]).toMatchObject({ layout: 'overlap' });
     const aside = pageSchema.parse({
       ...minimalPage,

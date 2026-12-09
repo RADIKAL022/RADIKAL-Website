@@ -1,11 +1,15 @@
 import type { ReactNode } from 'react';
 
 import type { HeadingLevel } from '@/components/ui/Heading';
-import type { SectionOf, SectionType, Site } from '@/types/content';
+import type { SectionOf, SectionType, Shop, Site, Voice } from '@/types/content';
 
 /** Page-level data a section may need besides its own content. */
 export interface SectionContext {
   site: Site;
+  /** Products, plans and looks (shop sections). */
+  shop: Shop;
+  /** Journal articles (Our Voice sections). */
+  voice: Voice;
   /** Absolute URL of the current page (for share links). */
   pageUrl: string;
   /** Name of the current page, shown as the last item of the visible breadcrumb. */

@@ -1,0 +1,162 @@
+{
+  "categories": [
+    {
+      "id": "blog",
+      "label": "Blog",
+      "icon": "pen"
+    },
+    {
+      "id": "rooting",
+      "label": "The Rooting Project",
+      "icon": "sprout"
+    },
+    {
+      "id": "news",
+      "label": "In the News",
+      "icon": "news"
+    }
+  ],
+  "articles": [
+    {
+      "id": "more-than-just-you",
+      "cat": "blog",
+      "title": "It’s About More Than Just You",
+      "date": "2020-10-12",
+      "read": 3,
+      "image": {
+        "src": "/images/market-pineapple-seated.jpg",
+        "alt": "Pineapple season, Pinchinat"
+      },
+      "featured": true,
+      "sample": false,
+      "basedOn": "RADIKAL’s “Our RADIKAL Production” copy",
+      "excerpt": "Yes, our products will leave your skin glowing. But RADIKAL is about empowering women, tackling the root causes of poverty, and building-up Haiti.",
+      "body": "RADIKAL is about feeling good from the inside out.\n\nYes, our products will leave your skin glowing. Yes, you will get the pampering you deserve. But RADIKAL is about more than just you...\n\n## What it’s about\n\nIt’s about empowering women. It’s about tackling the root causes of poverty. It’s about building-up Haiti. It’s about respecting the environment.\n\n> It’s about you, us, our communities, our earth, and our dreams.\n\nThat’s what makes us RADIKAL."
+    },
+    {
+      "id": "inside-the-bag",
+      "cat": "blog",
+      "title": "Inside the Bag: Straw, Banana Leaves and Zero Waste",
+      "date": "2020-10-05",
+      "read": 3,
+      "image": {
+        "src": "/images/basket-sweet-potatoes.jpg",
+        "alt": "Hand-woven basket, Pinchinat"
+      },
+      "featured": false,
+      "sample": false,
+      "basedOn": "RADIKAL’s “Get the Bag” copy",
+      "excerpt": "Produced with zero waste, filled in biodegradable paper, shipped in hand-woven straw bags and kept snug in dried banana leaves.",
+      "body": "Every six weeks, get a bag full of your soon-to-be favorite products delivered straight to your door.\n\nWe’re talking goodies like luscious 100% cocoa butter body bars, exhilarating rapadou scrubs, and purifying volcanic ash masks.\n\n## Bye-bye delivery guilt, hello ethical indulgence!\n\nYou can FEEL good knowing our products are produced with zero waste, filled in biodegradable paper packaging, sustainably shipped in reusable straw bags (hand-woven, of course), and kept snug in some good-ole dried banana leaves.\n\nAnd to top it all off, every item in your beauty bag is organic and produced by women-owned small business in Haiti."
+    },
+    {
+      "id": "mapou-principles",
+      "cat": "blog",
+      "title": "MAPOU: The Five Principles Behind Everything We Do",
+      "date": "2020-09-28",
+      "read": 2,
+      "image": {
+        "src": "/images/carnival-procession.jpg",
+        "alt": "Carnival procession"
+      },
+      "featured": false,
+      "sample": false,
+      "basedOn": "RADIKAL’s guiding principles (sitemap)",
+      "excerpt": "Mission, Authenticity, People, Origin, Unity — the guiding principles of the RADIKAL family.",
+      "body": "Our RADIKAL mission is to tackle the root causes of gender inequity, economic disparity and poverty creating franchises and providing women with an opportunity to create wealth by investing in their own thriving micro-, small and mid-sized enterprises.\n\n## Our guiding principles\n\n**M — Mission.** We put our mission to serve the vulnerable first.\n\n**A — Authenticity.** We are committed to seeking the real truth.\n\n**P — People.** We apply human-centered design to all goals.\n\n**O — Origin.** We respect and honor our roots and traditions.\n\n**U — Unity.** We strive to unite for the greater good."
+    },
+    {
+      "id": "sdgs-shared-plan",
+      "cat": "blog",
+      "title": "The World’s Shared Plan, Led Locally in Haiti",
+      "date": "2020-09-14",
+      "read": 2,
+      "image": {
+        "src": "/images/children-beach.jpg",
+        "alt": "Children on the beach"
+      },
+      "featured": false,
+      "sample": false,
+      "basedOn": "RADIKAL’s SDG statement (Website Edits)",
+      "excerpt": "The SDGs, adopted by 193 countries in 2015, are the world’s shared plan to end extreme poverty, reduce inequality, and protect the planet by 2030.",
+      "body": "RADIKAL and its partners are working to achieve the Sustainable Development Goals (SDGs). The SDGs, adopted by 193 countries in 2015, are the world’s shared plan to end extreme poverty, reduce inequality, and protect the planet by 2030.\n\nThe RADIKAL family is proud to lead on achieving these goals in Haiti.\n\n## The goals we work toward\n\nGoals 1, 2, 5, 8, 9, 10, 11, 12 and 17 — from No Poverty and Gender Equality to Responsible Consumption and Production and Partnerships for the Goals."
+    },
+    {
+      "id": "meet-a-saradi",
+      "cat": "blog",
+      "title": "Meet a Saradi",
+      "date": "2020-08-30",
+      "read": 4,
+      "image": {
+        "src": "/images/vendor-avocados-smile.jpg",
+        "alt": "Avocado seller"
+      },
+      "featured": false,
+      "sample": true,
+      "excerpt": "Sample article. A profile of a woman entrepreneur in the RADIKAL network — in her own words — will live here.",
+      "body": "Sample article — placeholder content for layout review. RADIKAL to supply the profile, interview and photography credits.\n\nA Saradi is a woman entrepreneur in Haiti. This story format introduces one of them: her business, her products and what the partnership has changed.\n\n## Suggested structure\n\nOpening portrait · Her business in her words · The products she makes · How to support her work."
+    },
+    {
+      "id": "rooting-episode-1",
+      "cat": "rooting",
+      "title": "The Rooting Project — Episode One",
+      "date": "2020-08-20",
+      "read": 6,
+      "image": {
+        "src": "/images/misty-sunrise.jpg",
+        "alt": "Sunrise"
+      },
+      "featured": false,
+      "sample": true,
+      "excerpt": "Sample entry. The Rooting Project’s first story or episode will appear here once RADIKAL supplies the content.",
+      "body": "Sample article — placeholder for The Rooting Project. RADIKAL to confirm the format (stories, podcast or video) and supply the first entries.\n\n## About this series\n\nThe Rooting Project format, description and schedule are pending. This layout supports long-form text, embedded audio or video, and pull quotes."
+    },
+    {
+      "id": "rooting-episode-2",
+      "cat": "rooting",
+      "title": "The Rooting Project — Episode Two",
+      "date": "2020-08-06",
+      "read": 5,
+      "image": {
+        "src": "/images/hillside-sunlight.jpg",
+        "alt": "Hillside at sunrise"
+      },
+      "featured": false,
+      "sample": true,
+      "excerpt": "Sample entry demonstrating how a second Rooting Project story sits in the masonry grid.",
+      "body": "Sample article — placeholder for The Rooting Project.\n\nContent pending from RADIKAL."
+    },
+    {
+      "id": "news-placeholder-1",
+      "cat": "news",
+      "title": "Press Coverage Placeholder",
+      "date": "2020-07-22",
+      "read": 1,
+      "image": {
+        "src": "/images/cathedral.jpg",
+        "alt": "Cathedral"
+      },
+      "featured": false,
+      "sample": true,
+      "excerpt": "Sample entry. Past coverage of RADIKAL (publication, headline, date and link) will be listed here.",
+      "body": "Sample entry — RADIKAL to supply past press coverage (publication, headline, date and link).\n\nIn the News entries can link out to the original article, which opens in a new window."
+    },
+    {
+      "id": "news-placeholder-2",
+      "cat": "news",
+      "title": "Award or Feature Placeholder",
+      "date": "2020-07-01",
+      "read": 1,
+      "image": {
+        "src": "/images/tap-tap.jpg",
+        "alt": "Tap-tap"
+      },
+      "featured": false,
+      "sample": true,
+      "excerpt": "Sample entry for an award, interview or feature about RADIKAL.",
+      "body": "Sample entry — RADIKAL to supply details."
+    }
+  ],
+  "sampleNote": "Sample article — placeholder content for layout review. RADIKAL to supply the final text and images.",
+  "basedOnNote": "Built from RADIKAL’s own copy ({source}). Final article to be reviewed by RADIKAL."
+}

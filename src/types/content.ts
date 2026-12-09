@@ -1,6 +1,15 @@
 import type { z } from 'zod';
 
 import type {
+  articleSchema,
+  lookbookSchema,
+  planTermSchema,
+  planTierSchema,
+  productSchema,
+  shopSchema,
+  voiceSchema,
+} from '@/lib/content/data-schemas';
+import type {
   featureItemSchema,
   imageSchema,
   linkSchema,
@@ -26,3 +35,10 @@ export type SectionType = Section['type'];
 export type SectionOf<T extends SectionType> = Extract<Section, { type: T }>;
 export type Page = z.infer<typeof pageSchema>;
 export type Site = z.infer<typeof siteSchema>;
+export type Shop = z.infer<typeof shopSchema>;
+export type Product = z.infer<typeof productSchema>;
+export type PlanTier = z.infer<typeof planTierSchema>;
+export type PlanTerm = z.infer<typeof planTermSchema>;
+export type Lookbook = z.infer<typeof lookbookSchema>;
+export type Voice = z.infer<typeof voiceSchema>;
+export type Article = z.infer<typeof articleSchema>;

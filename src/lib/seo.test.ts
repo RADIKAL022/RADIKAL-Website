@@ -56,8 +56,8 @@ describe('JSON-LD', () => {
       '@type': 'Organization',
       name: 'RADIKAL',
       url: 'https://radikal.co/',
-      logo: 'https://radikal.co/images/radikal-logo.png',
-      email: 'info@radikal.co',
+      logo: 'https://radikal.co/images/logo.svg',
+      telephone: site.contact.phone,
     });
     expect(org.sameAs).toContain('https://www.instagram.com/radikal.coop');
   });

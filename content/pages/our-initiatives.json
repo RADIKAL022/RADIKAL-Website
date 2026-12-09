@@ -11,7 +11,8 @@
       "align": "left",
       "imagePosition": "right",
       "heading": "Our Initiatives",
-      "body": "Our initiatives are a direct response to the systemic vulnerabilities that undermine the stability and self-sufficiency the Saradi, artisans and farmers work so hard to achieve. They are critical support structures necessary for our economic empowerment efforts to succeed long-term."
+      "body": "Our initiatives are a direct response to the systemic vulnerabilities that undermine the stability and self-sufficiency the Saradi, artisans and farmers work so hard to achieve. They are critical support structures necessary for our economic empowerment efforts to succeed long-term.",
+      "layout": "prose"
     },
     {
       "type": "featureGrid",

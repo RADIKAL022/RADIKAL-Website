@@ -1,32 +1,37 @@
 {
   "title": "Shop",
   "seo": {
-    "title": "Shop",
-    "description": "RADIKAL’s product shop is being prepared.",
-    "noindex": true
+    "title": "Shop RADIKAL",
+    "description": "Shop Haitian beauty and wellness products made by women-owned small businesses."
   },
   "sections": [
     {
       "type": "hero",
       "tone": "forest",
-      "heading": "Shop",
-      "body": "RADIKAL’s shop is being prepared. Product details and prices will be published when they are confirmed.",
+      "heading": "SHOP RADIKAL",
       "image": {
-        "src": "/images/limes-basket.jpg",
-        "alt": "Fresh limes gathered in a market basket"
+        "src": "/images/market-reaching.jpg",
+        "alt": "Market stall, Pinchinat"
       },
-      "presentation": "compact"
+      "presentation": "standard"
     },
     {
-      "type": "callToAction",
-      "tone": "sage",
-      "heading": "Explore The Bag",
-      "body": "Learn about the bag and the women-owned businesses behind its products.",
+      "type": "collection",
+      "tone": "cream",
+      "kind": "catalog"
+    },
+    {
+      "type": "textBlock",
+      "tone": "mint",
+      "layout": "overlap",
+      "heading": "Prefer a Surprise?",
+      "lead": "Every six weeks, get a bag full of your soon-to-be favorite products delivered straight to your door.",
       "button": {
-        "label": "The Bag",
-        "href": "/the-bag"
+        "label": "Get the Bag",
+        "href": "/the-bag#subscribe"
       },
-      "style": "banner"
+      "buttonStyle": "solid",
+      "showBag": true
     }
   ]
 }

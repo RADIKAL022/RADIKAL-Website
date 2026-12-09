@@ -1,0 +1,57 @@
+{
+  "title": "Invest",
+  "seo": {
+    "title": "Invest",
+    "description": "Direct support for RADIKAL’s women entrepreneurs."
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "tone": "forest",
+      "heading": "Invest",
+      "image": {
+        "src": "/images/hands-guava-basket.jpg",
+        "alt": "Guavas in a woven basket"
+      },
+      "presentation": "standard"
+    },
+    {
+      "type": "donation",
+      "tone": "cream",
+      "anchor": "invest-form",
+      "heading": "Make a difference",
+      "body": "Change starts with people like you. Your donation helps make a real impact, one action at a time. Together, we can do more.",
+      "frequencyLabel": "Frequency:",
+      "frequencies": ["One time", "Monthly"],
+      "amountLabel": "Amount",
+      "tiers": [
+        {
+          "amount": "$350",
+          "description": "Training & Certification : funds one woman's comprehensive training in business management, food safety, and sanitation, giving her the professional skills to succeed."
+        },
+        {
+          "amount": "$875",
+          "description": "Equipment Kit : provides a Saradi with essential, high-quality tools, including a clean, efficient cookstove and safe prep equipment, enabling her to operate a sustainable, healthy business."
+        },
+        {
+          "amount": "$1,900",
+          "description": "Seed Capital & Inventory : supplies the initial micro-financing for a Saradi to purchase inventory and organic ingredients directly from local farmers, kickstarting her social business."
+        },
+        {
+          "amount": "$2,500",
+          "description": "Micro-Franchise Launch : fully funds the start-up of a new woman-led micro-franchise, covering training, equipment and food cart, initial inventory, and continuous upskilling in our 18-month program."
+        }
+      ],
+      "button": {
+        "label": "Invest",
+        "href": "#invest-form"
+      },
+      "showShareLinks": true,
+      "image": {
+        "src": "/images/bird.png",
+        "alt": "A small yellow bird in flight"
+      },
+      "note": "Design prototype: there are deliberately no card fields here. Payment is handled securely by the payment platform at launch, and nothing is charged or stored."
+    }
+  ]
+}

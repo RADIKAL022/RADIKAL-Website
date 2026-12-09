@@ -2,130 +2,78 @@
   "title": "Our Work",
   "seo": {
     "title": "Our Work",
-    "description": "Explore RADIKAL’s community-led work in women’s economic empowerment, sustainable food systems and climate resilience."
+    "description": "RADIKAL’s initiatives and impact stories."
   },
   "sections": [
     {
       "type": "hero",
       "tone": "forest",
       "heading": "Our Work",
-      "body": "RADIKAL connects women entrepreneurs, local producers and communities through an integrated approach to economic opportunity and food security.",
       "image": {
         "src": "/images/hands-sorting-basket.jpg",
-        "alt": "Hands sorting produce into a market basket"
+        "alt": "Sorting the morning’s harvest"
       },
-      "presentation": "compact"
+      "presentation": "standard"
     },
     {
-      "type": "featureGrid",
+      "type": "textBlock",
       "tone": "cream",
-      "anchor": "model",
-      "heading": "How the work connects",
-      "intro": "Our model brings together investment, supply chains and climate-smart practices so communities can build durable livelihoods.",
-      "layout": "stacked",
-      "columns": 3,
-      "items": [
-        {
-          "label": "01",
-          "title": "Sustainable Investment",
-          "body": "We provide resources and mentorship to women and youth entrepreneurs as they launch and grow their micro-businesses.",
-          "image": {
-            "src": "/images/vendor-exchange.jpg",
-            "alt": "A vendor and customer exchange produce at a market"
-          }
-        },
-        {
-          "label": "02",
-          "title": "Integrated Supply Chains",
-          "body": "We connect local producers, processing facilities and women entrepreneurs to support reliable access to nutritious food and local markets.",
-          "image": {
-            "src": "/images/basket-sweet-potatoes.jpg",
-            "alt": "Sweet potatoes gathered in a woven basket"
-          }
-        },
-        {
-          "label": "03",
-          "title": "Climate-Smart Practices",
-          "body": "We support practices across the food supply chain that reduce waste, protect ecosystems and strengthen climate resilience.",
-          "image": {
-            "src": "/images/green-hills.jpg",
-            "alt": "Green hills in Haiti"
-          }
-        }
-      ]
-    },
-    {
-      "type": "featureGrid",
-      "tone": "mint",
+      "layout": "list",
       "anchor": "initiatives",
       "heading": "Initiatives",
-      "layout": "grid",
-      "columns": 3,
-      "items": [
+      "body": "- Sanitation and hygiene\n- Clean water\n- Food safety\n- Zero waste/recycling\n- Bio digesters\n- Use of fallen trees/banana, et al\n- Vegetable fibers/compost (SOIL)\n- Reforestation\n- Launching project to plant Mapou trees"
+    },
+    {
+      "type": "storyList",
+      "tone": "cream",
+      "anchor": "impact-stories",
+      "heading": "Impact Stories & Statistics",
+      "stories": [
         {
-          "title": "Sanitation and hygiene"
+          "title": "Strengthening Agro-Entrepreneurship in Haiti",
+          "body": "In Haiti, the project aims to strengthen the production capacity of agro-entrepreneurs by providing agricultural tools and resilient seeds suited to the region. The initiative will enhance agricultural techniques through training in agro-ecological best practices and continuous monitoring of production and yield. This approach is designed to increase incomes, diversify production, and boost self-consumption. The project will be implemented in Haiti’s Southern Region, aligning with national climate protection and adaptation plans under the NDC partnership framework. This component is critical for promoting sustainable self-sufficiency practices among agro-entrepreneurs and improving the socio-economic resilience of participants."
         },
         {
-          "title": "Clean water"
+          "title": "Professionalizing Women Street Vendors",
+          "body": "RADIKAL seeks to make visible and catalyze women entrepreneurs as a force for social impact. Women street vendors involved with RADIKAL take part in an 18-month training program, with workshops that include food sanitation and hygiene, business management, and more. The offered courses are meant to maximize their ability to sustainably run their business, while also providing up-skilling opportunities and prioritizing their livelihoods and wellbeing. Street vendors are given the chance to invest in a clean cooking cart, and the opportunity to participate in a mutual savings program to finance the cost. These carts include upgrades that would be different to finance otherwise, such as including stoves that cook with gas rather than the commonly found, and harmful, charcoal. Access to upskilling and micro-finance provides women with increased financial literacy as well as enhanced economic independence, allowing them to more effectively invest in themselves and their families."
         },
         {
-          "title": "Food safety"
+          "title": "Enhancing Climate Resilience and Sustainable Practices",
+          "body": "RADIKAL implements environmentally friendly practices throughout the food supply chain to lessen the carbon footprint of its processes. Bio-digester systems will be installed in processing facilities, allowing women to turn food preparation waste into fertilizer for farmers, creating a circular economy. Processing facilities will also use biodegradable packaging made from agricultural waste, replacing harmful styrofoam. At a community level, RADIKAL will develop tools, organize workshops, disseminate information, provide training, establish forums, promote biodegradable packaging, create an expert database, and share updated agroforestry practices. These measures will support biodiversity, mitigate climate impacts, and contribute to a sustainable future for the involved regions.\n\nThis project is vital for fostering sustainable agroforestry practices, mitigating climate impacts, supporting biodiversity, and enhancing livelihoods. By creating sustainable livelihoods and improving socio-economic conditions, the project will help reduce the wave of clandestine departures from Haiti, addressing the root causes of migration."
         },
         {
-          "title": "Zero waste and recycling"
-        },
-        {
-          "title": "Bio digesters"
-        },
-        {
-          "title": "Use of fallen trees and banana plants"
-        },
-        {
-          "title": "Vegetable fibers and compost (SOIL)"
-        },
-        {
-          "title": "Reforestation"
-        },
-        {
-          "title": "Launching a project to plant Mapou trees"
+          "title": "Facilitating Haitian Migrant Integration in Monterrey, Chiapas, and the Yucatán Peninsula, Mexico",
+          "body": "The project will facilitate the integration of Haitian migrants into local communities in Monterrey, Chiapas, and the Yucatán Peninsula, Mexico. This component focuses on helping Haitian migrants adapt and thrive in their new environment, fostering a sense of belonging and stability. RADIKAL aims to collaborate with local associations and organizations to provide Haitian migrants in these municipalities with training, resources, employment support, and access to social services. Additionally, the project will focus on upskilling and capacity building for Haitian migrants, enabling them to start revenue-generating activities and small and medium-sized businesses (SMBs). The project will foster community, belonging, and stability through forums and community engagement initiatives."
         }
-      ]
+      ],
+      "stats": [
+        {
+          "value": "2,500+",
+          "label": "women vendors in the network"
+        },
+        {
+          "value": "45",
+          "label": "towns, mainly in the south of the country"
+        },
+        {
+          "value": "50%",
+          "label": "average increase in vendor revenue"
+        },
+        {
+          "value": "75%",
+          "label": "micro-franchise success rate, compared to less than 20% as an informal business"
+        }
+      ],
+      "closing": "RADIKAL’s network currently includes more than 2,500 women vendors in 45 towns, mainly in the south of the country. Even with the added monthly franchise fee and the initial investment on their food cart, women vendor’s revenue increases by 50% on average, and their micro-franchise has a 75% success rate compared to less than 20% as an informal business. Thanks to this higher income and their enhanced financial savvy, women build greater economic independence and resilience."
     },
     {
       "type": "textBlock",
       "tone": "cream",
-      "heading": "Strengthening Agro-Entrepreneurship in Haiti",
-      "body": "In Haiti, the project aims to strengthen the production capacity of agro-entrepreneurs by providing agricultural tools and resilient seeds suited to the region. The initiative will enhance agricultural techniques through training in agro-ecological best practices and continuous monitoring of production and yield. This approach is designed to increase incomes, diversify production, and boost self-consumption. The project will be implemented in Haiti’s Southern Region, aligning with national climate protection and adaptation plans under the NDC partnership framework. This component is critical for promoting sustainable self-sufficiency practices among agro-entrepreneurs and improving the socio-economic resilience of participants.",
-      "eyebrow": "Impact story"
-    },
-    {
-      "type": "textBlock",
-      "tone": "tan",
-      "heading": "Professionalizing Women Street Vendors",
-      "body": "RADIKAL seeks to make visible and catalyze women entrepreneurs as a force for social impact. Women street vendors involved with RADIKAL take part in an 18-month training program, with workshops that include food sanitation and hygiene, business management, and more. The offered courses are meant to maximize their ability to sustainably run their business, while also providing up-skilling opportunities and prioritizing their livelihoods and wellbeing. Street vendors are given the chance to invest in a clean cooking cart, and the opportunity to participate in a mutual savings program to finance the cost. These carts include upgrades that would be different to finance otherwise, such as including stoves that cook with gas rather than the commonly found, and harmful, charcoal. Access to upskilling and micro-finance provides women with increased financial literacy as well as enhanced economic independence, allowing them to more effectively invest in themselves and their families."
-    },
-    {
-      "type": "textBlock",
-      "tone": "cream",
-      "heading": "Enhancing Climate Resilience and Sustainable Practices",
-      "body": "RADIKAL implements environmentally friendly practices throughout the food supply chain to lessen the carbon footprint of its processes. Bio-digester systems will be installed in processing facilities, allowing women to turn food preparation waste into fertilizer for farmers, creating a circular economy. Processing facilities will also use biodegradable packaging made from agricultural waste, replacing harmful styrofoam. At a community level, RADIKAL will develop tools, organize workshops, disseminate information, provide training, establish forums, promote biodegradable packaging, create an expert database, and share updated agroforestry practices. These measures will support biodiversity, mitigate climate impacts, and contribute to a sustainable future for the involved regions."
-    },
-    {
-      "type": "textBlock",
-      "tone": "tan",
-      "heading": "Facilitating Haitian Migrant Integration in Monterrey, Chiapas, and the Yucatán Peninsula, Mexico",
-      "body": "The project will facilitate the integration of Haitian migrants into local communities in Monterrey, Chiapas, and the Yucatán Peninsula, Mexico. This component focuses on helping Haitian migrants adapt and thrive in their new environment, fostering a sense of belonging and stability. RADIKAL aims to collaborate with local associations and organizations to provide Haitian migrants in these municipalities with training, resources, employment support, and access to social services. Additionally, the project will focus on upskilling and capacity building for Haitian migrants, enabling them to start revenue-generating activities and small and medium-sized businesses (SMBs). The project will foster community, belonging, and stability through forums and community engagement initiatives."
-    },
-    {
-      "type": "callToAction",
-      "tone": "forest",
-      "heading": "See the impact",
-      "body": "Learn more about the people, principles and goals at the heart of this work.",
-      "button": {
-        "label": "Our Impact",
-        "href": "/our-impact"
-      },
-      "style": "banner"
+      "layout": "plain",
+      "anchor": "gallery",
+      "heading": "Photo Gallery & Videos",
+      "body": "Photos and videos of past projects: pending, RADIKAL to supply.",
+      "pending": true
     }
   ]
 }

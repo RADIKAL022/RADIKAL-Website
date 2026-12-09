@@ -1,113 +1,94 @@
-import Image from 'next/image';
 import Link from 'next/link';
 
-import { Button } from '@/components/ui/Button';
-import { Container } from '@/components/ui/Container';
-import { ContentImage } from '@/components/ui/ContentImage';
-import { Heading } from '@/components/ui/Heading';
-import { Markdown } from '@/components/ui/Markdown';
-import { Section } from '@/components/ui/Section';
+import { Photo } from '@/components/proto/Photo';
+import { Rich } from '@/components/proto/Rich';
+import { SmartLink } from '@/components/ui/SmartLink';
 
 import type { SectionProps } from './types';
 
-/** Opening band: large heading beside an introduction, optionally followed by a wide photo. */
-export function Hero({ section, headingLevel, headingId, isFirst, context }: SectionProps<'hero'>) {
-  if (section.presentation === 'cover' || section.presentation === 'compact') {
-    const compact = section.presentation === 'compact';
+/**
+ * Page header: a photograph with the title over it. `cover` is the large home page version with
+ * the logo; everything else is the standard page header with the breadcrumb.
+ */
+export function Hero({ section, headingId, context }: SectionProps<'hero'>) {
+  const { site, pageTitle } = context;
+  const picture = section.image ? (
+    <div data-parallax-layer>
+      <Photo image={section.image} decorative priority />
+    </div>
+  ) : null;
+
+  if (section.presentation === 'cover') {
     return (
-      <section
-        id={section.anchor}
-        aria-labelledby={headingId}
-        className={`hero-cover relative isolate flex items-center overflow-hidden bg-forest text-cream ${compact ? 'min-h-[min(60vh,560px)]' : 'min-h-[min(86vh,820px)]'}`}
-      >
-        {section.image ? (
-          <div className="absolute inset-0 z-0" role="img" aria-label={section.image.alt}>
-            <ContentImage
-              image={{ src: section.image.src, alt: '' }}
-              sizes="100vw"
-              frame="h-full w-full"
-              priority={isFirst}
+      <header className="home-hero" id={section.anchor} data-parallax="0.18">
+        {picture}
+        <div className="container">
+          {section.showLogo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              className="home-hero__logo"
+              src={site.logoLight.src}
+              alt={site.logoLight.alt}
+              width={240}
+              height={200}
             />
-          </div>
-        ) : null}
-        <div aria-hidden="true" className="hero-cover__shade absolute inset-0 z-0" />
-        <Container
-          className={`relative z-10 w-full ${compact ? 'py-16 sm:py-20 lg:py-24' : 'py-24 sm:py-32 lg:py-40'}`}
-        >
-          <div className="max-w-5xl">
-            {compact && isFirst ? (
-              <nav aria-label={context.site.ui.breadcrumbLabel} className="mb-6 text-sm text-cream">
-                <ol className="flex flex-wrap items-center gap-2">
-                  <li>
-                    <Link href="/" className="underline-offset-4 hover:underline">
-                      {context.site.ui.breadcrumbHome}
-                    </Link>
-                  </li>
-                  <li aria-hidden="true" className="opacity-70">
-                    /
-                  </li>
-                  <li aria-current="page" className="opacity-90">
-                    {context.pageTitle}
-                  </li>
-                </ol>
-              </nav>
-            ) : null}
-            {section.showLogo ? (
-              <Image
-                src={context.site.logo.src}
-                alt={context.site.logo.alt}
-                width={216}
-                height={180}
-                className="mb-8 h-32 w-auto object-contain brightness-0 invert sm:h-40"
-              />
-            ) : null}
-            <Heading
-              level={headingLevel}
-              size="h1"
-              id={headingId}
-              className="max-w-[16ch] text-cream"
-            >
-              {section.heading}
-            </Heading>
-            {section.body ? (
-              <div className="mt-6 max-w-[40ch] text-cream">
-                <Markdown source={section.body} tone="forest" />
-              </div>
-            ) : null}
-            {section.button ? (
-              <Button
-                link={section.button}
-                tone="sage"
-                context={section.heading}
-                className="hero-cover__cta mt-5"
-              />
-            ) : null}
-          </div>
-        </Container>
-      </section>
+          ) : null}
+          <h1 className="home-hero__title" id={headingId}>
+            <NoBreakDash text={section.heading} />
+          </h1>
+          {section.body ? (
+            <div className="home-hero__lead">
+              <Rich source={section.body} />
+            </div>
+          ) : null}
+          {section.button ? (
+            <SmartLink className="btn btn--solid" href={section.button.href}>
+              {section.button.label}
+            </SmartLink>
+          ) : null}
+        </div>
+      </header>
     );
   }
 
   return (
-    <Section tone={section.tone} anchor={section.anchor} labelledBy={headingId} spacing="none">
-      <Container className="grid gap-8 py-16 sm:py-24 md:grid-cols-2 md:items-center md:gap-16">
-        <Heading level={headingLevel} size="h1" id={headingId}>
-          {section.heading}
-        </Heading>
-        {section.body ? (
-          <div className="max-w-md md:border-b md:border-current md:pb-8">
-            <Markdown source={section.body} tone={section.tone} />
-          </div>
-        ) : null}
-      </Container>
-      {section.image ? (
-        <ContentImage
-          image={section.image}
-          sizes="100vw"
-          frame="aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9]"
-          priority={isFirst}
-        />
-      ) : null}
-    </Section>
+    <header className="page-hero" id={section.anchor} data-parallax="0.15">
+      {picture ?? <div data-parallax-layer style={{ background: 'var(--cocoa)' }} />}
+      <div className="container">
+        <nav aria-label="Breadcrumb">
+          <ol className="crumbs">
+            <li>
+              <Link href="/">{site.ui.breadcrumbHome}</Link>
+            </li>
+            {section.crumbs.map((crumb) => (
+              <li key={crumb.label}>
+                {crumb.href ? <Link href={crumb.href}>{crumb.label}</Link> : crumb.label}
+              </li>
+            ))}
+            <li aria-current="page">{pageTitle}</li>
+          </ol>
+        </nav>
+        <h1 id={headingId}>{section.heading}</h1>
+        {section.body ? <Rich source={section.body} /> : null}
+      </div>
+    </header>
+  );
+}
+
+/** Keeps a hyphenated brand word such as RADIKAL-Y on one line, as the design does. */
+function NoBreakDash({ text }: { text: string }) {
+  const parts = text.split(/(\S*RADIKAL-Y\S*)/);
+  return (
+    <>
+      {parts.map((part, index) =>
+        part.includes('RADIKAL-Y') ? (
+          <span key={index} style={{ whiteSpace: 'nowrap' }}>
+            {part}
+          </span>
+        ) : (
+          part
+        ),
+      )}
+    </>
   );
 }

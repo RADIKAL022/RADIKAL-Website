@@ -16,7 +16,8 @@
       "image": {
         "src": "/images/mapou-tree-roots.jpg",
         "alt": "The wide, spreading roots of a mapou tree"
-      }
+      },
+      "layout": "split"
     },
     {
       "type": "featureGrid",

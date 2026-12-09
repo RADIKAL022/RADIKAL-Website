@@ -11,7 +11,8 @@
       "align": "left",
       "imagePosition": "right",
       "heading": "Our RADIKAL Model",
-      "body": "Our model is built on fusing three powerful elements to create a self-sustaining system. Unlike traditional approaches, we don't treat these problems in isolation. We integrate sustainable investment to launch women's enterprises, back this with integrated supply chain development to guarantee market access, and complete the cycle with a climate-smart technical approach to rejuvenate the land. This interlocking framework ensures profitability and environmental well-being grow together."
+      "body": "Our model is built on fusing three powerful elements to create a self-sustaining system. Unlike traditional approaches, we don't treat these problems in isolation. We integrate sustainable investment to launch women's enterprises, back this with integrated supply chain development to guarantee market access, and complete the cycle with a climate-smart technical approach to rejuvenate the land. This interlocking framework ensures profitability and environmental well-being grow together.",
+      "layout": "prose"
     },
     {
       "type": "featureGrid",
@@ -54,7 +55,8 @@
       "align": "center",
       "imagePosition": "right",
       "heading": "A Women-Led Grassroots Blueprint",
-      "body": "We have adapted the legacy of the Madan Sara into a modern, replicable enterprise model supporting our Saradi. This process rigorously trains and equips women to manage the entire cycle from sustainable sourcing to profitable sales. The result is a network of women-led micro-enterprises that stabilize food supply, improve local consumption, and create a resilient economic safety net in communities."
+      "body": "We have adapted the legacy of the Madan Sara into a modern, replicable enterprise model supporting our Saradi. This process rigorously trains and equips women to manage the entire cycle from sustainable sourcing to profitable sales. The result is a network of women-led micro-enterprises that stabilize food supply, improve local consumption, and create a resilient economic safety net in communities.",
+      "layout": "prose"
     }
   ]
 }

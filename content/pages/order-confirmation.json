@@ -1,0 +1,25 @@
+{
+  "title": "Order received",
+  "seo": {
+    "title": "Order Received",
+    "description": "Order confirmation (design demonstration).",
+    "noindex": true
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "tone": "forest",
+      "heading": "Thank You",
+      "image": {
+        "src": "/images/market-smile-reach.jpg",
+        "alt": "Market stall, Pinchinat"
+      },
+      "presentation": "standard"
+    },
+    {
+      "type": "collection",
+      "tone": "cream",
+      "kind": "order"
+    }
+  ]
+}

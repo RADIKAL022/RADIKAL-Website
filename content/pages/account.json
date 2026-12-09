@@ -1,0 +1,25 @@
+{
+  "title": "My Account",
+  "seo": {
+    "title": "My Account",
+    "description": "Your RADIKAL account: orders, subscription and details.",
+    "noindex": true
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "tone": "forest",
+      "heading": "My Account",
+      "image": {
+        "src": "/images/hands-guava-basket.jpg",
+        "alt": "Guavas in a woven basket"
+      },
+      "presentation": "standard"
+    },
+    {
+      "type": "collection",
+      "tone": "cream",
+      "kind": "account"
+    }
+  ]
+}

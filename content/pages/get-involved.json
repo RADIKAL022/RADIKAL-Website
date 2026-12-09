@@ -2,62 +2,82 @@
   "title": "Get Involved",
   "seo": {
     "title": "Get Involved",
-    "description": "Support women entrepreneurs and resilient communities through your funds, skills, presence and time."
+    "description": "Jobs, volunteering, investing and other ways to support RADIKAL."
   },
   "sections": [
     {
       "type": "hero",
       "tone": "forest",
       "heading": "Get Involved",
-      "body": "There are many ways to support women entrepreneurs and the communities RADIKAL works with.",
       "image": {
-        "src": "/images/market-smile-basket.jpg",
-        "alt": "A market vendor smiling beside a basket of produce"
+        "src": "/images/market-reaching.jpg",
+        "alt": "Market stall, Pinchinat"
       },
-      "presentation": "compact"
+      "presentation": "standard"
     },
     {
-      "type": "featureGrid",
+      "type": "roles",
       "tone": "cream",
-      "heading": "Choose how to take part",
-      "layout": "stacked",
-      "columns": 2,
+      "anchor": "join",
+      "heading": "Join Our Team",
       "items": [
         {
-          "title": "Your Funds",
-          "body": "Support programs that help underserved women start and grow their own ventures.",
-          "image": {
-            "src": "/images/vendor-exchange.jpg",
-            "alt": "A vendor and customer exchange produce at a market"
-          },
-          "href": "/fund-our-initiatives"
+          "title": "CFO",
+          "tags": [],
+          "pending": false
         },
         {
-          "title": "Your Skills",
-          "body": "Bring your skills, talents and passion to work that supports communities in Haiti.",
-          "image": {
-            "src": "/images/hands-sorting-basket.jpg",
-            "alt": "Hands sorting produce into a market basket"
-          },
-          "href": "/careers"
+          "title": "MEARLA Director",
+          "tags": [],
+          "pending": false
         },
         {
-          "title": "Your Presence",
-          "body": "Follow RADIKAL’s stories and conversations, and join the movement as it grows.",
-          "image": {
-            "src": "/images/rara-red.jpg",
-            "alt": "A participant in a red outfit at a Haitian Rara celebration"
-          },
-          "href": "/our-voice"
+          "title": "RADIKAL Fellows",
+          "note": "(Volunteer Consultancies)",
+          "tags": ["Content Strategy", "Customer Engagement", "Social Media"],
+          "pending": false,
+          "button": {
+            "label": "Apply",
+            "href": "/contact?topic=fellowship"
+          }
         },
         {
-          "title": "Your Time",
-          "body": "Connect with RADIKAL about ways to share your time and support women entrepreneurs.",
-          "image": {
-            "src": "/images/market-stall-standing.jpg",
-            "alt": "A woman stands beside her market stall"
-          },
-          "href": "/contact"
+          "title": "Summer Internship",
+          "body": "Description of the summer internship: pending, RADIKAL to supply.",
+          "tags": [],
+          "pending": true
+        }
+      ]
+    },
+    {
+      "type": "textBlock",
+      "tone": "mint",
+      "layout": "plain",
+      "anchor": "invest-options",
+      "heading": "Ways to Invest",
+      "body": "Details on how to invest, with one-time and recurring options: pending, RADIKAL to supply.",
+      "pending": true,
+      "button": {
+        "label": "Invest",
+        "href": "/invest"
+      },
+      "buttonStyle": "solid"
+    },
+    {
+      "type": "roles",
+      "tone": "cream",
+      "anchor": "other-ways",
+      "heading": "Other Ways to Support",
+      "items": [
+        {
+          "title": "Event participation",
+          "tags": [],
+          "pending": false
+        },
+        {
+          "title": "Corporate partnerships",
+          "tags": [],
+          "pending": false
         }
       ]
     }

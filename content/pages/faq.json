@@ -1,82 +1,210 @@
 {
-  "title": "FAQ",
+  "title": "FAQs",
   "seo": {
-    "title": "FAQ",
-    "description": "At RADIKAL, we understand that you may have questions about our mission and impact. Here, we provide answers to some frequently asked questions."
+    "title": "FAQs",
+    "description": "Frequently asked questions about The Bag, orders, shipping and RADIKAL’s impact."
   },
   "sections": [
     {
+      "type": "hero",
+      "tone": "forest",
+      "heading": "FAQs",
+      "image": {
+        "src": "/images/market-sweet-potato.jpg",
+        "alt": "Market stall, Pinchinat"
+      },
+      "presentation": "standard",
+      "crumbs": [
+        {
+          "label": "Customer Care"
+        }
+      ]
+    },
+    {
       "type": "faq",
       "tone": "cream",
-      "heading": "Questions",
+      "heading": "Frequently asked questions",
       "items": [
         {
+          "group": "General",
           "question": "What is RADIKAL?",
-          "answer": "RADIKAL is an impact oriented social franchising company based in Haiti. We launched in response to the 2010 earthquake, and have since shifted our strategy to address food insecurity and build climate resilience in Haiti, as well as support Haitians forced into migration throughout Latin America."
+          "answer": "RADIKAL is an impact oriented social franchising company based in  Haiti. We launched in response to the 2010 earthquake, and have since shifted our strategy to address food insecurity and build climate resilience in Haiti, as well as support Haitians forced into migration throughout Latin America.",
+          "pending": false
         },
         {
+          "group": "General",
           "question": "Where does RADIKAL operate?",
-          "answer": "RADIKAL operates in Haiti, with a focus on rural areas of the southern peninsula known as the Tiburon Peninsula. Rural areas of the Southern region were the most affected by the 2021 earthquake, which has worsened food security conditions. We are expanding our focus to support Haitians in migratory situations throughout Latin America as well as Haitians in Haiti. Currently, our focus is on supporting Haitian migrants in Mexico."
+          "answer": "RADIKAL operates in Haiti, with a focus on rural areas of the southern peninsula known as the Tiburon Peninsula. Rural areas of the Southern region were the most affected by the 2021 earthquake, which has worsened food security conditions. We are expanding our focus to support Haitians in migratory situations throughout Latin America as well as Haitians in Haiti. Currently, our focus is on supporting Haitian migrants in Mexico.",
+          "pending": false
         },
         {
+          "group": "General",
+          "question": "What is RADIKAL’s social focus?",
+          "answer": "Answer pending: RADIKAL to supply.",
+          "pending": true
+        },
+        {
+          "group": "General",
           "question": "What is RADIKAL’s role?",
-          "answer": "Both for Haitians in Haiti as well as Haitians forced into migratory situations, RADIKAL’s role is in economic empowerment. We seek to support individuals interested in entrepreneurship as a strategy for individuals to lift themselves out of poverty. However, we understand that Haitians, both in Haiti and those who find themselves in migration, face a variety of challenges. For this reason, RADIKAL is also dedicated to connecting Haitians with partner organizations who provide support in other areas"
-        }
-      ],
-      "intro": "At RADIKAL, we understand that you may have questions about our mission and impact. Here, we provide answers to some frequently asked questions to shed light on our initiatives and their significance.",
-      "subheading": "We Can Help"
-    },
-    {
-      "type": "faq",
-      "tone": "tan",
-      "heading": "Our Entrepreneurs",
-      "items": [
+          "answer": "Both for Haitians in Haiti as well as Haitians forced into migratory situations, RADIKAL’s role is in economic empowerment. We seek to support individuals interested in entrepreneurship as a strategy for individuals to lift themselves out of poverty.  However, we understand that Haitians, both in Haiti and those who find themselves in migration, face a variety of challenges. For this reason, RADIKAL is also dedicated to connecting Haitians with partner organizations who provide support in other areas",
+          "pending": false
+        },
         {
+          "group": "Our Model",
+          "question": "How does RADIKAL’s integrated food supply chain model work?",
+          "answer": "RADIKAL connects women street vendors, processing facilities, and smallholder farmers in an integrated supply chain to build food security and eliminate dependence on imported foods. RADIKAL sources produce from smallholder farmers through partner organizations, creating a win-win situation where farmers who have received capacity-building can find a stable market for their produce while women vendors gain access to fresher, more nutritious food at wholesale prices. Crops are then brought to processing facilities run by cooperatives where at least 90% of members are women. Use of biodigester systems and biodegradable packaging here promotes sustainable food processing strategies. Food is then sent to women street vendors, who are able to use this food to provide nutrition to their communities.",
+          "pending": false
+        },
+        {
+          "group": "Our Model",
+          "question": "How does RADIKAL ensure sustainability in their supply chain?",
+          "answer": "RADIKAL’s core strategies in employing sustainable practices in our food chain includes the use of clean cooking technologies and reducing and reusing waste materials. Firstly, we have introduced bio-digesters in the processing facilities we work with. These bio-digester systems convert waste produced in these facilities into fertilizer, which are then used by our smallholder farmers, eliminating waste. We have also created biodegradable packaging made from agricultural waste produced by our farmers, which is used by processing facilities to package food. This system highlights the importance we have placed in creating a circular economy. We have also installed clean cooking stoves, using gas as a cooking fuel, in the RADIKAL food carts offered to women vendors. Often street vendors in Haiti use charcoal, which is both harmful to the environment as well as to vendors, gas provides a safer and healthier alternative while also emitting less pollutants.",
+          "pending": false
+        },
+        {
+          "group": "Our Model",
+          "question": "What resources are provided to women street vendors enrolled in RADIKAL’s economic empowerment program?",
+          "answer": "Women vendors take part in workshops that are meant to maximize their ability to efficiently run their business as well as develop their own abilities. Courses include business acumen, food safety, clean cooking, business management, and more. Vendors are offered the opportunity to invest in a RADIKAL food cart, which serves the dual role of offering more advanced technology as well as access to microfinance to women vendors. Lastly, women vendors are provided a constant supply of affordable nutritious food for their clients, through our partnerships with smallholder farmers and processing facilities.",
+          "pending": false
+        },
+        {
+          "group": "Our Model",
+          "question": "How does RADIKAL’s support address the Haitian diaspora?",
+          "answer": "We are in the process of developing a program meant to support Haitian migrants in Latin America, particularly in Mexico. Ongoing discrimination makes it incredibly difficult for migrants to have access to basic necessities or secure employment. RADIKAL wants to provide a sense of security and stability to Haitian migrants by encouraging community through community forums, connecting migrants with important resources, and providing employment opportunities within our food chain.",
+          "pending": false
+        },
+        {
+          "group": "Our Entrepreneurs",
           "question": "What type of entrepreneurs does RADIKAL support?",
-          "answer": "RADIKAL works with women street vendors, primarily vendors selling food items."
+          "answer": "RADIKAL works with women street vendors, primarily vendors selling food items.",
+          "pending": false
         },
         {
+          "group": "Our Entrepreneurs",
           "question": "What is the profile of a RADIKAL client/entrepreneur?",
-          "answer": "Most RADIKAL entrepreneurs share the following qualities:\n\n- Underserved and disadvantaged women who live in rural areas\n- Must show a limited access to our products\n- Between the ages of 18 and 36\n- Semi-literate to literate (high use of illustrations as well as simplified text in training material)."
+          "answer": "Most RADIKAL entrepreneurs share the following qualities:\n\n- Underserved and disadvantaged women who live in rural areas\n- Must show a limited access to our products\n- Between the ages of 18 and 36\n- Semi-literate to literate (high use of illustrations as well as simplified text in training material).",
+          "pending": false
         },
         {
+          "group": "Our Entrepreneurs",
           "question": "Are there any prerequisites to join RADIKAL?",
-          "answer": "In order to join RADIKAL as a micro-entrepreneur, there are currently no specific prerequisites. However, we are looking for a certain profile in potential RADIKAL franchisees, which can be found in the above question."
+          "answer": "In order to join RADIKAL as a micro-entrepreneur, there are currently no specific prerequisites. However, we are looking for a certain profile in potential RADIKAL franchisees, which can be found in the above question.",
+          "pending": false
         },
         {
+          "group": "Our Entrepreneurs",
           "question": "What are the needs of these entrepreneurs? What could add value to their lives?",
-          "answer": "Given the potential limited education of our target consumer, initial and ongoing business skills training is likely to be necessary for their success as a micro-entrepreneur. Training would help them better run their micro-enterprises; they would come away with accounting skills, budgeting skills, inventory management skills, marketing tactics and so forth. RADIKAL would provide the initial and ongoing training to each active micro-entrepreneur in the distribution network."
+          "answer": "Given the potential limited education of our target consumer, initial and ongoing business skills training is likely to be necessary for their success as a micro-entrepreneur. Training would help them better run their micro-enterprises; they would come away with accounting skills, budgeting skills, inventory management skills, marketing tactics and so forth. RADIKAL would provide the initial and ongoing training to each active micro-entrepreneur in the distribution network.",
+          "pending": false
         },
         {
+          "group": "Our Entrepreneurs",
           "question": "Why provide training to entrepreneurs? How does this help Haitian women?",
-          "answer": "Many Haitian women street vendors lack any formal schooling or training, it is often the reason they turn to this work, as it requires low education as well as low investment. It is often this lack of education that prevents them from adequately managing their money and going into debt. By providing training that develops women vendor’s ability to manage their business and finances we are maximizing their ability to make a living out of street food vending."
+          "answer": "Many Haitian women street vendors lack any formal schooling or training, it is often the reason they turn to this work, as it requires low education as well as low investment. It is often this lack of education that prevents them from adequately managing their money and going into debt. By providing training that develops women vendor’s ability to manage their business and finances we are maximizing their ability to make a living out of street food vending.",
+          "pending": false
         },
         {
+          "group": "Our Entrepreneurs",
           "question": "Does RADIKAL target both men and women, or only women?",
-          "answer": "RADIKAL focuses on women to join our economic empowerment program."
-        }
-      ],
-      "anchor": "our-entrepreneurs"
-    },
-    {
-      "type": "faq",
-      "tone": "cream",
-      "heading": "Logistics",
-      "items": [
+          "answer": "RADIKAL focuses on women to join our economic empowerment program.",
+          "pending": false
+        },
         {
+          "group": "Logistics",
           "question": "Will RADIKAL link participants to any MFIs or financial products?",
-          "answer": "In our model, we are establishing two tiers of financial engagement for start-up capital; in the first tier, the entrepreneurs obtain funding for their businesses through our partnership with Kiva (for which we are applying); in the second tier, we link them with an MFI or they obtain micro-consignment through us. We are also looking to establish a partnership with MFIs to provide our micro-entrepreneurs with access to financial products that encourage wealth-building, even at the micro level; micro-savings, micro-investments, etc…"
+          "answer": "In our model, we are establishing two tiers of financial engagement for start-up capital; in the first tier, the entrepreneurs obtain funding for their businesses through our partnership with Kiva (for which we are applying); in the second tier, we link them with an MFI or they obtain micro-consignment through us. We are also looking to establish a partnership with MFIs to provide our micro-entrepreneurs with access to financial products that encourage wealth-building, even at the micro level; micro-savings, micro-investments, etc…",
+          "pending": false
         },
         {
+          "group": "Logistics",
           "question": "What is the number and list of partner organizations that RADIKAL has engaged?",
-          "answer": "We are currently working with a variety of partners to support our work in Haiti. These includes the following:\n\n- Organization for the Rehabilitation of the Environment (ORE)\n- Clean Cooking Alliance\n- MonCash\n- World Central Kitchen"
+          "answer": "We are currently working with a variety of partners to support our work in Haiti. These includes the following:\n\n- Organization for the Rehabilitation of the Environment (ORE)\n- Clean Cooking Alliance\n- MonCash\n- World Central Kitchen\n\nRADIKAL is also in talks with organizations throughout Mexico working with migrants and Haitian migrants, to support our work there.",
+          "pending": false
         },
         {
+          "group": "Logistics",
           "question": "Does RADIKAL have any idea of donors interested in joining the project?",
-          "answer": "RADIKAL is currently in talks with the Kellogg Foundation, who have shown an interest in our project."
+          "answer": "RADIKAL is currently in talks with the Kellogg Foundation, who have shown an interest in our project.",
+          "pending": false
+        },
+        {
+          "group": "The Bag",
+          "question": "What is in the bag?",
+          "answer": "Every six weeks you get a bag full of soon-to-be favorite products — goodies like luscious 100% cocoa butter body bars, exhilarating rapadou scrubs and purifying volcanic ash masks. Exact contents and sample sizes are pending confirmation.",
+          "pending": false
+        },
+        {
+          "group": "The Bag",
+          "question": "How often will I receive a bag?",
+          "answer": "Every six weeks, delivered straight to your door. (RADIKAL to confirm how the six-week cadence relates to monthly billing.)",
+          "pending": false
+        },
+        {
+          "group": "The Bag",
+          "question": "What do the plans cost?",
+          "answer": "Example pricing: $15/month on a 3-month plan, $14/month on a 6-month plan and $13/month on a 12-month plan, billed monthly. Final pricing and Luxe pricing are pending.",
+          "pending": false
+        },
+        {
+          "group": "The Bag",
+          "question": "What is the difference between Essential and Luxe?",
+          "answer": "Essential holds medium-sized samples in a hand-woven white and blue clutch; Luxe holds deluxe samples in a hand-woven white and gold clutch. Counts and sizes are pending.",
+          "pending": false
+        },
+        {
+          "group": "The Bag",
+          "question": "Does my subscription renew automatically?",
+          "answer": "Pending — RADIKAL to confirm renewal and cancellation terms (legal language is required here).",
+          "pending": true
+        },
+        {
+          "group": "Orders & Shipping",
+          "question": "How is my order packaged?",
+          "answer": "Products are produced with zero waste, filled in biodegradable paper packaging, shipped in reusable straw bags (hand-woven, of course) and kept snug in dried banana leaves.",
+          "pending": false
+        },
+        {
+          "group": "Orders & Shipping",
+          "question": "Where do you ship and how long does it take?",
+          "answer": "Pending — shipping regions, rates and delivery times to be supplied by RADIKAL.",
+          "pending": true
+        },
+        {
+          "group": "Our Impact",
+          "question": "Who makes RADIKAL products?",
+          "answer": "Every item is organic and produced by women-owned small businesses in Haiti. Our products are sourced exclusively from women-owned micro, small and medium enterprises that create environmentally-friendly products.",
+          "pending": false
+        },
+        {
+          "group": "Our Impact",
+          "question": "What is UPROOT?",
+          "answer": "UPROOT is a program established to help underserved women start their micro- and small ventures. A percentage of profit from each premium product sold is attributed to this fund.",
+          "pending": false
+        },
+        {
+          "group": "Our Impact",
+          "question": "Who is a Saradi?",
+          "answer": "A Saradi is a woman entrepreneur in Haiti. You can directly support one as a business mentor through Get Involved.",
+          "pending": false
+        },
+        {
+          "group": "Our Impact",
+          "question": "Can I recycle my containers?",
+          "answer": "Yes — RADIKAL encourages product container recycling amongst consumers with a recycling program. Program details are pending.",
+          "pending": false
+        },
+        {
+          "group": "Orders & Shipping",
+          "question": "How do I contact RADIKAL?",
+          "answer": "Use the contact form. A US phone number and contact email are pending.",
+          "pending": false
         }
       ],
-      "anchor": "logistics"
+      "closingText": "Still curious?",
+      "closingLink": {
+        "label": "Contact us",
+        "href": "/contact"
+      }
     }
   ]
 }

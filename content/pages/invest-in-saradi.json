@@ -20,7 +20,8 @@
       "button": {
         "label": "Support Saradi",
         "href": "#make-a-difference"
-      }
+      },
+      "layout": "split"
     },
     {
       "type": "textBlock",
@@ -32,7 +33,8 @@
       "image": {
         "src": "/images/saradi-our-spirit.jpg",
         "alt": "A woman in a pink top standing at her cooking station with pots"
-      }
+      },
+      "layout": "split"
     },
     {
       "type": "donation",
@@ -73,7 +75,8 @@
       "align": "center",
       "imagePosition": "right",
       "heading": "Your Investment. Their Autonomy.",
-      "body": "Every dollar invested in this pillar is a direct investment in a woman's economic autonomy and ability to lift her family and community out of poverty. When you invest in a Saradi, you are generating a four-fold impact that ripples across the entire community."
+      "body": "Every dollar invested in this pillar is a direct investment in a woman's economic autonomy and ability to lift her family and community out of poverty. When you invest in a Saradi, you are generating a four-fold impact that ripples across the entire community.",
+      "layout": "prose"
     },
     {
       "type": "featureGrid",
@@ -102,7 +105,8 @@
       "align": "left",
       "imagePosition": "right",
       "heading": "Empowering Saradi. Building the Future.",
-      "body": "Investing in a Saradi is the most direct path to community-wide prosperity. In Haiti, the women we refer to as the Saradi are the foundation of the economy, yet they often lack access to capital, training, and secure supply chains.\n\nOur approach doesn't offer temporary aid; it offers entrepreneurial opportunity. By transforming informal product stalls into structured, profitable micro-businesses, we unleash the economic power of these women, creating a powerful engine for financial security and self-sufficiency for thousands of families."
+      "body": "Investing in a Saradi is the most direct path to community-wide prosperity. In Haiti, the women we refer to as the Saradi are the foundation of the economy, yet they often lack access to capital, training, and secure supply chains.\n\nOur approach doesn't offer temporary aid; it offers entrepreneurial opportunity. By transforming informal product stalls into structured, profitable micro-businesses, we unleash the economic power of these women, creating a powerful engine for financial security and self-sufficiency for thousands of families.",
+      "layout": "prose"
     }
   ]
 }

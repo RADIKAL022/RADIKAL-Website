@@ -16,7 +16,8 @@
       "image": {
         "src": "/images/our-story-full-story.jpg",
         "alt": "Women seated in a circle during a training session in a community hall"
-      }
+      },
+      "layout": "split"
     },
     {
       "type": "textBlock",
@@ -24,7 +25,8 @@
       "align": "center",
       "imagePosition": "right",
       "heading": "Our Mission",
-      "body": "At RADIKAL, we believe that empowering women and youth is the most powerful path to a resilient future.\n\nOur mission is simple: build robust networks for fair market access, implement comprehensive climate resilient strategies, and equip community leaders to fully control their livelihoods, creating an equitable, thriving society."
+      "body": "At RADIKAL, we believe that empowering women and youth is the most powerful path to a resilient future.\n\nOur mission is simple: build robust networks for fair market access, implement comprehensive climate resilient strategies, and equip community leaders to fully control their livelihoods, creating an equitable, thriving society.",
+      "layout": "prose"
     },
     {
       "type": "textBlock",
@@ -36,7 +38,8 @@
       "image": {
         "src": "/images/our-story-vision.jpg",
         "alt": "A ripening tomato growing among green leaves"
-      }
+      },
+      "layout": "split"
     }
   ]
 }

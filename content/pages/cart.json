@@ -1,0 +1,25 @@
+{
+  "title": "Cart",
+  "seo": {
+    "title": "Your Cart",
+    "description": "Your RADIKAL cart.",
+    "noindex": true
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "tone": "forest",
+      "heading": "Your Cart",
+      "image": {
+        "src": "/images/limes-hand-bangles.jpg",
+        "alt": "Limes and hand-made bangles"
+      },
+      "presentation": "standard"
+    },
+    {
+      "type": "collection",
+      "tone": "cream",
+      "kind": "cart"
+    }
+  ]
+}

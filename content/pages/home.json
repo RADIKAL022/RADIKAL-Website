@@ -12,80 +12,96 @@
       "body": "Look good, smell good, AND feel good with our beauty bag subscription.",
       "image": {
         "src": "/images/hillside-sunlight.jpg",
-        "alt": "Sunlight across rolling green hills"
+        "alt": "Hillside at sunrise"
       },
       "presentation": "cover",
+      "showLogo": true,
       "button": {
         "label": "Get the Bag",
         "href": "#subscribe"
-      },
-      "showLogo": true
+      }
     },
     {
       "type": "textBlock",
       "tone": "cream",
       "anchor": "get-the-bag",
+      "layout": "overlap",
       "heading": "Get the Bag",
-      "subheading": "Look good, smell good, AND feel good with our beauty bag subscription.",
+      "lead": "Look good, smell good, **AND** feel good with our beauty bag subscription.",
       "body": "Every six weeks, get a bag full of your soon-to-be favorite products delivered straight to your door.\n\nWe’re talking goodies like luscious 100% cocoa butter body bars, exhilarating rapadou scrubs, and purifying volcanic ash masks.\n\n## Bye-bye delivery guilt, hello ethical indulgence!\n\nYou can **FEEL** good knowing our products are produced with zero waste, filled in biodegradable paper packaging, sustainably shipped in reusable straw bags (hand-woven, of course), and kept snug in some good-ole dried banana leaves.\n\nAnd to top it all off, every item in your beauty bag is organic and produced by women-owned small business in Haiti.",
       "image": {
         "src": "/images/basket-sweet-potatoes.jpg",
         "alt": "Hands lift sweet potatoes from a hand-woven basket"
       },
-      "imagePosition": "right",
-      "layout": "overlap",
-      "imageFit": "cover",
-      "align": "left"
+      "showBag": true,
+      "caption": "Hand-woven basket, Pinchinat"
     },
     {
-      "type": "featureGrid",
+      "type": "subscription",
       "tone": "mint",
       "anchor": "subscribe",
       "heading": "Pick a Subscription",
-      "intro": "The new-look reference lists Essential and Luxe options. Final bag contents and pricing are still pending confirmation.",
-      "layout": "grid",
-      "columns": 2,
+      "note": "A new bag arrives every six weeks. Sample counts and sizes pending."
+    },
+    {
+      "type": "slider",
+      "tone": "cream",
+      "variant": "quotes",
+      "heading": "We Hear You’ve Been Talking…",
+      "autoplay": 7000,
+      "label": "What people are saying",
       "items": [
         {
-          "title": "Essential Bag",
-          "body": "Plan contents and pricing are being confirmed."
+          "quote": "[Quote from a RADIKAL subscriber about her bag]",
+          "name": "[Name]",
+          "detail": "[City]",
+          "bullets": []
         },
         {
-          "title": "Luxe Bag",
-          "body": "Plan contents and pricing are being confirmed."
+          "quote": "[Line from press coverage of RADIKAL]",
+          "name": "[Publication]",
+          "detail": "In the News",
+          "bullets": []
+        },
+        {
+          "quote": "[Quote from a Saradi in the RADIKAL network]",
+          "name": "[Name]",
+          "detail": "[Partner enterprise]",
+          "bullets": []
         }
       ]
     },
     {
       "type": "productionStory",
-      "tone": "tan",
+      "tone": "cream",
       "heading": "Our RADIKAL Production",
       "lead": "RADIKAL is about feeling good from the inside out.",
-      "body": "Yes, our products will leave your skin glowing. Yes, you will get the pampering you deserve. But RADIKAL is about more than just you...\n\n- It’s about empowering women.\n- It’s about tackling the root causes of poverty.\n- It’s about building-up Haiti.\n- It’s about respecting the environment.\n\nIt’s about you, us, our communities, our earth, and our dreams.\n\nThat’s what makes us RADIKAL.",
+      "body": "Yes, our products will leave your skin glowing. Yes, you will get the pampering you deserve. But RADIKAL is about more than just you...\n\n- It’s about empowering women.\n- It’s about tackling the root causes of poverty.\n- It’s about building-up Haiti.\n- It’s about respecting the environment.\n\nIt’s about you, us, our communities, our earth, and our dreams.",
+      "closing": "That’s what makes us RADIKAL.",
       "images": [
         {
           "src": "/images/hillside-sunlight.jpg",
-          "alt": "Sunlight across rolling green hills"
+          "alt": "Hillside at sunrise"
         },
         {
           "src": "/images/market-sweet-potato.jpg",
-          "alt": "Sweet potatoes laid out for sale at a market"
+          "alt": "Market stall, Pinchinat"
         },
         {
           "src": "/images/children-beach.jpg",
-          "alt": "Children playing together on a beach"
+          "alt": "Children on the beach"
         },
         {
           "src": "/images/vendor-avocados-smile.jpg",
-          "alt": "Woman vendor smiling behind a display of avocados"
+          "alt": "Avocado seller"
         },
         {
           "src": "/images/market-smile-basket.jpg",
-          "alt": "Market vendor smiling beside a basket of produce"
+          "alt": "Fruit seller at her stall, Pinchinat"
         },
         {
           "src": "/images/children-beach-2.jpg",
-          "alt": "Children at the shoreline"
+          "alt": "Children on the beach"
         }
       ],
       "button": {
@@ -94,48 +110,75 @@
       }
     },
     {
-      "type": "textBlock",
+      "type": "photoGrid",
       "tone": "cream",
-      "anchor": "mission-vision",
-      "heading": "Mission & Vision",
-      "layout": "aside",
-      "body": "RADIKAL’s goal is to alleviate poverty and improve the quality of life for Haitian women and the diaspora through sustainable micro-enterprise while building food security. RADIKAL addresses Haiti’s nutritional and climate related problems by creating an integrated supply chain that benefits various actors by centering around strategies that promote women’s and environmental well-being."
-    },
-    {
-      "type": "featureGrid",
-      "tone": "sage",
-      "layout": "grid",
-      "columns": 3,
-      "items": [
+      "heading": "We’re All a Little RADIKAL",
+      "images": [
         {
-          "title": "Invest",
-          "href": "/invest-in-saradi"
+          "src": "/images/market-pineapple-seated.jpg",
+          "alt": "Pineapple season, Pinchinat"
         },
         {
-          "title": "Volunteer",
+          "src": "/images/limes-hand-bangles.jpg",
+          "alt": "Limes and hand-made bangles"
+        },
+        {
+          "src": "/images/hair-braiding.jpg",
+          "alt": "Braiding"
+        },
+        {
+          "src": "/images/vendor-avocados-smile.jpg",
+          "alt": "Avocado seller"
+        },
+        {
+          "src": "/images/rara-dancer-blue.jpg",
+          "alt": "Rara procession"
+        },
+        {
+          "src": "/images/basket-sweet-potatoes.jpg",
+          "alt": "Hand-woven basket, Pinchinat"
+        }
+      ],
+      "button": {
+        "label": "Follow on Instagram",
+        "href": "#instagram"
+      },
+      "pendingNote": "Instagram link pending: once RADIKAL confirms the account, this button opens it in a new window."
+    },
+    {
+      "type": "textBlock",
+      "tone": "cream",
+      "layout": "plain",
+      "anchor": "mission-vision",
+      "heading": "Mission & Vision",
+      "lead": "RADIKAL’s goal is to alleviate poverty and improve the quality of life for Haitian women and the diaspora through sustainable micro-enterprise while building food security. RADIKAL addresses Haiti’s nutritional and climate related problems by creating an integrated supply chain that benefits various actors by centering around strategies that promote women’s and environmental well-being."
+    },
+    {
+      "type": "textBlock",
+      "tone": "mint",
+      "anchor": "campaign",
+      "heading": "Every Migrant a Changemaker",
+      "lead": "Haitians are forcefully emigrating from Haiti at an alarming rate.",
+      "body": "In 2023 alone, over 112,000 Haitians entered the U.S. under the humanitarian parole program, with 116,500 registered under Temporary Protected Status, granting them work authorization and protection from deportation. Additionally, around 5,100 Haitians were intercepted by the U.S. Coast Guard at sea, highlighting the dangers of illegal migration.\n\nParallelly, the National Institute of Migration in Mexico issued 41,409 humanitarian visas to Haitians in 2021, the largest group to receive such permits. By 2023, asylum applications in Mexico surged to 127,796, a 29% increase from 2022, with many applications from Haitian migrants. Migrants flee Haiti’s political instability, economic difficulties, and natural disasters, though often face just as many, though different, challenges on their journey. Anti-Black and anti-immigrant sentiment, lack of access to necessities, and frequent deportations, makes their situation dire.\n\nWe are adapting our economic empowerment work to improve the livelihoods of Haitian migrants throughout LATAM, including providing revenue opportunities, access to resources, and a sense of community and belonging."
+    },
+    {
+      "type": "linkList",
+      "tone": "cream",
+      "label": "Quick links",
+      "items": [
+        {
+          "label": "Invest",
+          "href": "/invest"
+        },
+        {
+          "label": "Volunteer",
           "href": "/get-involved"
         },
         {
-          "title": "Learn More",
-          "href": "/our-impact"
+          "label": "Learn More",
+          "href": "/about"
         }
       ]
-    },
-    {
-      "type": "socialProfile",
-      "tone": "mint",
-      "heading": "We’re All a Little RADIKAL",
-      "links": [
-        {
-          "label": "Instagram",
-          "href": "https://www.instagram.com/radikal.coop"
-        },
-        {
-          "label": "Our Voice",
-          "href": "/our-voice"
-        }
-      ],
-      "posts": []
     }
   ]
 }

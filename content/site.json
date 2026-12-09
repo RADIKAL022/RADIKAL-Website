@@ -1,32 +1,47 @@
 {
   "name": "RADIKAL",
-  "tagline": "a pioneering social enterprise at the intersection of technology, food systems, and community empowerment.",
+  "tagline": "Luxury products, RADIKAL-Y Produced",
   "logo": {
-    "src": "/images/radikal-logo.png",
+    "src": "/images/logo.svg",
+    "alt": "RADIKAL"
+  },
+  "logoLight": {
+    "src": "/images/logo-light.svg",
     "alt": "RADIKAL"
   },
   "header": {
     "menuLabel": "Menu",
-    "closeMenuLabel": "Close",
+    "closeMenuLabel": "Close menu",
     "button": {
       "label": "Get the Bag",
-      "href": "/#subscribe"
-    }
+      "href": "/the-bag#subscribe"
+    },
+    "searchPlaceholder": "Search cocoa butter, scrubs, masks…"
   },
   "menu": [
     {
-      "label": "The Bag",
-      "href": "/the-bag",
+      "label": "Home",
+      "href": "/",
+      "kind": "home",
       "children": []
+    },
+    {
+      "label": "The Bag",
+      "href": "/#get-the-bag",
+      "kind": "link",
+      "children": [],
+      "activeOn": ["/the-bag"]
     },
     {
       "label": "Shop",
       "href": "/shop",
+      "kind": "shop",
       "children": []
     },
     {
       "label": "Our Impact",
       "href": "/our-impact",
+      "kind": "link",
       "children": [
         {
           "label": "About Us",
@@ -38,52 +53,69 @@
         },
         {
           "label": "Impact",
-          "href": "/our-impact#impact-pillars"
+          "href": "/our-impact#impact"
+        },
+        {
+          "label": "Team",
+          "href": "/our-impact#squad"
         },
         {
           "label": "Get Involved",
           "href": "/get-involved"
         },
         {
+          "label": "Resources",
+          "href": "/resources"
+        },
+        {
           "label": "Invest",
-          "href": "/invest-in-saradi"
+          "href": "/invest"
         }
-      ]
+      ],
+      "activeOn": ["/media-partners"]
     },
     {
       "label": "Our Voice",
       "href": "/our-voice",
-      "children": []
-    },
-    {
-      "label": "Resources",
-      "href": "/resources",
+      "kind": "link",
       "children": [
         {
-          "label": "FAQ",
-          "href": "/faq"
+          "label": "The Rooting Project",
+          "href": "/our-voice?cat=rooting",
+          "icon": "sprout"
         },
         {
-          "label": "Contact",
-          "href": "/contact"
+          "label": "Blog",
+          "href": "/our-voice?cat=blog",
+          "icon": "pen"
         },
         {
-          "label": "Careers",
-          "href": "/careers"
+          "label": "In the News",
+          "href": "/our-voice?cat=news",
+          "icon": "news"
         }
       ]
     }
   ],
+  "shopMenu": {
+    "categoriesTitle": "Categories",
+    "allProductsLabel": "All products",
+    "brandsTitle": "Brands",
+    "brandsNote": "Partner names pending",
+    "lookbooksTitle": "Lookbooks",
+    "featuredProduct": "cocoa-butter-body-bar",
+    "featuredCta": "Shop now"
+  },
   "contact": {
-    "phone": "877-723-4525",
-    "email": "info@radikal.co",
-    "location": "Haiti"
+    "phone": "Haiti +509 34 99 4400",
+    "emailNote": "Contact email pending",
+    "location": "12 Rue Capois, Champs de Mars, Port-au-Prince, Ouest, Haiti"
   },
   "social": [
     {
-      "platform": "linkedin",
-      "label": "LinkedIn",
-      "href": "https://www.linkedin.com/company/radikal-col"
+      "platform": "instagram",
+      "label": "Instagram",
+      "href": "https://www.instagram.com/radikal.coop"
     },
     {
       "platform": "facebook",
@@ -91,21 +123,21 @@
       "href": "https://www.facebook.com/radikal.coop/"
     },
     {
-      "platform": "instagram",
-      "label": "Instagram",
-      "href": "https://www.instagram.com/radikal.coop"
-    },
-    {
-      "platform": "tiktok",
-      "label": "TikTok",
-      "href": "https://www.tiktok.com/@radikal.co"
+      "platform": "linkedin",
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/company/radikal-col"
     }
   ],
+  "socialPending": "link pending — RADIKAL to confirm the account before launch.",
   "footer": {
     "groups": [
       {
         "title": "Customer Care",
         "links": [
+          {
+            "label": "Product Lookbook",
+            "href": "/lookbook"
+          },
           {
             "label": "FAQs",
             "href": "/faq"
@@ -115,8 +147,20 @@
             "href": "/contact"
           },
           {
-            "label": "Refund Policy",
-            "href": "/refund-policy"
+            "label": "Shipping",
+            "href": "/shipping"
+          },
+          {
+            "label": "Terms of Use",
+            "href": "/terms-and-conditions"
+          },
+          {
+            "label": "Privacy & Cookies",
+            "href": "/privacy-policy"
+          },
+          {
+            "label": "Media Partners",
+            "href": "/media-partners"
           }
         ]
       },
@@ -133,7 +177,7 @@
           },
           {
             "label": "Impact",
-            "href": "/our-impact#impact-pillars"
+            "href": "/our-impact#impact"
           },
           {
             "label": "Get Involved",
@@ -145,7 +189,7 @@
           },
           {
             "label": "Invest",
-            "href": "/invest-in-saradi"
+            "href": "/invest"
           },
           {
             "label": "Careers",
@@ -162,39 +206,69 @@
           },
           {
             "label": "Subscribe now",
-            "href": "/#subscribe"
+            "href": "/the-bag#subscribe"
           }
         ]
+      },
+      {
+        "title": "My Account",
+        "href": "/account",
+        "links": []
       },
       {
         "title": "Our Voice",
         "links": [
           {
-            "label": "Stories and podcast",
-            "href": "/our-voice"
+            "label": "The Rooting Project",
+            "href": "/our-voice?cat=rooting",
+            "icon": "sprout"
+          },
+          {
+            "label": "Blog",
+            "href": "/our-voice?cat=blog",
+            "icon": "pen"
+          },
+          {
+            "label": "In The News",
+            "href": "/our-voice?cat=news",
+            "icon": "news"
           }
         ]
       }
     ],
-    "legalLinks": [
-      {
-        "label": "Privacy Policy",
-        "href": "/privacy-policy"
-      },
-      {
-        "label": "Accessibility Statement",
-        "href": "/accessibility-statement"
-      },
-      {
-        "label": "Terms & Conditions",
-        "href": "/terms-and-conditions"
-      },
-      {
-        "label": "Refund Policy",
-        "href": "/refund-policy"
-      }
-    ],
-    "copyright": "© 2035 by radikal.co."
+    "newsletter": {
+      "title": "Stay In The Loop!",
+      "body": [
+        "RADIKAL is constantly releasing new products, deals, and innovations!",
+        "Be the first to know (and score some exclusive offers) by signing up NOW!"
+      ],
+      "placeholder": "Enter your e-mail address",
+      "button": "Subscribe"
+    },
+    "copyright": "© RADIKAL 2020",
+    "designedBy": {
+      "text": "Designed by",
+      "name": "EN Consulting",
+      "pending": "EN Consulting’s LinkedIn URL is pending."
+    },
+    "photoCredits": {
+      "label": "Photo credits",
+      "href": "/credits"
+    }
+  },
+  "cookie": {
+    "title": "Cookies",
+    "text": "We use cookies to run the shop and, with your permission, to understand how the site is used.",
+    "privacyLink": {
+      "label": "Privacy & Cookies",
+      "href": "/privacy-policy"
+    },
+    "note": "Prototype: no tracking cookies are set.",
+    "necessary": "Necessary",
+    "analytics": "Analytics",
+    "marketing": "Marketing",
+    "save": "Save choices",
+    "acceptAll": "Accept all"
   },
   "share": {
     "label": "Share",
@@ -205,7 +279,6 @@
   "ui": {
     "skipLink": "Skip to Main Content",
     "mainNavLabel": "Main menu",
-    "legalNavLabel": "Legal",
     "socialNavLabel": "Social media",
     "galleryClose": "Close",
     "galleryPrevious": "Previous",
@@ -225,8 +298,8 @@
   },
   "seo": {
     "titleTemplate": "%s | RADIKAL",
-    "defaultTitle": "RADIKAL",
-    "defaultDescription": "a pioneering social enterprise at the intersection of technology, food systems, and community empowerment.",
+    "defaultTitle": "RADIKAL | Luxury products, RADIKAL-Y Produced",
+    "defaultDescription": "Haitian beauty & wellness, produced by women-owned small businesses in Haiti. Get the Bag: a bag full of your soon-to-be favorite products every six weeks.",
     "shareImage": {
       "src": "/images/radikal-share.png",
       "alt": "RADIKAL logo: a tree with deep roots"

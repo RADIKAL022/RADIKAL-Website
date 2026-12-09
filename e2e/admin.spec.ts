@@ -144,14 +144,14 @@ test('publishing from the CMS writes JSON the site accepts', async ({ page }) =>
     await page.goto('/admin#/collections/pages/entries/faq');
     await page.getByRole('button', { name: /login/i }).click();
     const name = page.getByLabel('Page name');
-    await expect(name).toHaveValue('FAQ', { timeout: 30_000 });
-    await name.fill('FAQ (edited in test)');
+    await expect(name).toHaveValue('FAQs', { timeout: 30_000 });
+    await name.fill('FAQs (edited in test)');
 
     await page.getByRole('button', { name: 'Publish' }).click();
     await page.getByRole('menuitem', { name: 'Publish now' }).click();
     await expect
       .poll(() => readFileSync(file, 'utf8'), { timeout: 30_000 })
-      .toContain('FAQ (edited in test)');
+      .toContain('FAQs (edited in test)');
 
     // Decap re-serialises the whole entry: it must still pass the build-time validation.
     const saved = JSON.parse(readFileSync(file, 'utf8')) as unknown;
@@ -209,7 +209,7 @@ test('live preview shows the real page, follows edits and opens a clicked sectio
     .locator('iframe.rk-frame')
     .contentFrame();
   // The page is rendered by the site's own components, header and footer included.
-  await expect(live.locator('h1')).toHaveText('Questions', { timeout: 30_000 });
+  await expect(live.locator('h1')).toHaveText('FAQs', { timeout: 30_000 });
   await expect(live.locator('body > header')).toHaveCount(1);
 
   // "Edit section" opens and highlights that section's fields in the editor.
@@ -225,8 +225,8 @@ test('live preview shows the real page, follows edits and opens a clicked sectio
   await expect(field).toBeFocused();
 
   // Typing updates the preview straight away (nothing is published).
-  await field.fill('Questions (live)');
-  await expect(live.locator('h1')).toHaveText('Questions (live)');
+  await field.fill('FAQs (live)');
+  await expect(live.locator('h1')).toHaveText('FAQs (live)');
 });
 
 test('Our Impact uses its new-look content in the embedded preview', async ({ page }) => {
@@ -274,7 +274,7 @@ test('Our Voice preview carries the moved podcast feed', async ({ page }) => {
     .contentFrame();
   await expect(live.locator('h1')).toHaveText('Our Voice', { timeout: 30_000 });
   await expect(live.getByRole('heading', { name: 'Our Podcast' })).toBeVisible();
-  await expect(live.getByRole('button', { name: 'Load More' })).toBeVisible();
+  await expect(live.getByRole('heading', { name: 'All Stories' })).toBeVisible();
 });
 
 test('Reading mode shows a simplified article inside the preview pane', async ({ page }) => {

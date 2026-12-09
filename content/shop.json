@@ -1,0 +1,385 @@
+{
+  "categories": [
+    {
+      "id": "beauty",
+      "label": "Beauty"
+    },
+    {
+      "id": "health",
+      "label": "Health"
+    },
+    {
+      "id": "wellness",
+      "label": "Wellness"
+    }
+  ],
+  "brands": [
+    {
+      "id": "partner-a",
+      "label": "Partner Brand A"
+    },
+    {
+      "id": "partner-b",
+      "label": "Partner Brand B"
+    },
+    {
+      "id": "partner-c",
+      "label": "Partner Brand C"
+    },
+    {
+      "id": "partner-d",
+      "label": "Partner Brand D"
+    }
+  ],
+  "bagImage": {
+    "src": "/images/ingredients/woven-handbag.jpg",
+    "alt": "Hand-woven straw bags (illustrative; photos of the RADIKAL bags to come)"
+  },
+  "plans": {
+    "cadence": "every six weeks",
+    "cta": "Get Your Box",
+    "interestLabel": "Register interest",
+    "tbcLabel": "Price to be confirmed",
+    "terms": [
+      {
+        "months": 3,
+        "label": "3 Month Plan",
+        "commitment": "Committing to 3 months"
+      },
+      {
+        "months": 6,
+        "label": "6 Month Plan",
+        "commitment": "Committing to 6 months",
+        "billing": "(billed monthly)"
+      },
+      {
+        "months": 12,
+        "label": "12 Month Plan",
+        "commitment": "Committing to 12 months",
+        "billing": "(billed monthly)"
+      }
+    ],
+    "tiers": [
+      {
+        "id": "essential",
+        "name": "Essential",
+        "contents": "#–# medium-sized samples (#–#oz)",
+        "clutch": "hand woven white and blue clutch",
+        "note": "Example pricing: pending RADIKAL confirmation.",
+        "prices": [
+          {
+            "months": 3,
+            "price": 15
+          },
+          {
+            "months": 6,
+            "price": 14
+          },
+          {
+            "months": 12,
+            "price": 13
+          }
+        ]
+      },
+      {
+        "id": "luxe",
+        "name": "Luxe",
+        "contents": "#–# deluxe samples (#–#oz)",
+        "clutch": "hand woven white and gold clutch",
+        "note": "Luxe pricing has not been supplied yet — choose a plan to register interest.",
+        "prices": []
+      }
+    ]
+  },
+  "products": [
+    {
+      "id": "cocoa-butter-body-bar",
+      "name": "Cocoa Butter Body Bar",
+      "category": "beauty",
+      "brand": "partner-a",
+      "price": 18,
+      "order": 1,
+      "featured": true,
+      "named": true,
+      "sample": false,
+      "short": "Luscious 100% cocoa butter body bar.",
+      "ingredientNote": "100% cocoa butter",
+      "image": {
+        "src": "/images/ingredients/cocoa-butter-p1410148.jpg",
+        "alt": "Cocoa butter, the ingredient. Product photo to come."
+      },
+      "photo": {
+        "src": "/images/hands-sorting-basket.jpg",
+        "alt": "Sorting the morning’s harvest"
+      }
+    },
+    {
+      "id": "rapadou-scrub",
+      "name": "Rapadou Scrub",
+      "category": "beauty",
+      "brand": "partner-b",
+      "price": 22,
+      "order": 2,
+      "featured": true,
+      "named": true,
+      "sample": false,
+      "short": "An exhilarating rapadou scrub.",
+      "image": {
+        "src": "/images/ingredients/panela.jpg",
+        "alt": "Unrefined cane sugar (rapadou), the ingredient. Product photo to come."
+      },
+      "photo": {
+        "src": "/images/basket-sweet-potatoes.jpg",
+        "alt": "Hand-woven basket, Pinchinat"
+      }
+    },
+    {
+      "id": "volcanic-ash-mask",
+      "name": "Volcanic Ash Mask",
+      "category": "beauty",
+      "brand": "partner-c",
+      "price": 26,
+      "order": 3,
+      "featured": true,
+      "named": true,
+      "sample": false,
+      "short": "A purifying volcanic ash mask.",
+      "image": {
+        "src": "/images/ingredients/volcanic-ash-from-mount-st-helens-geodil.jpg",
+        "alt": "Volcanic ash, the ingredient. Product photo to come."
+      },
+      "photo": {
+        "src": "/images/green-hills.jpg",
+        "alt": "Green hills"
+      }
+    },
+    {
+      "id": "chocolate-powder-mask",
+      "name": "Chocolate Powder Mask",
+      "category": "beauty",
+      "brand": "partner-a",
+      "price": 24,
+      "order": 4,
+      "featured": true,
+      "named": true,
+      "sample": false,
+      "short": "Description pending — RADIKAL to confirm (purifying? cleansing? hydrating? calming?).",
+      "image": {
+        "src": "/images/ingredients/cocoa-powder.jpg",
+        "alt": "Cocoa powder, the ingredient. Product photo to come."
+      },
+      "photo": {
+        "src": "/images/market-smile-basket.jpg",
+        "alt": "Fruit seller at her stall, Pinchinat"
+      }
+    },
+    {
+      "id": "sample-body-oil",
+      "name": "Body Oil",
+      "category": "wellness",
+      "brand": "partner-d",
+      "price": 28,
+      "order": 5,
+      "featured": false,
+      "named": false,
+      "sample": true,
+      "image": {
+        "src": "/images/ingredients/argan-oil-01.jpg",
+        "alt": "Plant oil. Sample listing; product photo to come."
+      },
+      "photo": {
+        "src": "/images/limes-hand-bangles.jpg",
+        "alt": "Limes and hand-made bangles"
+      }
+    },
+    {
+      "id": "sample-lip-balm",
+      "name": "Lip Balm",
+      "category": "beauty",
+      "brand": "partner-b",
+      "price": 9,
+      "order": 6,
+      "featured": false,
+      "named": false,
+      "sample": true,
+      "image": {
+        "src": "/images/ingredients/various-colorful-lip-balm-sticks-40821280864.jpg",
+        "alt": "Lip balm. Sample listing; product photo to come."
+      },
+      "photo": {
+        "src": "/images/market-stall-portrait.jpg",
+        "alt": "Market stall, Pinchinat"
+      }
+    },
+    {
+      "id": "sample-herbal-blend",
+      "name": "Herbal Blend",
+      "category": "health",
+      "brand": "partner-c",
+      "price": 14,
+      "order": 7,
+      "featured": false,
+      "named": false,
+      "sample": true,
+      "image": {
+        "src": "/images/ingredients/local-herbs-and-dried-snail-shells.jpg",
+        "alt": "Dried herbs at a market. Sample listing; product photo to come."
+      },
+      "photo": {
+        "src": "/images/limes-basket.jpg",
+        "alt": "Limes in a woven basket"
+      }
+    },
+    {
+      "id": "sample-bath-soak",
+      "name": "Bath Soak",
+      "category": "wellness",
+      "brand": "partner-a",
+      "price": 19,
+      "order": 8,
+      "featured": false,
+      "named": false,
+      "sample": true,
+      "image": {
+        "src": "/images/ingredients/korniges-salz.jpg",
+        "alt": "Coarse salt. Sample listing; product photo to come."
+      },
+      "photo": {
+        "src": "/images/children-beach.jpg",
+        "alt": "Children on the beach"
+      }
+    },
+    {
+      "id": "sample-hair-butter",
+      "name": "Hair Butter",
+      "category": "beauty",
+      "brand": "partner-d",
+      "price": 21,
+      "order": 9,
+      "featured": false,
+      "named": false,
+      "sample": true,
+      "image": {
+        "src": "/images/ingredients/shea-butter-1.jpg",
+        "alt": "Shea nuts. Sample listing; product photo to come."
+      },
+      "photo": {
+        "src": "/images/hair-braiding.jpg",
+        "alt": "Braiding"
+      }
+    },
+    {
+      "id": "sample-balm",
+      "name": "Soothing Balm",
+      "category": "health",
+      "brand": "partner-b",
+      "price": 16,
+      "order": 10,
+      "featured": false,
+      "named": false,
+      "sample": true,
+      "image": {
+        "src": "/images/ingredients/melange-du-beurre-de-karite-et-huiles.jpg",
+        "alt": "Shea butter balm. Sample listing; product photo to come."
+      },
+      "photo": {
+        "src": "/images/hands-guava-basket.jpg",
+        "alt": "Guavas in a woven basket"
+      }
+    },
+    {
+      "id": "sample-soap",
+      "name": "Soap Bar",
+      "category": "beauty",
+      "brand": "partner-c",
+      "price": 11,
+      "order": 11,
+      "featured": false,
+      "named": false,
+      "sample": true,
+      "image": {
+        "src": "/images/ingredients/handmade-soap.jpg",
+        "alt": "Handmade soap. Sample listing; product photo to come."
+      },
+      "photo": {
+        "src": "/images/vendor-avocados-smile.jpg",
+        "alt": "Avocado seller"
+      }
+    },
+    {
+      "id": "sample-candle",
+      "name": "Candle",
+      "category": "wellness",
+      "brand": "partner-d",
+      "price": 32,
+      "order": 12,
+      "featured": false,
+      "named": false,
+      "sample": true,
+      "image": {
+        "src": "/images/ingredients/candle-light-projected-through-a-glass-orb.jpg",
+        "alt": "Candle. Sample listing; product photo to come."
+      },
+      "photo": {
+        "src": "/images/city-sunset.jpg",
+        "alt": "Port-au-Prince at dusk"
+      }
+    }
+  ],
+  "defaults": {
+    "sizePending": "Size pending",
+    "descriptionPending": "Full product description, ingredients and directions to be supplied by RADIKAL.",
+    "sampleListing": "Sample listing — included only to show how the shop handles a full catalogue. Replace with a real RADIKAL product.",
+    "uprootNote": "A percentage of profit from each premium product sold is attributed to **UPROOT**, which helps underserved women start their micro- and small ventures.",
+    "promises": [
+      "Produced with zero waste",
+      "Filled in biodegradable paper packaging",
+      "Shipped in reusable, hand-woven straw bags",
+      "Organic and produced by women-owned small business in Haiti"
+    ]
+  },
+  "lookbooks": [
+    {
+      "id": "market-morning",
+      "title": "Market Morning",
+      "photo": {
+        "src": "/images/market-smile-basket.jpg",
+        "alt": "Fruit seller at her stall, Pinchinat"
+      },
+      "photo2": {
+        "src": "/images/hands-sorting-basket.jpg",
+        "alt": "Sorting the morning’s harvest"
+      },
+      "text": "Sample lookbook story. Pair a short narrative written by RADIKAL with the products used in the look.",
+      "products": ["cocoa-butter-body-bar", "rapadou-scrub", "sample-lip-balm"]
+    },
+    {
+      "id": "golden-hour",
+      "title": "Golden Hour",
+      "photo": {
+        "src": "/images/vendor-avocados-smile.jpg",
+        "alt": "Avocado seller"
+      },
+      "photo2": {
+        "src": "/images/limes-hand-bangles.jpg",
+        "alt": "Limes and hand-made bangles"
+      },
+      "text": "Sample lookbook story. Each look links straight to the products it features.",
+      "products": ["sample-body-oil", "volcanic-ash-mask", "sample-candle"]
+    },
+    {
+      "id": "rara-season",
+      "title": "Rara Season",
+      "photo": {
+        "src": "/images/rara-headdress.jpg",
+        "alt": "Rara procession"
+      },
+      "photo2": {
+        "src": "/images/rara-dancer-blue.jpg",
+        "alt": "Rara procession"
+      },
+      "text": "Sample lookbook story. Lookbooks can be seasonal, cultural or tied to a new bag.",
+      "products": ["chocolate-powder-mask", "sample-hair-butter", "sample-bath-soak"]
+    }
+  ]
+}

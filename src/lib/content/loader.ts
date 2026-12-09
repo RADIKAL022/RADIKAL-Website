@@ -3,8 +3,9 @@ import 'server-only';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import type { Page, Site } from '@/types/content';
+import type { Page, Shop, Site, Voice } from '@/types/content';
 
+import { shopSchema, voiceSchema } from './data-schemas';
 import { parseContent } from './parse';
 import { pageSchema, siteSchema } from './schemas';
 
@@ -31,6 +32,18 @@ function readJson(file: string): unknown {
 export function getSite(): Site {
   const file = path.join(CONTENT_DIR, 'site.json');
   return parseContent(siteSchema, readJson(file), path.relative(process.cwd(), file));
+}
+
+/** Products, plans and looks (`content/shop.json`), validated. */
+export function getShop(): Shop {
+  const file = path.join(CONTENT_DIR, 'shop.json');
+  return parseContent(shopSchema, readJson(file), path.relative(process.cwd(), file));
+}
+
+/** Journal articles and their categories (`content/voice.json`), validated. */
+export function getVoice(): Voice {
+  const file = path.join(CONTENT_DIR, 'voice.json');
+  return parseContent(voiceSchema, readJson(file), path.relative(process.cwd(), file));
 }
 
 /** Slugs of every page file, home included, sorted for stable output. */

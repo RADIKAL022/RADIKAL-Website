@@ -27,10 +27,12 @@ import type {
   PreviewReadyMessage,
 } from '@/lib/preview/protocol';
 import { isEditorMessage } from '@/lib/preview/protocol';
-import type { Page, Section, Site } from '@/types/content';
+import type { Page, Section, Shop, Site, Voice } from '@/types/content';
 
 interface LivePreviewProps {
   site: Site;
+  shop: Shop;
+  voice: Voice;
   /** Public origin, for share links rendered inside sections. */
   origin: string;
 }
@@ -47,7 +49,7 @@ const PICKABLE = 'h1,h2,h3,h4,h5,p,li,blockquote,img,a,button,figcaption,span';
  * Content is validated with the same schema as the build; while a field is incomplete the last
  * valid version stays on screen with a note saying what to fix.
  */
-export function LivePreview({ site, origin }: LivePreviewProps) {
+export function LivePreview({ site, shop, voice, origin }: LivePreviewProps) {
   const [page, setPage] = useState<Page | null>(null);
   const [issues, setIssues] = useState<string[]>([]);
   const [assets, setAssets] = useState<Record<string, string>>({});
@@ -162,7 +164,7 @@ export function LivePreview({ site, origin }: LivePreviewProps) {
       ) : (
         <SectionRenderer
           sections={page.sections}
-          context={{ site, pageUrl: origin, pageTitle: page.title }}
+          context={{ site, shop, voice, pageUrl: origin, pageTitle: page.title }}
           wrap={(rendered, section, index) => (
             // Clicks are a pointer shortcut (capture phase); keyboard users get the section button.
             <div

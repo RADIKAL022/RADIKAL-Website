@@ -42,12 +42,15 @@ for (const route of ROUTES) {
       }
     });
     await page.waitForLoadState('networkidle');
-    const images = page.locator('main img, header img, footer img');
+    // Pictures inside closed menus are never rendered, so the browser never fetches the lazy ones.
+    const images = page.locator('main img, header img, footer img').locator('visible=true');
     const count = await images.count();
     for (let index = 0; index < count; index += 1) {
       const image = images.nth(index);
       const alt = await image.getAttribute('alt');
       expect(alt, 'every image has an alt attribute').not.toBeNull();
+      // Pictures inside a sideways carousel load as they are swiped into view.
+      await image.scrollIntoViewIfNeeded();
       await expect
         .poll(() => image.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0), {
           message: `image loads: ${(await image.getAttribute('src')) ?? ''}`,
@@ -98,8 +101,8 @@ test('wide screens show inline links with dropdowns', async ({ page }) => {
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Main menu' }).first();
   await expect(nav.getByRole('link', { name: 'The Bag' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeHidden();
-  const toggle = page.getByRole('button', { name: 'Show Our Impact links' });
+  await expect(page.getByRole('button', { name: 'Open menu' })).toBeHidden();
+  const toggle = page.getByRole('button', { name: 'Our Impact menu' });
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(nav.getByRole('link', { name: 'About Us' })).toBeVisible();
@@ -111,20 +114,21 @@ test('wide screens show inline links with dropdowns', async ({ page }) => {
 test('menu opens as a dialog, traps focus and closes with Escape', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await page.goto('/');
-  const button = page.getByRole('button', { name: 'Menu' });
+  const button = page.getByRole('button', { name: 'Open menu' });
   await button.click();
-  const dialog = page.getByRole('dialog', { name: 'Main menu' });
+  const dialog = page.getByRole('dialog', { name: 'Menu' });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('link', { name: 'The Bag' })).toHaveAttribute('href', '/the-bag');
-  await expect(dialog.getByRole('link', { name: 'Our Impact' })).toBeVisible();
-  await expect(dialog.getByRole('link', { name: 'About Us' })).toBeVisible();
-  await expect(dialog.getByRole('link', { name: 'Our Work' })).toBeVisible();
-  await expect(dialog.getByRole('link', { name: 'Impact', exact: true })).toHaveAttribute(
+  await expect(dialog.getByRole('link', { name: 'The Bag', exact: true })).toHaveAttribute(
     'href',
-    '/our-impact#impact-pillars',
+    '/#get-the-bag',
   );
-  await expect(dialog.getByRole('link', { name: 'Shop' })).toBeVisible();
-  await expect(dialog.getByRole('link', { name: 'Our Voice' })).toBeVisible();
+  for (const group of ['Shop', 'Our Impact', 'Our Voice']) {
+    await expect(dialog.getByRole('button', { name: group, exact: true })).toBeVisible();
+  }
+  const impact = dialog.getByRole('button', { name: 'Our Impact', exact: true });
+  await impact.click();
+  await expect(impact).toHaveAttribute('aria-expanded', 'true');
+  await expect(dialog.getByRole('link', { name: 'About Us' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(button).toBeFocused();
@@ -133,26 +137,28 @@ test('menu opens as a dialog, traps focus and closes with Escape', async ({ page
 test('menu links navigate and close the menu', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Menu' }).click();
-  await page.getByRole('dialog').getByRole('link', { name: 'FAQ' }).click();
-  await expect(page).toHaveURL(/\/faq$/);
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'The Bag', exact: true }).click();
+  await expect(page).toHaveURL(/#get-the-bag$/);
   await expect(page.getByRole('dialog')).toBeHidden();
-  await expect(page.locator('h1')).toHaveText('Questions');
 });
 
 test('Our Impact follows the new-look organization structure', async ({ page }) => {
   await page.goto('/our-impact');
 
   await expect(page.locator('main h1')).toHaveText('Our Impact');
-  await expect(page.getByRole('heading', { name: 'Our Impact', level: 2 })).toBeVisible();
   for (const heading of [
     'What Makes Us RADIKAL',
+    'Our Impact',
     'Mission',
-    'Our Credo — Guiding Principles: MAPOU',
     'Our Goals',
     'Achieving the Sustainable Development Goals',
+    'Our Business Model',
+    'Our Initiatives',
+    'Our Squad',
+    'Get Involved',
   ]) {
-    await expect(page.getByRole('heading', { name: heading, level: 2 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: heading, level: 2 }).first()).toBeVisible();
   }
 });
 
@@ -183,7 +189,6 @@ test('unknown pages return the custom 404', async ({ page }) => {
 
 test('old Wix URLs redirect permanently', async ({ request }) => {
   for (const [from, to] of [
-    ['/invest', '/invest-in-saradi'],
     ['/investinsaradi', '/invest-in-saradi'],
     ['/s-projects-side-by-side', '/our-solutions'],
     ['/projects-6', '/our-initiatives'],
@@ -247,37 +252,26 @@ test('no horizontal scrolling at 320px on any page', async ({ page }) => {
 });
 
 for (const reducedMotion of ['reduce', 'no-preference'] as const) {
-  test.describe(`motion (${reducedMotion})`, () => {
+  test.describe(`scroll reveal (${reducedMotion})`, () => {
     test.use({ reducedMotion });
 
-    test('menu links and newly loaded posts animate in', async ({ page }) => {
-      await page.setViewportSize(PHONE);
-      // Reduced motion still gets feedback, as a plain fade instead of a rise.
-      const expected = reducedMotion === 'reduce' ? 'fade' : 'rise';
-      const keyframesShipped = (name: string) =>
-        page.evaluate(
-          (keyframes) =>
-            [...document.styleSheets].some((sheet) =>
-              [...sheet.cssRules].some(
-                (rule) => rule instanceof CSSKeyframesRule && rule.name === keyframes,
-              ),
-            ),
-          name,
-        );
-
-      await page.goto('/our-voice');
-      expect(await keyframesShipped(expected)).toBe(true);
-
-      await page.getByRole('button', { name: 'Menu' }).click();
-      const link = page.locator('#site-menu li').first();
-      await expect(link).toHaveCSS('animation-name', expected);
-      await page.keyboard.press('Escape');
-
-      await page.getByRole('button', { name: 'Load More' }).click();
-      await expect(page.locator('section ul.grid > li').nth(5)).toHaveCSS(
-        'animation-name',
-        expected,
-      );
+    test('content is tagged for reveal and everything shows once scrolled into view', async ({
+      page,
+    }) => {
+      await page.goto('/about');
+      const tagged = page.locator('main [data-reveal]');
+      await expect.poll(() => tagged.count()).toBeGreaterThan(3);
+      await page.evaluate(async () => {
+        for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight / 2) {
+          window.scrollTo(0, y);
+          await new Promise((resolve) => setTimeout(resolve, 80));
+        }
+        window.scrollTo(0, document.body.scrollHeight);
+      });
+      // With reduced motion nothing is held back; otherwise each block fades in on arrival.
+      await expect
+        .poll(() => page.locator('main [data-reveal]:not(.is-in)').count(), { timeout: 10_000 })
+        .toBe(0);
     });
   });
 }

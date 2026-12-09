@@ -16,7 +16,8 @@
       "image": {
         "src": "/images/makaya-roots-of-resilience.jpg",
         "alt": "Green fields and hills beside a lake under a cloudy sky"
-      }
+      },
+      "layout": "split"
     },
     {
       "type": "donation",
@@ -65,7 +66,8 @@
       "image": {
         "src": "/images/clean-water-and-coastlines.jpg",
         "alt": "A palm-lined beach with a small boat and turquoise water"
-      }
+      },
+      "layout": "split"
     },
     {
       "type": "donation",
@@ -110,7 +112,8 @@
       "align": "left",
       "imagePosition": "right",
       "heading": "Pathway to Stability",
-      "body": "In collaboration with our partners in the region, this initiative is fostering belonging and stability for Haitian migrants in LATAM through skill-building, employment support, and community forums for successful, long-term integration."
+      "body": "In collaboration with our partners in the region, this initiative is fostering belonging and stability for Haitian migrants in LATAM through skill-building, employment support, and community forums for successful, long-term integration.",
+      "layout": "prose"
     },
     {
       "type": "donation",

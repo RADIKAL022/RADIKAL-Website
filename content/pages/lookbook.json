@@ -1,0 +1,30 @@
+{
+  "title": "Lookbooks",
+  "seo": {
+    "title": "Lookbooks",
+    "description": "RADIKAL lookbooks: stories that link straight to the products they feature."
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "tone": "forest",
+      "heading": "Lookbooks",
+      "image": {
+        "src": "/images/rara-dancer-blue.jpg",
+        "alt": "Rara procession"
+      },
+      "presentation": "standard",
+      "crumbs": [
+        {
+          "label": "Shop",
+          "href": "/shop"
+        }
+      ]
+    },
+    {
+      "type": "collection",
+      "tone": "cream",
+      "kind": "lookbooks"
+    }
+  ]
+}

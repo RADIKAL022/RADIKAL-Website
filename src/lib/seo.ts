@@ -6,7 +6,7 @@ import { absoluteUrl } from './site-url';
 
 interface PageMetadataInput {
   site: Site;
-  page: Page;
+  page: Pick<Page, 'seo'>;
   pathname: string;
   origin: string;
 }
@@ -54,18 +54,18 @@ export function organizationJsonLd(site: Site, origin: string) {
     url: absoluteUrl('/', origin),
     logo: absoluteUrl(site.logo.src, origin),
     description: site.tagline,
-    email: site.contact.email,
+    ...(site.contact.email ? { email: site.contact.email } : {}),
     telephone: site.contact.phone,
     address: { '@type': 'PostalAddress', addressCountry: site.contact.location },
     contactPoint: [
       {
         '@type': 'ContactPoint',
         contactType: 'customer support',
-        email: site.contact.email,
+        ...(site.contact.email ? { email: site.contact.email } : {}),
         telephone: site.contact.phone,
       },
     ],
-    sameAs: site.social.map((link) => link.href),
+    sameAs: site.social.flatMap((link) => (link.href ? [link.href] : [])),
   } as const;
 }
 

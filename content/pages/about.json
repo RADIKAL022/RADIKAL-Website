@@ -2,7 +2,7 @@
   "title": "About Us",
   "seo": {
     "title": "About Us",
-    "description": "Learn how RADIKAL has evolved to support women entrepreneurs, food security and climate resilience in Haiti and the Haitian diaspora."
+    "description": "RADIKAL’s history, mission, vision and values."
   },
   "sections": [
     {
@@ -11,132 +11,127 @@
       "heading": "About Us",
       "image": {
         "src": "/images/green-hills.jpg",
-        "alt": "Green hills beneath a cloudy sky in Haiti"
+        "alt": "Green hills"
       },
-      "presentation": "compact"
+      "presentation": "standard"
     },
     {
-      "type": "featureGrid",
+      "type": "timeline",
       "tone": "cream",
       "anchor": "history",
       "heading": "Our History",
-      "intro": "RADIKAL’s work has adapted as communities have faced new challenges and opportunities.",
-      "layout": "timeline",
-      "columns": 2,
       "items": [
         {
-          "title": "2010 earthquake",
+          "year": "2010 earthquake",
           "body": "RADIKAL in response to the 2010 earthquake."
         },
         {
-          "title": "2016",
+          "year": "2016",
           "body": "The company’s first iteration was a Mary Kay-inspired model to create the market for natural personal care products made from local materials like cacao."
         },
         {
-          "title": "COVID-19",
+          "year": "COVID-19",
           "body": "When COVID-19 hit, our network of small farmers and Saradi were repurposed to deliver critical food aid. The impact achieved in this period was the influence for evolving this model from emergency response to a long-term strategy for food security and economic empowerment.\n\nRADIKAL’s grassroots business model shifted to focusing on women street vendors, or Madan Sara, who not only contribute to food security in Haiti, but also historically have worked with community farms, connecting domestic agriculture and rural populations with urban markets. Though this relationship has been broken as a result of imported goods with predatory retail prices, RADIKAL seeks to mend this relationship. By sourcing produce from smallholder farmers, and implementing sustainable food production practices in food processing facilities, we reestablish such connections as well as making them more eco-friendly."
         },
         {
-          "title": "2021 earthquake",
-          "body": "After a 7.2 magnitude earthquake hit the Haitian southern peninsula and killed over 2,000 people, emigration out of the country skyrocketed.  Given the migration crisis in Haiti, RADIKAL’s next move is to adapt our strategy to support Haitians forced into migration throughout Latin America. By providing the same training courses offered to women street vendors in Haiti, migrants are provided a sense of stability through employment, which can aid in securing difficult to access necessities for migrants such as food and housing. We also want to ensure that Haitian migrants are integrated into their new communities, and have knowledge of their rights as migrants. To address this, RADIKAL will create community forums meant to foster a sense of belonging, and collaborate with local associations to provide resources to migrants."
+          "year": "2021 earthquake",
+          "body": "After a 7.2 magnitude earthquake hit the Haitian southern peninsula and killed over 2,000 people, emigration out of the country skyrocketed. Given the migration crisis in Haiti, RADIKAL’s next move is to adapt our strategy to support Haitians forced into migration throughout Latin America. By providing the same training courses offered to women street vendors in Haiti, migrants are provided a sense of stability through employment, which can aid in securing difficult to access necessities for migrants such as food and housing. We also want to ensure that Haitian migrants are integrated into their new communities, and have knowledge of their rights as migrants. To address this, RADIKAL will create community forums meant to foster a sense of belonging, and collaborate with local associations to provide resources to migrants."
         }
       ]
     },
     {
-      "type": "textBlock",
-      "tone": "sage",
+      "type": "valueList",
+      "tone": "cream",
       "anchor": "mission",
       "heading": "Mission, Vision & Values",
-      "body": "Our mission is to improve the livelihood of agro-entrepreneurs in Haiti and Haitian migrants in Latin America by offering opportunities for professionalization and creating a sustainable supply chain in Haiti.\n\nRADIKAL aims to help Haitians provide nutritious food for other Haitians, while centering climate-resilient strategies. For Haitian migrants, we work toward improved quality of life through community and access to resources.",
-      "image": {
-        "src": "/images/green-hills.jpg",
-        "alt": "Green hills in Haiti beneath a cloudy sky"
-      },
-      "imagePosition": "right"
-    },
-    {
-      "type": "featureGrid",
-      "tone": "cream",
-      "anchor": "values",
-      "heading": "Our Values",
-      "intro": "MAPOU is a reminder that community ownership, sustainable agriculture and unity must guide our work.",
-      "layout": "grid",
-      "columns": 2,
+      "lead": "Our mission is to improve the livelihood of agro entrepreneurs in Haiti and Haitian migrants in Latin America by offering opportunities for professionalization and creating a sustainable supply chain in Haiti.",
+      "body": "RADIKAL aims to create a system where Haitians are able to provide nutrition for other Haitians, eliminating the need for any international dependence, while also centering climate resilient strategies. For Haitian migrants we hope to see improved quality of life for Haitians throughout Latin America, creating community and providing access to necessary resources.",
+      "subheading": "Our Values",
+      "style": "values",
       "items": [
         {
-          "label": "M",
+          "letter": "M",
           "title": "Mobilization & Mutual Aid",
-          "subtitle": "Mobilisation & Aide Mutuelle",
+          "subtitle": "(Mobilisation & Aide Mutuelle)",
           "body": "Highlights the core strategy of organizing and empowering farmer networks through collective effort and support."
         },
         {
-          "label": "A",
+          "letter": "A",
           "title": "Agriculture Durable",
-          "subtitle": "Sustainable Agriculture",
+          "subtitle": "(Sustainable Agriculture)",
           "body": "Emphasizes the commitment to eco-friendly and climate-resilient farming practices that protect the land."
         },
         {
-          "label": "P",
+          "letter": "P",
           "title": "Participation Communautaire",
-          "subtitle": "Community Participation",
+          "subtitle": "(Community Participation)",
           "body": "Stresses the foundational belief that all solutions must be led and owned by the communities themselves."
         },
         {
-          "label": "O",
+          "letter": "O",
           "title": "Opportunity & Ownership",
-          "subtitle": "Opportunité & Appropriation",
+          "subtitle": "(Opportunité & Appropriation)",
           "body": "Focuses on creating economic opportunities and ensuring the community has full ownership of the projects and their outcomes."
         },
         {
-          "label": "U",
+          "letter": "U",
           "title": "Unification & Unity",
-          "subtitle": "Unification & Unité",
+          "subtitle": "(Unification & Unité)",
           "body": "Reflects the goal of bringing people together to strengthen the social fabric and create a unified movement for change."
         }
       ]
     },
     {
-      "type": "featureGrid",
-      "tone": "tan",
-      "anchor": "mapou-in-action",
+      "type": "valueList",
+      "tone": "mint",
+      "anchor": "mapou",
       "heading": "MAPOU",
-      "intro": "The MAPOU tree represents strength, deep roots and resilience in the Caribbean.",
-      "layout": "timeline",
-      "columns": 2,
+      "style": "statements",
       "items": [
         {
-          "label": "M",
-          "title": "Migrants have rights, and basic human necessities should be readily available to them."
+          "letter": "M",
+          "body": "Migrants have rights, and basic human necessities should be readily available to them."
         },
         {
-          "label": "A",
-          "title": "Addressing food security in Haiti does not require international aid, Haitians can feed Haiti"
+          "letter": "A",
+          "body": "Addressing food security in Haiti does not require international aid, Haitians can feed Haiti"
         },
         {
-          "label": "P",
-          "title": "Poverty can be addressed through entrepreneurship, and Haitian women are capable of lifting themselves out of it"
+          "letter": "P",
+          "body": "Poverty can be addressed through entrepreneurship, and Haitian women are capable of lifting themselves out of it"
         },
         {
-          "label": "O",
-          "title": "Operating with a climate resilient framework is integral in humanitarian work"
+          "letter": "O",
+          "body": "Operating with a climate resilient framework is integral in humanitarian work"
         },
         {
-          "label": "U",
-          "title": "Universal access to locally grown, nutritious food is essential"
+          "letter": "U",
+          "body": "Universal access to locally grown, nutritious food is essential"
         }
       ]
     },
     {
-      "type": "callToAction",
-      "tone": "forest",
-      "anchor": "our-impact",
-      "heading": "See the work taking root",
-      "body": "Explore the impact, guiding principles and goals behind RADIKAL’s work.",
+      "type": "textBlock",
+      "tone": "cream",
+      "layout": "plain",
+      "anchor": "leadership",
+      "heading": "Our Team",
+      "body": "Information about the team and leadership: pending, RADIKAL to supply.",
+      "pending": true,
       "button": {
-        "label": "Our Impact",
-        "href": "/our-impact"
+        "label": "See Our Squad",
+        "href": "/our-impact#squad"
       },
-      "style": "banner"
+      "buttonStyle": "ghost"
+    },
+    {
+      "type": "textBlock",
+      "tone": "cream",
+      "layout": "plain",
+      "anchor": "stories",
+      "heading": "Success Stories",
+      "body": "Success stories and testimonials: pending, RADIKAL to supply.",
+      "pending": true
     }
   ]
 }

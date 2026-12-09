@@ -1,30 +1,90 @@
 {
-  "title": "Contact",
+  "title": "Contact Us",
   "seo": {
-    "title": "Contact RADIKAL",
-    "description": "Contact RADIKAL with questions about its work and ways to get involved."
+    "title": "Contact Us",
+    "description": "Contact RADIKAL about orders, partnerships, UPROOT, fellowships and events."
   },
   "sections": [
     {
       "type": "hero",
       "tone": "forest",
       "heading": "Contact Us",
-      "body": "We welcome questions about RADIKAL’s work and ways to connect.",
       "image": {
-        "src": "/images/market-stall-standing.jpg",
-        "alt": "A woman stands beside her market stall"
+        "src": "/images/vendor-exchange.jpg",
+        "alt": "A sale, hand to hand"
       },
-      "presentation": "compact"
+      "presentation": "standard",
+      "crumbs": [
+        {
+          "label": "Customer Care"
+        }
+      ]
     },
     {
-      "type": "textBlock",
+      "type": "contactForm",
       "tone": "cream",
-      "heading": "Reach RADIKAL",
-      "body": "For general questions, email **info@radikal.co** or call **877-723-4525**.",
-      "button": {
-        "label": "Email RADIKAL",
-        "href": "mailto:info@radikal.co"
-      }
+      "heading": "Send a Message",
+      "topics": [
+        {
+          "value": "general",
+          "label": "General question"
+        },
+        {
+          "value": "order",
+          "label": "An order or subscription"
+        },
+        {
+          "value": "uproot",
+          "label": "Contribute to UPROOT"
+        },
+        {
+          "value": "fellowship",
+          "label": "RADIKAL Fellowship application"
+        },
+        {
+          "value": "events",
+          "label": "Upcoming events"
+        },
+        {
+          "value": "mentor",
+          "label": "Mentor a Saradi"
+        },
+        {
+          "value": "press",
+          "label": "Press & media"
+        },
+        {
+          "value": "wholesale",
+          "label": "Partnerships"
+        }
+      ],
+      "consent": "I agree RADIKAL may reply to me by email ([Privacy & Cookies](/privacy-policy)).",
+      "submitLabel": "Send message",
+      "cardHeading": "Reach RADIKAL",
+      "details": [
+        {
+          "label": "Address",
+          "body": "12 Rue Capois, Champs de Mars\n\nPort-au-Prince, Ouest, Haiti"
+        },
+        {
+          "label": "Phone",
+          "body": "Haiti [+509 34 99 4400](tel:+50934994400) | USA",
+          "note": "number pending"
+        },
+        {
+          "label": "Email",
+          "body": "Contact email pending.",
+          "pending": true
+        },
+        {
+          "label": "Follow",
+          "socials": true
+        },
+        {
+          "label": "Get involved",
+          "body": "Choose **Contribute to UPROOT**, **Mentor a Saradi** or **Upcoming events** in the topic list."
+        }
+      ]
     }
   ]
 }

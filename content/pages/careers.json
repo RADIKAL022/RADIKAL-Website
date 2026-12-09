@@ -1,29 +1,64 @@
 {
   "title": "Careers",
   "seo": {
-    "title": "Careers at RADIKAL",
-    "description": "Contact RADIKAL about career and fellowship opportunities."
+    "title": "Careers",
+    "description": "Work with RADIKAL and apply to become a RADIKAL Fellow."
   },
   "sections": [
     {
       "type": "hero",
       "tone": "forest",
       "heading": "Careers",
-      "body": "Bring your skills and ideas to work that supports women entrepreneurs and resilient communities.",
       "image": {
-        "src": "/images/vendor-yellow-portrait.jpg",
-        "alt": "A woman vendor at her market stall"
+        "src": "/images/hillside-sunlight.jpg",
+        "alt": "Hillside at sunrise"
       },
-      "presentation": "compact"
+      "presentation": "standard",
+      "crumbs": [
+        {
+          "label": "About Us"
+        }
+      ]
+    },
+    {
+      "type": "roles",
+      "tone": "cream",
+      "heading": "Open Roles",
+      "items": [
+        {
+          "title": "CFO",
+          "tags": [],
+          "pending": false
+        },
+        {
+          "title": "MEARLA Director",
+          "tags": [],
+          "pending": false
+        },
+        {
+          "title": "Summer Internship",
+          "body": "Description of the summer internship: pending, RADIKAL to supply.",
+          "tags": [],
+          "pending": true
+        }
+      ]
     },
     {
       "type": "textBlock",
-      "tone": "cream",
-      "heading": "Opportunities",
-      "body": "Current roles and fellowship openings are not listed yet. For career inquiries, contact RADIKAL directly.",
+      "tone": "mint",
+      "anchor": "fellowship",
+      "layout": "split",
+      "heading": "RADIKAL Fellows",
+      "lead": "Use your skills, talents, and passion to drive impact in Haiti as a RADIKAL Fellow.",
+      "body": "Fellowship details (length, location, areas of work) pending.",
+      "pending": true,
       "button": {
-        "label": "Contact Us",
-        "href": "/contact"
+        "label": "Apply",
+        "href": "/contact?topic=fellowship"
+      },
+      "image": {
+        "src": "/images/vendor-offering-avocado.jpg",
+        "alt": "An avocado seller holds out an avocado to a customer"
       }
     }
   ]

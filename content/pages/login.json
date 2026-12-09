@@ -1,0 +1,25 @@
+{
+  "title": "Login",
+  "seo": {
+    "title": "Login to Your Account",
+    "description": "Sign in or create a RADIKAL account.",
+    "noindex": true
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "tone": "forest",
+      "heading": "Login to Your Account",
+      "image": {
+        "src": "/images/vendor-yellow-portrait.jpg",
+        "alt": "Avocado seller"
+      },
+      "presentation": "standard"
+    },
+    {
+      "type": "collection",
+      "tone": "cream",
+      "kind": "login"
+    }
+  ]
+}

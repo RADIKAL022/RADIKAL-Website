@@ -1,6 +1,6 @@
 import { SectionRenderer } from '@/components/sections/SectionRenderer';
 import { JsonLd } from '@/components/ui/JsonLd';
-import { getPage, getSite, HOME_SLUG, pathForSlug } from '@/lib/content/loader';
+import { getPage, getShop, getSite, getVoice, HOME_SLUG, pathForSlug } from '@/lib/content/loader';
 import { breadcrumbJsonLd } from '@/lib/seo';
 import { absoluteUrl, getSiteUrl } from '@/lib/site-url';
 
@@ -26,7 +26,13 @@ export function ContentPage({ slug }: { slug: string }) {
       )}
       <SectionRenderer
         sections={page.sections}
-        context={{ site, pageUrl: absoluteUrl(pathname, origin), pageTitle: page.title }}
+        context={{
+          site,
+          shop: getShop(),
+          voice: getVoice(),
+          pageUrl: absoluteUrl(pathname, origin),
+          pageTitle: page.title,
+        }}
       />
     </>
   );

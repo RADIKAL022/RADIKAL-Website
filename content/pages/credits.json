@@ -1,0 +1,34 @@
+{
+  "title": "Photo Credits",
+  "seo": {
+    "title": "Photo Credits",
+    "description": "Credits for photographs used on the RADIKAL website."
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "tone": "forest",
+      "heading": "Photo Credits",
+      "image": {
+        "src": "/images/limes-basket.jpg",
+        "alt": "Limes in a woven basket"
+      },
+      "presentation": "standard"
+    },
+    {
+      "type": "document",
+      "tone": "cream",
+      "variant": "plain",
+      "sections": [
+        {
+          "heading": "RADIKAL Photography",
+          "body": "Photographs of people, markets and Haiti are RADIKAL’s own."
+        },
+        {
+          "heading": "Ingredient Photography",
+          "body": "Until RADIKAL’s product photography is ready, products are shown with photographs of their ingredients, used under open licences:\n\n- [Cocoa butter p1410148](https://commons.wikimedia.org/wiki/File:Cocoa_butter_p1410148.JPG) by David Monniaux, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), via Wikimedia Commons.\n- [Panela](https://commons.wikimedia.org/wiki/File:Panela.jpg) by Jdvillalobos, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0), via Wikimedia Commons.\n- [Volcanic Ash from Mount St Helens - GeoDIL 460](https://commons.wikimedia.org/wiki/File:Volcanic_Ash_from_Mount_St_Helens_-_GeoDIL_460.jpg) by Nessa Eull, [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en), via Wikimedia Commons.\n- [Cocoa powder](https://commons.wikimedia.org/wiki/File:Cocoa_powder.jpg) by blair, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0), via Wikimedia Commons.\n- [Handmade natural organic rattan handbag](https://www.rawpixel.com/image/6077771/handmade-natural-organic-rattan-handbag) by unknown, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), via rawpixel.\n- [Shea butter 1](https://commons.wikimedia.org/wiki/File:Shea_butter_1.jpg) by Amuzujoe, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via Wikimedia Commons.\n- [Local herbs and dried snail shells](https://commons.wikimedia.org/wiki/File:Local_herbs_and_dried_snail_shells.jpg) by Bukky658, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via Wikimedia Commons.\n- [Handmade soap](https://commons.wikimedia.org/wiki/File:Handmade_soap.jpg) by Malene Thyssen, [CC BY 2.5](https://creativecommons.org/licenses/by/2.5), via Wikimedia Commons.\n- [Mélange du Beurre de karité et huiles essentielles dans une boite pour massage 02](https://commons.wikimedia.org/wiki/File:M%C3%A9lange_du_Beurre_de_karit%C3%A9_et_huiles_essentielles_dans_une_boite_pour_massage_02.jpg) by Adoscam, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via Wikimedia Commons.\n- [Candle light projected through a glass orb](https://commons.wikimedia.org/wiki/File:Candle_light_projected_through_a_glass_orb.jpg) by W.carter, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via Wikimedia Commons.\n- [Various colorful lip balm sticks (40821280864)](https://commons.wikimedia.org/wiki/File:Various_colorful_lip_balm_sticks_(40821280864).jpg) by Rawpixel Ltd, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), via Wikimedia Commons.\n- [Körniges Salz](https://commons.wikimedia.org/wiki/File:K%C3%B6rniges_Salz.JPG) by Richard Huber, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), via Wikimedia Commons.\n- [Argan oil 01](https://commons.wikimedia.org/wiki/File:Argan_oil_01.jpg) by Werner100359, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via Wikimedia Commons."
+        }
+      ]
+    }
+  ]
+}

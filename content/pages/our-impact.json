@@ -2,218 +2,516 @@
   "title": "Our Impact",
   "seo": {
     "title": "Our Impact",
-    "description": "We don't just talk about change—we cultivate it! From training micro-entrepreneurs to establishing climate-smart farms, we are building lasting resilience."
+    "description": "What makes us RADIKAL: our impact, mission, MAPOU guiding principles, the Sustainable Development Goals and how to get involved."
   },
   "sections": [
     {
       "type": "hero",
       "tone": "forest",
       "heading": "Our Impact",
-      "presentation": "compact",
       "image": {
         "src": "/images/market-stall-standing.jpg",
-        "alt": "A woman working at a market stall"
-      }
+        "alt": "Market stall, Pinchinat"
+      },
+      "presentation": "standard"
     },
     {
       "type": "textBlock",
       "tone": "cream",
       "anchor": "what-makes-us",
+      "layout": "aside",
       "heading": "What Makes Us RADIKAL",
       "body": "RADIKAL is a beauty & wellness brand formed by a family of social franchises and brands that work together to contribute to the improvement of the lives of women, their families and their communities.\n\nWith the millennium development goals in our sights, we have created an ecosystem that fosters the growth of wealth, the design of environmentally-friendly products and the development of economic sustainability.\n\nOur grassroots business model helps women invest in micro-, small and mid-sized enterprises, selling beauty, health and wellness services and products made in Haiti."
     },
     {
+      "type": "familyBar",
+      "tone": "cream",
+      "title": "Family of Brands",
+      "items": ["Saradi", "18•04 franchises", "ka•ko•pik", "kongo", "ginen"]
+    },
+    {
       "type": "textBlock",
-      "tone": "tan",
-      "anchor": "about-radikal",
-      "imagePosition": "left",
-      "heading": "About RADIKAL",
+      "tone": "cream",
+      "layout": "identity",
       "body": "RADIKAL is a Haitian beauty & wellness company that is committed to creating a positive social and environmental impact.\n\nRADIKAL’s business model puts people and planet first. Our products are sourced exclusively from women-owned micro, small, and medium enterprises that create environmentally-friendly products.\n\nRADIKAL has created an ecosystem in Haiti that empowers women, contributes to community wealth-building and economic sustainability, and does no harm to the environment.",
       "image": {
-        "src": "/images/market-smile-reach.jpg",
-        "alt": "A fruit seller smiling as she works at her market stall"
+        "src": "/images/market-smile-basket.jpg",
+        "alt": "A fruit seller smiles as she works at her market stall"
       }
     },
     {
-      "type": "featureGrid",
-      "tone": "cream",
-      "anchor": "our-approach",
-      "heading": "Our Approach",
-      "intro": "We don't just talk about change—we cultivate it! Our approach commits to integrating community-driven initiatives that directly support women's economic empowerment and foster sustainable agricultural practices. From training micro-entrepreneurs to establishing climate-smart farms, we are building lasting resilience.",
-      "columns": 3,
-      "items": [
-        {
-          "title": "Training",
-          "subtitle": "Skill Enhancement",
-          "body": "We equip farmers with climate-smart practices and sustainable techniques that dramatically boost crop yields while protecting the vital local environment, ensuring higher productivity and long-term ecological health."
-        },
-        {
-          "title": "Cooperatives",
-          "subtitle": "Community Building",
-          "body": "Our collaborative networks unite local farmers and craftspeople, breaking down barriers to market access and ensuring they receive fair value for their high-quality products."
-        },
-        {
-          "title": "Microfinance",
-          "subtitle": "Financial Support",
-          "body": "Our targeted microfinance programs provide Saradi with the essential capital and resources needed to launch and grow their own sustainable businesses, investing directly in their futures and families."
-        }
-      ]
-    },
-    {
-      "type": "featureGrid",
-      "tone": "tan",
-      "anchor": "impact-pillars",
+      "type": "slider",
+      "tone": "mint",
+      "anchor": "impact",
+      "variant": "pillars",
       "heading": "Our Impact",
-      "columns": 4,
+      "autoplay": 6000,
+      "label": "Our impact pillars",
       "items": [
         {
           "title": "Gender Equity",
-          "body": "We empower women to begin production businesses with investment, access to markets, marketing training, and support.",
+          "text": "We empower women to begin production businesses with investment, access to markets, marketing training, and support.",
           "image": {
             "src": "/images/market-stall-standing.jpg",
-            "alt": "A woman standing at a market stall"
-          }
+            "alt": "Market stall, Pinchinat"
+          },
+          "bullets": []
         },
         {
           "title": "Wealth-building",
-          "body": "Through partnership with local microfinancing institutions, we facilitate ‘saradi’ access to financial products/services to help them generate wealth.",
+          "text": "Through partnership with local microfinancing institutions, we facilitate ‘saradi’ access to financial products/services to help them generate wealth.",
           "image": {
             "src": "/images/vendor-exchange.jpg",
-            "alt": "A market vendor exchanging produce with a customer"
-          }
+            "alt": "A sale, hand to hand"
+          },
+          "bullets": []
         },
         {
           "title": "Environmental Protection",
-          "body": "We utilize local, eco-friendly raw materials in manufacturing our products and containers.",
+          "text": "We utilize local, eco-friendly raw materials in manufacturing our products and containers.",
           "image": {
             "src": "/images/green-hills.jpg",
-            "alt": "Green hills in Haiti"
-          }
+            "alt": "Green hills"
+          },
+          "bullets": []
         },
         {
           "title": "Responsible Consumption",
-          "body": "We encourage product container recycling amongst our consumers with a recycling program.",
+          "text": "We encourage product container recycling amongst our consumers with a recycling program.",
           "image": {
             "src": "/images/limes-basket.jpg",
-            "alt": "Limes gathered in a basket"
-          }
+            "alt": "Limes in a woven basket"
+          },
+          "bullets": []
         },
         {
           "title": "Poverty Alleviation",
-          "body": "We tackle poverty at the root and help eradicate its impact by investing in and encouraging underserved women to socioeconomically elevate themselves, their families, and communities.",
+          "text": "We tackle poverty at the root and help eradicate its impact by investing in and encouraging underserved women to socioeconomically elevate themselves, their families, and communities.",
           "image": {
             "src": "/images/market-smile-basket.jpg",
-            "alt": "A market vendor smiling beside a basket of produce"
-          }
+            "alt": "Fruit seller at her stall, Pinchinat"
+          },
+          "bullets": []
         },
         {
           "title": "Reduce Inequalities",
-          "body": "We utilize mobile technology to transform the way micro-entrepreneurship can help create financial independence and wealth in marginalized communities.",
+          "text": "We utilize mobile technology to transform the way micro-entrepreneurship can help create financial independence and wealth in marginalized communities.",
           "image": {
             "src": "/images/vendor-yellow-portrait.jpg",
-            "alt": "A woman vendor at work"
-          }
+            "alt": "Avocado seller"
+          },
+          "bullets": []
         },
         {
           "title": "Build Supply Chains",
-          "body": "We build sustainable supply chains through vertical integration that encompasses everything from raw materials to finished products to by-product composting.",
+          "text": "We build sustainable supply chains through vertical integration that encompasses everything from raw materials to finished products to by-product composting.",
           "image": {
             "src": "/images/hands-sorting-basket.jpg",
-            "alt": "Hands sorting produce into a basket"
-          }
+            "alt": "Sorting the morning’s harvest"
+          },
+          "bullets": []
         },
         {
           "title": "Promote Haitian Artisanry Worldwide",
-          "body": "We spread Haitian artistry worldwide through the online sale of RADIKAL goods.",
+          "text": "We spread Haitian artistry worldwide through the online sale of RADIKAL goods.",
           "image": {
             "src": "/images/bangles-pineapple.jpg",
-            "alt": "Handmade jewelry and locally grown produce"
-          }
+            "alt": "Hand-made bangles"
+          },
+          "bullets": []
+        }
+      ]
+    },
+    {
+      "type": "missionRows",
+      "tone": "cream",
+      "anchor": "mission",
+      "display": "MAPOU",
+      "rows": [
+        {
+          "heading": "Mission",
+          "body": "Our RADIKAL mission is to tackle the root causes of gender inequity, economic disparity and poverty creating franchises and providing women with an opportunity to create wealth by investing in their own thriving micro-, small and mid-sized enterprises.",
+          "image": {
+            "src": "/images/rara-red.jpg",
+            "alt": "A woman in red dances in a rara procession"
+          },
+          "principles": []
+        },
+        {
+          "heading": "Our Credo — Guiding Principles: **MAPOU**",
+          "image": {
+            "src": "/images/carnival-procession.jpg",
+            "alt": "A carnival procession in bright costumes and headdresses"
+          },
+          "principles": [
+            {
+              "letter": "M",
+              "word": "Mission",
+              "text": "We put our mission to serve the vulnerable first."
+            },
+            {
+              "letter": "A",
+              "word": "Authenticity",
+              "text": "We are committed to seeking the real truth."
+            },
+            {
+              "letter": "P",
+              "word": "People",
+              "text": "We apply human-centered design to all goals."
+            },
+            {
+              "letter": "O",
+              "word": "Origin",
+              "text": "We respect and honor our roots and traditions."
+            },
+            {
+              "letter": "U",
+              "word": "Unity",
+              "text": "We strive to unite for the greater good."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "tone": "cream",
+      "anchor": "goals",
+      "variant": "goals",
+      "heading": "Our Goals",
+      "items": [
+        {
+          "text": "To tackle poverty by helping women become successful “Saradi”, providing them with the tools to help their micro-enterprises thrive."
+        },
+        {
+          "text": "To utilize mobile technology to transform the way micro-entrepreneurship can help create financial independence and wealth in marginalized communities."
+        },
+        {
+          "text": "To craft high-quality and organic products with local raw materials applying vertical integration which enables us to have direct impact on the supply chain."
+        },
+        {
+          "text": "To serve hard to reach and marginalized end consumers with our products in-house made through our expanding network of Saradi."
+        },
+        {
+          "text": "To promote Haitian artisanry worldwide by selling RADIKAL goods through our multifunctional website."
+        }
+      ]
+    },
+    {
+      "type": "sdgGrid",
+      "tone": "mint",
+      "anchor": "sdgs",
+      "heading": "Achieving the Sustainable Development Goals",
+      "body": "RADIKAL and its partners are working to achieve the [Sustainable Development Goals (SDGs)](https://sdgs.un.org/goals). The SDGs, adopted by 193 countries in 2015, are the world’s shared plan to end extreme poverty, reduce inequality, and protect the planet by 2030. The RADIKAL family is proud to lead on achieving these goals in Haiti.",
+      "goals": [
+        {
+          "number": 1,
+          "name": "No Poverty",
+          "color": "#E5243B"
+        },
+        {
+          "number": 2,
+          "name": "Zero Hunger",
+          "color": "#DDA63A"
+        },
+        {
+          "number": 5,
+          "name": "Gender Equality",
+          "color": "#FF3A21"
+        },
+        {
+          "number": 8,
+          "name": "Decent Work and Economic Growth",
+          "color": "#A21942"
+        },
+        {
+          "number": 9,
+          "name": "Industry, Innovation and Infrastructure",
+          "color": "#FD6925"
+        },
+        {
+          "number": 10,
+          "name": "Reduced Inequalities",
+          "color": "#DD1367"
+        },
+        {
+          "number": 11,
+          "name": "Sustainable Cities and Communities",
+          "color": "#FD9D24"
+        },
+        {
+          "number": 12,
+          "name": "Responsible Consumption and Production",
+          "color": "#BF8B2E"
+        },
+        {
+          "number": 17,
+          "name": "Partnerships for the Goals",
+          "color": "#19486A"
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "tone": "cream",
+      "anchor": "business-model",
+      "variant": "model",
+      "heading": "Our Business Model",
+      "items": [
+        {
+          "title": "Women invest",
+          "text": "Our grassroots business model helps women invest in micro-, small and mid-sized enterprises."
+        },
+        {
+          "title": "Support to grow",
+          "text": "Investment, access to markets, marketing training and support, with local microfinancing partners and mobile technology."
+        },
+        {
+          "title": "Made in Haiti",
+          "text": "Local, eco-friendly raw materials and vertical integration, from raw materials to finished products to by-product composting."
+        },
+        {
+          "title": "Sold worldwide",
+          "text": "RADIKAL goods sold online, spreading Haitian artistry worldwide."
+        },
+        {
+          "title": "Back to the root",
+          "text": "A percentage of profit from each premium product sold is attributed to UPROOT, to help more women start their own ventures."
         }
       ]
     },
     {
       "type": "textBlock",
       "tone": "cream",
-      "anchor": "mission",
-      "imagePosition": "left",
-      "heading": "Mission",
-      "body": "Our RADIKAL mission is to tackle the root causes of gender inequity, economic disparity and poverty creating franchises and providing women with an opportunity to create wealth by investing in their own thriving micro-, small and mid-sized enterprises.",
-      "image": {
-        "src": "/images/rara-red.jpg",
-        "alt": "A woman in red dancing in a rara procession"
-      },
-      "display": "M A P O U"
-    },
-    {
-      "type": "featureGrid",
-      "tone": "moss",
-      "anchor": "mapou",
-      "heading": "Our Credo — Guiding Principles: MAPOU",
-      "columns": 2,
-      "items": [
-        {
-          "label": "M",
-          "title": "Mission",
-          "body": "We put our mission to serve the vulnerable first."
-        },
-        {
-          "label": "A",
-          "title": "Authenticity",
-          "body": "We are committed to seeking the real truth."
-        },
-        {
-          "label": "P",
-          "title": "People",
-          "body": "We apply human-centered design to all goals."
-        },
-        {
-          "label": "O",
-          "title": "Origin",
-          "body": "We respect and honor our roots and traditions."
-        },
-        {
-          "label": "U",
-          "title": "Unity",
-          "body": "We strive to unite for the greater good."
-        }
-      ],
-      "layout": "timeline"
-    },
-    {
-      "type": "textBlock",
-      "tone": "cream",
-      "anchor": "goals",
-      "heading": "Our Goals",
-      "body": "1. To tackle poverty by helping women become successful “Saradi”, providing them with the tools to help their micro-enterprises thrive.\n2. To utilize mobile technology to transform the way micro-entrepreneurship can help create financial independence and wealth in marginalized communities.\n3. To craft high-quality and organic products with local raw materials applying vertical integration which enables us to have direct impact on the supply chain.\n4. To serve hard to reach and marginalized end consumers with our products in-house made through our expanding network of Saradi.\n5. To promote Haitian artisanry worldwide by selling RADIKAL goods through our multifunctional website."
-    },
-    {
-      "type": "textBlock",
-      "tone": "mint",
-      "anchor": "sdgs",
-      "imagePosition": "right",
-      "imageFit": "contain",
-      "heading": "Achieving the Sustainable Development Goals",
-      "body": "RADIKAL and its partners are working to achieve the [Sustainable Development Goals (SDGs)](https://sdgs.un.org/goals). The SDGs, adopted by 193 countries in 2015, are the world’s shared plan to end extreme poverty, reduce inequality, and protect the planet by 2030. The RADIKAL family is proud to lead on achieving these goals in Haiti.\n\nOur impact is directly aligned with several critical UN Sustainable Development Goals (SDGs), notably with SDG 1 (No Poverty) and SDG 2 (Zero Hunger) by equipping women with the resources to run profitable micro-enterprises and ensuring community food sovereignty. Our dedication to empowering women and reducing inequality advances SDG 5 (Gender Equality) and SDG 10 (Reduced Inequalities). Our focus on optimizing supply chains and sustainable practices, including eco-friendly packaging, directly supports SDG 12 (Responsible Consumption and Production), ensuring our economic activities are environmentally sound and resilient. By emphasizing climate-smart practices and ecosystem protection, we champion SDG 13 (Climate Action).",
+      "layout": "note",
+      "heading": "Earnings Opportunity: Saradi",
+      "body": "Haiti’s most celebrated bird, the “Madan Sara”, is a noisy migrating bird whose back and forth flying pattern is associated with that of Haiti’s economic backbone, the women who travel back and forth from the provinces to the capital in order to sell goods. SARADI is a combination of the words “Madan Sara” and RADIKAL.",
       "button": {
-        "label": "Support Us",
-        "href": "/invest-in-saradi"
-      },
-      "image": {
-        "src": "/images/our-impact.png",
-        "alt": "Diagram of the RADIKAL tree linking sustainable practices and women's empowerment to the Sustainable Development Goals"
+        "label": "Sponsor a Saradi",
+        "href": "/contact?topic=uproot"
       }
     },
     {
-      "type": "callToAction",
-      "tone": "forest",
+      "type": "columnLists",
+      "tone": "cream",
+      "heading": "Fair Trade Approach",
+      "groups": [
+        {
+          "title": "Local resources",
+          "items": ["Cacao", "Packaging"]
+        },
+        {
+          "title": "Production",
+          "items": [
+            "Artisans: ceramic containers",
+            "Women’s cooperatives: cosmetics, food, weaving/sewing"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "slider",
+      "tone": "mint",
+      "anchor": "initiatives",
+      "variant": "initiatives",
+      "heading": "Our Initiatives",
+      "autoplay": 6500,
+      "label": "Our initiatives",
+      "items": [
+        {
+          "title": "UPROOT",
+          "text": "A program established to help underserved women start their micro- and small ventures (a percentage of profit from each premium product sold is attributed to this fund as well.)",
+          "bullets": [],
+          "image": {
+            "src": "/images/market-offering.jpg",
+            "alt": "Market stall, Pinchinat"
+          },
+          "button": {
+            "label": "Contribute",
+            "href": "/contact?topic=uproot"
+          }
+        },
+        {
+          "title": "RADIKAL Fellows",
+          "text": "Use your skills, talents, and passion to drive impact in Haiti as a RADIKAL Fellow.",
+          "bullets": [],
+          "image": {
+            "src": "/images/vendor-offering-avocado.jpg",
+            "alt": "Avocado seller"
+          },
+          "button": {
+            "label": "Apply",
+            "href": "/careers#fellowship"
+          }
+        },
+        {
+          "title": "Saradi Mentors",
+          "text": "Directly support a Saradi (woman entrepreneur in Haiti) as a business mentor.",
+          "bullets": [],
+          "image": {
+            "src": "/images/vendor-exchange.jpg",
+            "alt": "A sale, hand to hand"
+          },
+          "button": {
+            "label": "Get Connected",
+            "href": "/contact?topic=mentor"
+          }
+        },
+        {
+          "title": "Recycling",
+          "text": "We encourage product container recycling amongst our consumers with a recycling program.",
+          "bullets": [
+            "Packaging",
+            "Containers",
+            "Compost: sold to farmers",
+            "Re-used cooking oils for laundry detergent"
+          ],
+          "image": {
+            "src": "/images/hands-sorting-basket.jpg",
+            "alt": "Sorting the morning’s harvest"
+          },
+          "button": {
+            "label": "Read the FAQ",
+            "href": "/faq"
+          }
+        },
+        {
+          "title": "Reforestation",
+          "text": "Jardins créoles:",
+          "bullets": ["Cocoa", "Coffee", "Mango", "Breadfruit", "Yucca"],
+          "image": {
+            "src": "/images/green-hills.jpg",
+            "alt": "Green hills"
+          },
+          "button": {
+            "label": "Get Involved",
+            "href": "/get-involved"
+          }
+        },
+        {
+          "title": "Clean Cooking",
+          "text": "Details pending from RADIKAL.",
+          "bullets": [],
+          "image": {
+            "src": "/images/limes-basket.jpg",
+            "alt": "Limes in a woven basket"
+          },
+          "button": {
+            "label": "Get Involved",
+            "href": "/get-involved"
+          }
+        },
+        {
+          "title": "Hygiene and Sanitation",
+          "text": "Programs include:",
+          "bullets": [
+            "Cooking: ka.ko.pik Saradi training",
+            "Clean water",
+            "Composting toilets (SOIL)"
+          ],
+          "image": {
+            "src": "/images/misty-sunrise.jpg",
+            "alt": "Sunrise"
+          },
+          "button": {
+            "label": "Get Involved",
+            "href": "/get-involved"
+          }
+        },
+        {
+          "title": "The Rooting Project",
+          "text": "Stories from The Rooting Project. Details pending from RADIKAL.",
+          "bullets": [],
+          "image": {
+            "src": "/images/hillside-sunlight.jpg",
+            "alt": "Hillside at sunrise"
+          },
+          "button": {
+            "label": "Read the stories",
+            "href": "/our-voice?cat=rooting"
+          }
+        }
+      ]
+    },
+    {
+      "type": "team",
+      "tone": "cream",
+      "anchor": "squad",
+      "heading": "Our Squad",
+      "members": [
+        {
+          "name": "Nora Jeanne Joseph",
+          "role": "Chief Root Cultivator"
+        },
+        {
+          "name": "Name pending",
+          "role": "Collaborator: Haiti"
+        },
+        {
+          "name": "Name pending",
+          "role": "Collaborator: International"
+        },
+        {
+          "name": "Name pending",
+          "role": "Advisory Board Member"
+        }
+      ]
+    },
+    {
+      "type": "splitRows",
+      "tone": "cream",
       "anchor": "get-involved",
       "heading": "Get Involved",
-      "button": {
-        "label": "Explore ways to get involved",
-        "href": "/get-involved"
-      },
-      "style": "banner"
+      "items": [
+        {
+          "title": "Your Funds",
+          "body": "Sponsor a woman to help her start her own venture by contributing to **UPROOT**, a program established to help underserved women start their micro- and small ventures (a percentage of profit from each premium product sold is attributed to this fund as well.)",
+          "image": {
+            "src": "/images/market-offering.jpg",
+            "alt": "Market stall, Pinchinat"
+          },
+          "button": {
+            "label": "Contribute",
+            "href": "/contact?topic=uproot"
+          }
+        },
+        {
+          "title": "Your Skills",
+          "body": "Use your skills, talents, and passion to drive impact in Haiti as a RADIKAL Fellow.",
+          "image": {
+            "src": "/images/vendor-offering-avocado.jpg",
+            "alt": "Avocado seller"
+          },
+          "button": {
+            "label": "Apply",
+            "href": "/careers#fellowship"
+          }
+        },
+        {
+          "title": "Your Presence",
+          "body": "Join the RADIKAL team and our allies at events across the globe.",
+          "image": {
+            "src": "/images/rara-dancer-blue.jpg",
+            "alt": "Rara procession"
+          },
+          "button": {
+            "label": "View upcoming events",
+            "href": "/contact?topic=events"
+          }
+        },
+        {
+          "title": "Your Time",
+          "body": "Directly support a Saradi (woman entrepreneur in Haiti) as a business mentor.",
+          "image": {
+            "src": "/images/market-sweet-potato.jpg",
+            "alt": "Market stall, Pinchinat"
+          },
+          "button": {
+            "label": "Get Connected",
+            "href": "/contact?topic=mentor"
+          }
+        }
+      ]
     }
   ]
 }

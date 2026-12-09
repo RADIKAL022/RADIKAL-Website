@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 import { LivePreview } from '@/components/preview/LivePreview';
-import { getSite } from '@/lib/content/loader';
+import { getShop, getSite, getVoice } from '@/lib/content/loader';
 import { getSiteUrl } from '@/lib/site-url';
 
 /**
@@ -14,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function CmsPreviewPage() {
-  return <LivePreview site={getSite()} origin={getSiteUrl()} />;
+  return <LivePreview site={getSite()} shop={getShop()} voice={getVoice()} origin={getSiteUrl()} />;
 }

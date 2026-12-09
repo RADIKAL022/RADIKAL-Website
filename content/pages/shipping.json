@@ -1,0 +1,58 @@
+{
+  "title": "Shipping",
+  "seo": {
+    "title": "Shipping",
+    "description": "How RADIKAL orders and bags are packaged and shipped."
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "tone": "forest",
+      "heading": "Shipping",
+      "image": {
+        "src": "/images/basket-sweet-potatoes.jpg",
+        "alt": "Hand-woven basket, Pinchinat"
+      },
+      "presentation": "standard",
+      "crumbs": [
+        {
+          "label": "Customer Care"
+        }
+      ]
+    },
+    {
+      "type": "document",
+      "tone": "cream",
+      "variant": "legal",
+      "asideHeading": "Need help?",
+      "asideBody": "Questions about a delivery? [Contact us](/contact) or read the [FAQs](/faq).",
+      "sections": [
+        {
+          "heading": "Packaging",
+          "body": "Our products are produced with zero waste, filled in biodegradable paper packaging, sustainably shipped in reusable straw bags (hand-woven, of course), and kept snug in some good-ole dried banana leaves.",
+          "pending": false
+        },
+        {
+          "heading": "Where we ship",
+          "body": "Pending — RADIKAL to list shipping countries and regions.",
+          "pending": true
+        },
+        {
+          "heading": "Rates & delivery times",
+          "body": "Pending — RADIKAL to supply rates, carriers and estimated delivery times.",
+          "pending": true
+        },
+        {
+          "heading": "Subscription deliveries",
+          "body": "Bags arrive every six weeks. Billing dates, skip and pause rules are pending.",
+          "pending": true
+        },
+        {
+          "heading": "Returns & the recycling program",
+          "body": "Pending — return policy and how to send containers back for recycling.",
+          "pending": true
+        }
+      ]
+    }
+  ]
+}

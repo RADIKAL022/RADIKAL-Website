@@ -1,164 +1,260 @@
-import { Button } from '@/components/ui/Button';
-import { Container } from '@/components/ui/Container';
-import { ContentImage } from '@/components/ui/ContentImage';
-import { Eyebrow } from '@/components/ui/Eyebrow';
-import { Heading } from '@/components/ui/Heading';
-import { Markdown } from '@/components/ui/Markdown';
-import { Section } from '@/components/ui/Section';
-import { TONES } from '@/lib/design/tones';
-import type { Tone } from '@/types/content';
+import { Icon } from '@/components/proto/Icon';
+import { PendingLink } from '@/components/proto/PendingLink';
+import { Photo } from '@/components/proto/Photo';
+import { Rich } from '@/components/proto/Rich';
+import { sectionClass, SectionTitle } from '@/components/proto/SectionTitle';
+import { SmartLink } from '@/components/ui/SmartLink';
+import type { LinkData } from '@/types/content';
 
 import type { SectionProps } from './types';
 
-/**
- * Heading, copy and an optional button, with an optional photo beside (left/right),
- * above (top) or below (bottom) the text. Layouts: `overlap` puts the text in a cream panel over
- * the lower part of a wide photo; `aside` puts the heading in a narrow left column with a large
- * paragraph beside it.
- */
+/** Letters spaced across the width (MAPOU), set in large light type. */
+function DisplayWord({ word }: { word: string }) {
+  return (
+    <p className="mapou-word" aria-hidden="true">
+      {Array.from(word).map((letter, index) => (
+        <span key={index}>{letter}</span>
+      ))}
+    </p>
+  );
+}
+
+function ActionLink({
+  link,
+  note,
+  className,
+  arrow = false,
+}: {
+  link: LinkData;
+  note: string | undefined;
+  className: string;
+  arrow?: boolean;
+}) {
+  const inner = (
+    <>
+      {link.label}
+      {arrow ? <Icon name="arrow" /> : null}
+    </>
+  );
+  return note ? (
+    <PendingLink className={className} note={note}>
+      {inner}
+    </PendingLink>
+  ) : (
+    <SmartLink className={className} href={link.href}>
+      {inner}
+    </SmartLink>
+  );
+}
+
+/** A heading with copy; sets of layouts reproduce the different text blocks of the design. */
 export function TextBlock({
   section,
   headingLevel,
   headingId,
-  isFirst,
+  context,
 }: SectionProps<'textBlock'>) {
-  const { image, imagePosition, tone } = section;
-  const overlap = section.layout === 'overlap' && Boolean(image);
-  const aside = section.layout === 'aside' && !overlap;
-  const beside =
-    !overlap && !aside && image && (imagePosition === 'left' || imagePosition === 'right');
-  const centered = section.align === 'center' && !beside && !overlap && !aside;
-  // The overlap panel is always cream, so its text uses cream-section colours.
-  const textTone: Tone = overlap ? 'cream' : tone;
-  const labelledBy = section.heading ? headingId : undefined;
-
-  const displayLine = section.display ? (
-    <Container className="pb-10">
-      <p className="font-display text-statement leading-none tracking-[0.35em] text-current">
-        {section.display}
-      </p>
-    </Container>
+  const { layout, pending } = section;
+  const tone = sectionClass(section.tone);
+  const title = section.heading ? (
+    <SectionTitle id={headingId} level={headingLevel} text={section.heading}>
+      {section.heading}
+    </SectionTitle>
   ) : null;
+  const button = section.button;
+  const style = section.buttonStyle;
+  const arrowLink = style === 'arrow' || (style === 'auto' && layout === 'overlap');
+  const solid =
+    style === 'solid' || (style === 'auto' && (layout === 'split' || layout === 'note'));
+  const buttonClass = arrowLink ? 'link-arrow' : solid ? 'btn btn--solid' : 'btn btn--ghost';
 
-  if (aside) {
+  if (layout === 'aside') {
     return (
-      <Section tone={tone} anchor={section.anchor} labelledBy={labelledBy}>
-        {displayLine}
-        <Container className="grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-16">
-          <div className="flex flex-col gap-6">
-            {section.eyebrow ? (
-              <Eyebrow className={TONES[tone].muted}>{section.eyebrow}</Eyebrow>
-            ) : null}
-            {section.heading ? (
-              <Heading level={headingLevel} id={headingId}>
-                {section.heading}
-              </Heading>
+      <section
+        className={tone}
+        id={section.anchor}
+        aria-labelledby={section.heading ? headingId : undefined}
+      >
+        <div className="wmu container">
+          <div className="wmu__title">{title}</div>
+          <div className="wmu__body">
+            {section.body ? <Rich source={section.body} pending={pending} /> : null}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (layout === 'note') {
+    return (
+      <section
+        className={sectionClass(section.tone, 'section--joined')}
+        id={section.anchor}
+        aria-labelledby={section.heading ? headingId : undefined}
+      >
+        <div className="container">
+          <div className="saradi">
+            {section.heading ? <h3 id={headingId}>{section.heading}</h3> : null}
+            {section.body ? <Rich source={section.body} pending={pending} /> : null}
+            {button ? (
+              <p>
+                <ActionLink
+                  link={button}
+                  note={section.buttonNote}
+                  className={buttonClass}
+                  arrow={arrowLink}
+                />
+              </p>
             ) : null}
           </div>
-          <div className="flex flex-col gap-6">
-            {section.subheading ? <p className="text-lead">{section.subheading}</p> : null}
-            {section.body ? (
-              <Markdown source={section.body} tone={tone} className="max-w-none text-lead" />
-            ) : null}
-            {section.button ? (
-              <Button
-                link={section.button}
-                tone={tone}
-                context={section.heading}
-                className="self-start"
+        </div>
+      </section>
+    );
+  }
+
+  if (layout === 'identity') {
+    return (
+      <section
+        className={tone}
+        id={section.anchor}
+        aria-label={section.heading ?? context.pageTitle}
+      >
+        <div className="identity container">
+          {section.image ? (
+            <figure className="identity__photo">
+              <Photo image={section.image} />
+            </figure>
+          ) : null}
+          <div className="identity__text">
+            {section.body ? <Rich source={section.body} /> : null}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (layout === 'split') {
+    return (
+      <section
+        className={tone}
+        id={section.anchor}
+        aria-labelledby={section.heading ? headingId : undefined}
+      >
+        <div className="fellow container">
+          {section.image ? (
+            <figure className="fellow__photo">
+              <Photo image={section.image} />
+            </figure>
+          ) : null}
+          <div>
+            {title}
+            {section.lead ? <Rich source={section.lead} paragraphClass="lead" /> : null}
+            {section.body ? <Rich source={section.body} pending={pending} /> : null}
+            {button ? (
+              <ActionLink
+                link={button}
+                note={section.buttonNote}
+                className={buttonClass}
+                arrow={arrowLink}
               />
             ) : null}
           </div>
-        </Container>
-      </Section>
+        </div>
+      </section>
     );
   }
 
-  const text = (
-    <div className={`flex flex-col gap-6 ${centered ? 'items-center text-center' : ''}`}>
-      {section.eyebrow ? (
-        <Eyebrow className={TONES[textTone].muted}>{section.eyebrow}</Eyebrow>
-      ) : null}
-      {section.heading ? (
-        <Heading level={headingLevel} id={headingId}>
-          {section.heading}
-        </Heading>
-      ) : null}
-      {section.subheading ? <p className="text-lead">{section.subheading}</p> : null}
-      {section.body ? (
-        <Markdown source={section.body} tone={textTone} className="max-w-prose" />
-      ) : null}
-      {section.button ? (
-        <Button
-          link={section.button}
-          tone={textTone}
-          context={section.heading}
-          className={centered ? '' : 'self-start'}
-        />
-      ) : null}
-    </div>
-  );
-
-  const media = image ? (
-    <ContentImage
-      image={image}
-      priority={isFirst}
-      fit={section.imageFit}
-      sizes={
-        overlap
-          ? '(min-width: 1200px) 1200px, 100vw'
-          : beside
-            ? '(min-width: 768px) 50vw, 100vw'
-            : '(min-width: 1200px) 1200px, 100vw'
-      }
-      frame={
-        overlap
-          ? 'aspect-[4/3] md:aspect-[21/8]'
-          : beside
-            ? 'aspect-[4/5] md:aspect-auto md:h-full md:min-h-[28rem]'
-            : 'aspect-[16/9]'
-      }
-      className="rounded-card"
-    />
-  ) : null;
-
-  if (overlap) {
-    // The panel starts over the lower edge of the photo and runs on below it, as in the prototype.
+  if (layout === 'overlap') {
     return (
-      <Section tone={tone} anchor={section.anchor} labelledBy={labelledBy}>
-        {displayLine}
-        <Container>
-          {media}
-          <div className="relative z-10 mx-4 -mt-16 rounded-card bg-cream p-8 text-forest md:mx-0 md:-mt-[12%] md:ml-[3%] md:w-[71%] md:p-12">
-            {text}
+      <section
+        className={tone}
+        id={section.anchor}
+        aria-labelledby={section.heading ? headingId : undefined}
+      >
+        <div className="spread container">
+          <div className={section.showBag && section.image ? 'spread__text' : undefined}>
+            {title}
+            {section.lead ? <Rich source={section.lead} paragraphClass="lead" /> : null}
+            {section.body ? (
+              <Rich source={section.body} pending={pending} headingClass="spread__sub" />
+            ) : null}
+            {button && solid ? (
+              <ActionLink
+                link={button}
+                note={section.buttonNote}
+                className={buttonClass}
+                arrow={arrowLink}
+              />
+            ) : button ? (
+              <p>
+                <ActionLink
+                  link={button}
+                  note={section.buttonNote}
+                  className={buttonClass}
+                  arrow={arrowLink}
+                />
+              </p>
+            ) : null}
           </div>
-        </Container>
-      </Section>
+          {!section.image && section.showBag ? (
+            <figure className="spread__media" style={{ maxWidth: 360, justifySelf: 'center' }}>
+              <Photo image={context.shop.bagImage} className="art" />
+            </figure>
+          ) : null}
+          {section.image ? (
+            <figure className="spread__media">
+              <div className="spread__photo">
+                <Photo image={section.image} />
+              </div>
+              {section.showBag ? (
+                <div className="spread__bag">
+                  <Photo image={context.shop.bagImage} className="art" />
+                </div>
+              ) : null}
+              {section.caption ? (
+                <figcaption className="caption">{section.caption}</figcaption>
+              ) : null}
+            </figure>
+          ) : null}
+        </div>
+      </section>
     );
   }
 
+  // prose, list, note: a heading and its copy
   return (
-    <Section tone={tone} anchor={section.anchor} labelledBy={labelledBy}>
-      {displayLine}
-      <Container
-        className={
-          beside
-            ? 'grid items-center gap-10 md:grid-cols-2 md:gap-16'
-            : `flex flex-col gap-10 ${centered ? 'items-center' : ''}`
-        }
+    <section
+      className={tone}
+      id={section.anchor}
+      aria-labelledby={section.heading ? headingId : undefined}
+    >
+      <div
+        className={layout === 'prose' ? 'prose container' : 'container'}
+        style={section.align === 'center' ? { textAlign: 'center' } : undefined}
       >
-        {imagePosition === 'left' || imagePosition === 'top' ? (
-          <>
-            {media}
-            {text}
-          </>
-        ) : (
-          <>
-            {text}
-            {media}
-          </>
-        )}
-      </Container>
-    </Section>
+        {section.display ? <DisplayWord word={section.display} /> : null}
+        {section.eyebrow ? <p className="eyebrow">{section.eyebrow}</p> : null}
+        {title}
+        {section.subheading ? <h3 className="sub-title">{section.subheading}</h3> : null}
+        {section.lead ? <Rich source={section.lead} paragraphClass="lead" /> : null}
+        {section.body ? (
+          <Rich
+            source={section.body}
+            pending={pending}
+            {...(layout === 'list' ? { listClass: 'its-about initiative-list' } : {})}
+          />
+        ) : null}
+        {button ? (
+          <p>
+            <ActionLink
+              link={button}
+              note={section.buttonNote}
+              className={buttonClass}
+              arrow={arrowLink}
+            />
+          </p>
+        ) : null}
+      </div>
+    </section>
   );
 }

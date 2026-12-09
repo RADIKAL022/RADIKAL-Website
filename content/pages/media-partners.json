@@ -1,0 +1,28 @@
+{
+  "title": "Media Partners",
+  "seo": {
+    "title": "Media Partners",
+    "description": "RADIKAL media partners."
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "tone": "forest",
+      "heading": "Media Partners",
+      "image": {
+        "src": "/images/cathedral.jpg",
+        "alt": "Cathedral"
+      },
+      "presentation": "standard"
+    },
+    {
+      "type": "textBlock",
+      "tone": "cream",
+      "layout": "plain",
+      "anchor": "media-partners",
+      "heading": "Media Partners",
+      "body": "Media partners: pending, RADIKAL to supply.",
+      "pending": true
+    }
+  ]
+}

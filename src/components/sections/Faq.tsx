@@ -1,51 +1,56 @@
-import { Container } from '@/components/ui/Container';
-import { Eyebrow } from '@/components/ui/Eyebrow';
-import { childLevel, Heading } from '@/components/ui/Heading';
-import { Markdown } from '@/components/ui/Markdown';
-import { Section } from '@/components/ui/Section';
-import { TONES } from '@/lib/design/tones';
+import { Disclosure } from '@/components/proto/DisclosureItems';
+import { Rich } from '@/components/proto/Rich';
+import { sectionClass } from '@/components/proto/SectionTitle';
+import { SmartLink } from '@/components/ui/SmartLink';
+import type { SectionOf } from '@/types/content';
 
 import type { SectionProps } from './types';
 
-/** Questions and answers. Uses native <details> so it works without JavaScript. */
-export function Faq({ section, headingLevel, headingId }: SectionProps<'faq'>) {
-  const { tone } = section;
-  const questionLevel = childLevel(headingLevel);
+type FaqItem = SectionOf<'faq'>['items'][number];
+
+/** Questions in two columns of groups; each answer opens under its question. */
+export function Faq({ section }: SectionProps<'faq'>) {
+  const groups: { title: string | undefined; items: FaqItem[] }[] = [];
+  for (const item of section.items) {
+    const last = groups[groups.length - 1];
+    const existing = groups.find((g) => g.title === item.group);
+    if (existing) existing.items.push(item);
+    else if (last && !item.group && !last.title) last.items.push(item);
+    else groups.push({ title: item.group, items: [item] });
+  }
   return (
-    <Section tone={tone} anchor={section.anchor} labelledBy={headingId}>
-      <Container className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[2fr_3fr] lg:gap-20">
-        <div className="flex flex-col gap-6">
-          <Heading level={headingLevel} size="h1" id={headingId}>
-            {section.heading}
-          </Heading>
-          {section.intro ? <Markdown source={section.intro} tone={tone} /> : null}
-          {section.subheading ? (
-            <Eyebrow className={TONES[tone].muted}>{section.subheading}</Eyebrow>
-          ) : null}
-        </div>
-        <div className="divide-y divide-current/30 border-y border-current/30">
-          {section.items.map((item) => (
-            <details key={item.question} className="group py-6" open>
-              <summary className="flex cursor-pointer list-none items-start justify-between gap-6 [&::-webkit-details-marker]:hidden">
-                <Heading
-                  level={questionLevel}
-                  size="h3"
-                  className="min-w-0 [overflow-wrap:anywhere]"
-                >
-                  {item.question}
-                </Heading>
-                <span
-                  aria-hidden="true"
-                  className="mt-1 shrink-0 text-h3 leading-none transition-transform group-open:rotate-45"
-                >
-                  +
-                </span>
-              </summary>
-              <Markdown source={item.answer} tone={tone} headingBase={4} className="pt-4" />
-            </details>
+    <section
+      className={sectionClass(section.tone)}
+      id={section.anchor}
+      aria-label={section.heading}
+    >
+      <div className="container">
+        {section.intro ? <Rich source={section.intro} paragraphClass="lead" /> : null}
+        <div className="faq-wrap">
+          {groups.map((group, gi) => (
+            <section className="faq-group" key={group.title ?? gi}>
+              {group.title ? <h2 className="faq-group__title">{group.title}</h2> : null}
+              <div className="faq-list">
+                {group.items.map((item) => (
+                  <Disclosure key={item.question} title={item.question}>
+                    <Rich source={item.answer} pending={item.pending} />
+                  </Disclosure>
+                ))}
+              </div>
+            </section>
           ))}
         </div>
-      </Container>
-    </Section>
+        {section.closingText ? (
+          <p style={{ marginTop: 30 }}>
+            {section.closingText}{' '}
+            {section.closingLink ? (
+              <SmartLink className="link-arrow" href={section.closingLink.href}>
+                {section.closingLink.label}
+              </SmartLink>
+            ) : null}
+          </p>
+        ) : null}
+      </div>
+    </section>
   );
 }

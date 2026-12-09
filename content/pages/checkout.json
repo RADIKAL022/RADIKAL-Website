@@ -1,0 +1,31 @@
+{
+  "title": "Checkout",
+  "seo": {
+    "title": "Checkout",
+    "description": "Checkout (design demonstration).",
+    "noindex": true
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "tone": "forest",
+      "heading": "Checkout",
+      "image": {
+        "src": "/images/basket-sweet-potatoes.jpg",
+        "alt": "Hand-woven basket, Pinchinat"
+      },
+      "presentation": "standard",
+      "crumbs": [
+        {
+          "label": "Cart",
+          "href": "/cart"
+        }
+      ]
+    },
+    {
+      "type": "collection",
+      "tone": "cream",
+      "kind": "checkout"
+    }
+  ]
+}

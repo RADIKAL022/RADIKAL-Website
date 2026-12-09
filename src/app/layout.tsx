@@ -1,4 +1,5 @@
 import './globals.css';
+import './prototype.css';
 
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
@@ -6,8 +7,10 @@ import type { ReactNode } from 'react';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SkipLink } from '@/components/layout/SkipLink';
+import { SiteProviders } from '@/components/proto/SiteProviders';
 import { JsonLd } from '@/components/ui/JsonLd';
-import { getSite } from '@/lib/content/loader';
+import { getShop, getSite } from '@/lib/content/loader';
+import { buildShopMenu } from '@/lib/content/shop-menu';
 import { poppins } from '@/lib/fonts';
 import { organizationJsonLd, websiteJsonLd } from '@/lib/seo';
 import { getSiteUrl } from '@/lib/site-url';
@@ -24,23 +27,35 @@ export function generateMetadata(): Metadata {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#fcf8ec', // matches --color-cream; metadata cannot read CSS variables
+  themeColor: '#fcf8ec', // matches the cream background; metadata cannot read CSS variables
   width: 'device-width',
   initialScale: 1,
 };
 
+/**
+ * Runs before the page paints: marks the page as script-enabled (so content can fade in) and, if the
+ * page scripts have not started after three seconds, shows everything instead of leaving it hidden.
+ */
+const EARLY_SCRIPT = `document.documentElement.classList.add('js');setTimeout(function(){if(!document.documentElement.hasAttribute('data-ready'))document.documentElement.classList.add('reveal-fallback')},3000)`;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   const site = getSite();
+  const shop = getShop();
   const origin = getSiteUrl();
   return (
-    <html lang="en" className={poppins.variable}>
-      <body className="flex min-h-dvh flex-col">
-        <SkipLink label={site.ui.skipLink} />
-        <SiteHeader site={site} />
-        <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
-          {children}
-        </main>
-        <SiteFooter site={site} />
+    <html lang="en" className={poppins.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: EARLY_SCRIPT }} />
+      </head>
+      <body>
+        <SiteProviders site={site}>
+          <SkipLink label={site.ui.skipLink} />
+          <SiteHeader site={site} shop={buildShopMenu(shop, site)} />
+          <main id="main" tabIndex={-1}>
+            {children}
+          </main>
+          <SiteFooter site={site} />
+        </SiteProviders>
         <JsonLd data={[organizationJsonLd(site, origin), websiteJsonLd(site, origin)]} />
       </body>
     </html>

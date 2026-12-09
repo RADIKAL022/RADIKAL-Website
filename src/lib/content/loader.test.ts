@@ -33,14 +33,23 @@ describe('content loader (real content files)', () => {
       [
         'about',
         'accessibility-statement',
+        'account',
         'careers',
+        'cart',
+        'checkout',
         'contact',
+        'credits',
         'faq',
         'fund-our-initiatives',
         'get-involved',
         'home',
         'hurricane-melissa-relief',
+        'invest',
         'invest-in-saradi',
+        'login',
+        'lookbook',
+        'media-partners',
+        'order-confirmation',
         'our-impact',
         'our-initiatives',
         'our-solutions',
@@ -51,6 +60,7 @@ describe('content loader (real content files)', () => {
         'privacy-policy',
         'refund-policy',
         'resources',
+        'shipping',
         'shop',
         'terms-and-conditions',
         'the-bag',
@@ -84,7 +94,10 @@ describe('content loader (real content files)', () => {
     const hrefs = [
       site.header.button.href,
       ...site.menu.flatMap((item) => [item.href, ...item.children.map((child) => child.href)]),
-      ...site.footer.legalLinks.map((link) => link.href),
+      ...site.footer.groups.flatMap((group) => [
+        group.href,
+        ...group.links.map((link) => link.href),
+      ]),
       ...slugs.flatMap((slug) =>
         getPage(slug).sections.flatMap((section) => {
           const found: string[] = [];
@@ -98,7 +111,7 @@ describe('content loader (real content files)', () => {
       ),
     ].filter((href): href is string => typeof href === 'string' && href.startsWith('/'));
     for (const href of hrefs) {
-      expect(internal.has(href.split('#')[0] ?? href), href).toBe(true);
+      expect(internal.has(href.split(/[#?]/)[0] ?? href), href).toBe(true);
     }
   });
 

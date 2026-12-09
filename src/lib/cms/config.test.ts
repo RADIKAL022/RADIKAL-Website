@@ -62,14 +62,18 @@ const config = buildCmsConfig({
   siteUrl: 'https://radikal.co',
 });
 
+const pagesCollection = config.collections.find((collection) => collection.name === 'pages');
+if (!pagesCollection || !('fields' in pagesCollection)) throw new Error('pages collection missing');
+
 describe('CMS fields cover the whole content model', () => {
   it('site settings: one CMS field per site.json value', () => {
-    const fields = config.collections[0].files[0]?.fields ?? [];
+    const settings = config.collections.find((collection) => collection.name === 'settings');
+    const fields = (settings && 'files' in settings ? settings.files[0]?.fields : undefined) ?? [];
     expect(cmsPaths(fields).sort()).toEqual(schemaPaths(siteSchema).sort());
   });
 
   it('pages: title and SEO fields match the page schema', () => {
-    const fields = config.collections[1].fields.filter((field) => field.name !== 'sections');
+    const fields = pagesCollection.fields.filter((field) => field.name !== 'sections');
     const expected = schemaPaths(pageSchema).filter((path) => !path.startsWith('sections'));
     expect(cmsPaths(fields).sort()).toEqual(expected.sort());
   });
@@ -90,7 +94,7 @@ describe('generated config', () => {
   });
 
   it('keeps fields inside optional images optional', () => {
-    const seo = config.collections[1].fields.find((field) => field.name === 'seo');
+    const seo = pagesCollection.fields.find((field) => field.name === 'seo');
     const image = seo?.fields as CmsField[] | undefined;
     const shareImage = image?.find((field) => field.name === 'image');
     const imageChildren = Array.isArray(shareImage?.fields)

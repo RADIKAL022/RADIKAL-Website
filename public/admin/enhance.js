@@ -14,6 +14,36 @@
  * they are visible even from another tab.
  */
 (function () {
+  /*
+   * Single-file collections (Prices, Products, Site settings...) open straight in the editor when
+   * chosen in the sidebar, as in the design's dashboard, instead of a list with one entry.
+   */
+  const SINGLE_FILE = {
+    prices: 'prices',
+    settings: 'site',
+    bags: 'bags',
+    products: 'products',
+    productDefaults: 'productDefaults',
+    shopCategories: 'shopCategories',
+    brands: 'brands',
+    lookbooks: 'lookbooks',
+    voice: 'voice',
+  };
+  document.addEventListener(
+    'click',
+    (event) => {
+      const target = event.target;
+      const link = target instanceof Element ? target.closest('[class*="-SidebarNavLink"]') : null;
+      const match = /#\/collections\/([A-Za-z]+)\/?$/.exec(link?.getAttribute('href') ?? '');
+      const name = match?.[1] ?? '';
+      if (!Object.prototype.hasOwnProperty.call(SINGLE_FILE, name)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      window.location.hash = '#/collections/' + name + '/entries/' + SINGLE_FILE[name];
+    },
+    true,
+  );
+
   let choseWithArrows = false;
 
   document.addEventListener(

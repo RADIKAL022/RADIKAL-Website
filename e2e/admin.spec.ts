@@ -113,10 +113,12 @@ test('editor can open every collection and a page with its sections', async ({ p
   await page.getByRole('button', { name: /login/i }).click();
 
   const collections = page.getByRole('complementary');
-  await expect(collections.getByRole('link', { name: 'Pages' })).toBeVisible({ timeout: 30_000 });
+  await expect(collections.getByRole('link', { name: 'Page text & photos' })).toBeVisible({
+    timeout: 30_000,
+  });
   await expect(collections.getByRole('link', { name: 'Site settings' })).toBeVisible();
 
-  await collections.getByRole('link', { name: 'Pages' }).click();
+  await collections.getByRole('link', { name: 'Page text & photos' }).click();
   // Every content page is listed as an entry.
   const pageCount = readdirSync(path.join(process.cwd(), 'content', 'pages')).filter((name) =>
     name.endsWith('.json'),
@@ -326,7 +328,7 @@ test('Reading mode shows a simplified article inside the preview pane', async ({
 });
 
 test('"Search all" searches every collection when Enter is pressed', async ({ page }) => {
-  await page.goto('/admin#/collections/settings');
+  await page.goto('/admin#/collections/pages');
   await page.getByRole('button', { name: /login/i }).click();
   const search = page.getByPlaceholder('Search all');
   await search.fill('story');
@@ -334,3 +336,55 @@ test('"Search all" searches every collection when Enter is pressed', async ({ pa
   await expect(page).toHaveURL(/#\/search\/story$/);
   await expect(page.getByRole('main').getByText('Our Story')).toBeVisible({ timeout: 30_000 });
 });
+
+test('Prices shows every bag and product price in one table, and saves only prices', async ({
+  page,
+}) => {
+  const file = path.join(process.cwd(), 'content', 'shop.json');
+  const original = readFileSync(file, 'utf8');
+  try {
+    // A sidebar link to a single-file collection opens its editor; here we go there directly.
+    await page.goto('/admin#/collections/prices/entries/prices');
+    await page.getByRole('button', { name: /login/i }).click();
+    const essential = page.getByLabel('Essential, 3 Month Plan, price per month in US dollars');
+    await expect(essential).toHaveValue('15', { timeout: 30_000 });
+    await expect(page.getByText('No price yet: shows “register interest”')).toBeVisible();
+
+    await essential.fill('16');
+    await page.getByRole('button', { name: 'Publish' }).click();
+    await page.getByRole('menuitem', { name: 'Publish now' }).click();
+    // The file is rewritten in one go, so a half-written read just means "not yet".
+    const savedPrice = () => {
+      try {
+        return (JSON.parse(readFileSync(file, 'utf8')) as ShopFile).plans.tiers[0]?.prices[0]
+          ?.price;
+      } catch {
+        return undefined;
+      }
+    };
+    await expect.poll(savedPrice, { timeout: 30_000 }).toBe(16);
+
+    // Everything else in the file is untouched (only the order of keys inside a product may change).
+    const before = JSON.parse(original) as ShopFile;
+    const after = JSON.parse(readFileSync(file, 'utf8')) as ShopFile;
+    const sorted = (value: unknown): unknown =>
+      Array.isArray(value)
+        ? value.map(sorted)
+        : value && typeof value === 'object'
+          ? Object.fromEntries(
+              Object.entries(value)
+                .sort(([a], [b]) => a.localeCompare(b))
+                .map(([key, inner]) => [key, sorted(inner)]),
+            )
+          : value;
+    const tier = after.plans.tiers[0];
+    if (tier?.prices[0]) tier.prices[0].price = 15;
+    expect(sorted(after)).toEqual(sorted(before));
+  } finally {
+    writeFileSync(file, original);
+  }
+});
+
+interface ShopFile {
+  plans: { tiers: { prices: { price: number }[] }[] };
+}

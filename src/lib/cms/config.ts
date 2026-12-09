@@ -54,14 +54,22 @@ export function buildCmsConfig({ repo, branch, siteUrl, adminUrl = siteUrl }: Cm
     public_folder: '/images',
     slug: { encoding: 'ascii', clean_accents: true, sanitize_replacement: '-' },
     // A tuple, so each collection keeps its own shape (files vs folder) for callers and tests.
-    collections: [siteCollection(), pagesCollection(), dataCollection()] as const,
+    // The order is the order of the sidebar. public/admin/enhance.js adds the group headings
+    // (Quick, Home & shop, Stories & impact) by collection name, as in the design's dashboard.
+    collections: [
+      pricesCollection(),
+      pagesCollection(),
+      siteCollection(),
+      ...shopCollections(),
+      voiceCollection(),
+    ] as const,
   };
 }
 
 function siteCollection() {
   return {
     name: 'settings',
-    label: 'Site settings',
+    label: 'Site settings & contact',
     description: 'Logo, menu, footer, contact details and social links shared by every page.',
     editor: { preview: false },
     files: [
@@ -84,7 +92,7 @@ function siteCollection() {
 function pagesCollection() {
   return {
     name: 'pages',
-    label: 'Pages',
+    label: 'Page text & photos',
     label_singular: 'page',
     description:
       'Every page of the website. Open one to edit it, or click "New page" to add one; then link it from Site settings → Main menu.',
@@ -489,29 +497,105 @@ function siteFields(): CmsField[] {
 }
 
 /** Shop products, plans and journal articles: shared lists that several pages read. */
-function dataCollection() {
+/** One sidebar entry that edits part of a data file (the file keeps every other key as it is). */
+function dataFileCollection(
+  name: string,
+  label: string,
+  description: string,
+  file: string,
+  fields: CmsField[],
+) {
   return {
-    name: 'data',
-    label: 'Shop and Our Voice',
-    description: 'Products, subscription plans, lookbooks and Our Voice articles.',
+    name,
+    label,
+    description,
     editor: { preview: false },
-    files: [
-      {
-        name: 'shop',
-        label: 'Shop and plans',
-        file: 'content/shop.json',
-        format: 'json',
-        fields: shopFields(),
-      },
-      {
-        name: 'voice',
-        label: 'Our Voice articles',
-        file: 'content/voice.json',
-        format: 'json',
-        fields: voiceFields(),
-      },
-    ],
+    files: [{ name, label, file, format: 'json', fields }],
   };
+}
+
+/** The shop's data lives in one file; each sidebar entry edits one part of it. */
+function shopCollections() {
+  const all = shopFields();
+  const part = (...names: string[]) => all.filter((field) => names.includes(field.name));
+  const file = 'content/shop.json';
+  return [
+    dataFileCollection(
+      'bags',
+      'Subscription bags',
+      'The bags people can subscribe to, their plan lengths and wording.',
+      file,
+      part('bagImage', 'plans'),
+    ),
+    dataFileCollection(
+      'products',
+      'Products',
+      'Every product in the shop: name, picture, short text and price.',
+      file,
+      part('products'),
+    ),
+    dataFileCollection(
+      'productDefaults',
+      'Product page defaults',
+      'Wording shared by every product page.',
+      file,
+      part('defaults'),
+    ),
+    dataFileCollection(
+      'shopCategories',
+      'Shop categories',
+      'The categories products are filed under.',
+      file,
+      part('categories'),
+    ),
+    dataFileCollection(
+      'brands',
+      'Partner brands',
+      'The brands products are shown under.',
+      file,
+      part('brands'),
+    ),
+    dataFileCollection(
+      'lookbooks',
+      'Lookbooks',
+      'The picture stories on the Lookbook page.',
+      file,
+      part('lookbooks'),
+    ),
+  ];
+}
+
+function voiceCollection() {
+  return dataFileCollection(
+    'voice',
+    'Our Voice articles',
+    'The stories, blog posts and news shown on Our Voice.',
+    'content/voice.json',
+    voiceFields(),
+  );
+}
+
+/**
+ * "Prices": every price on the site in one place, as in the design's dashboard. It edits the same
+ * file as Products and Subscription bags but shows only the prices; names are shown for context.
+ */
+function pricesCollection() {
+  // Both fields use the table widgets in public/admin/prices.js.
+  const fields: CmsField[] = [
+    {
+      name: 'plans',
+      label: 'Subscription bags (price per month)',
+      widget: 'priceTable',
+    },
+    { name: 'products', label: 'Shop products', widget: 'productPrices' },
+  ];
+  return dataFileCollection(
+    'prices',
+    'Prices',
+    'Every price on the site in one place: subscription bags and shop products.',
+    'content/shop.json',
+    fields,
+  );
 }
 
 function shopFields(): CmsField[] {

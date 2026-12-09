@@ -620,3 +620,108 @@ button[aria-label='Sync scrolling'] {
 [class*='-StyledListItemTopBar'] > button:last-child:hover {
   color: #b42318 !important;
 }
+
+/*
+ * Sidebar groups, as in the design's dashboard (Quick / Home & shop / Stories & impact). Decap has
+ * no groups, so the heading is drawn above the first item of each group; the items are matched by
+ * the collection name in their link.
+ */
+li:has(> [class*='-SidebarNavLink'][href$='/collections/prices']),
+li:has(> [class*='-SidebarNavLink'][href$='/collections/bags']),
+li:has(> [class*='-SidebarNavLink'][href$='/collections/voice']) {
+  position: relative;
+  margin-top: 40px;
+}
+
+li:has(> [class*='-SidebarNavLink'][href$='/collections/prices'])::before,
+li:has(> [class*='-SidebarNavLink'][href$='/collections/bags'])::before,
+li:has(> [class*='-SidebarNavLink'][href$='/collections/voice'])::before {
+  position: absolute;
+  top: -28px;
+  left: 12px;
+  color: var(--rk-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+li:has(> [class*='-SidebarNavLink'][href$='/collections/prices'])::before {
+  content: 'Quick';
+}
+
+li:has(> [class*='-SidebarNavLink'][href$='/collections/bags'])::before {
+  content: 'Home & shop';
+}
+
+li:has(> [class*='-SidebarNavLink'][href$='/collections/voice'])::before {
+  content: 'Stories & impact';
+}
+
+/* ---------- Prices screen (public/admin/prices.js) ---------- */
+.rk-prices table {
+  width: 100%;
+  border: 1px solid var(--rk-line);
+  border-collapse: collapse;
+  background: #fff;
+}
+
+.rk-prices th,
+.rk-prices td {
+  padding: 12px 14px;
+  border-top: 1px solid var(--rk-line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.rk-prices thead th {
+  border-top: 0;
+  color: var(--rk-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.rk-prices tbody th {
+  font-weight: 400;
+}
+
+.rk-price-note {
+  display: block;
+  width: fit-content;
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--rk-mint);
+  color: var(--rk-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.rk-price-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--rk-forest);
+}
+
+.rk-price-box input {
+  width: 110px;
+  padding: 9px 12px;
+  border: 1px solid var(--rk-sage);
+  border-radius: 2px;
+  background: #fff;
+  color: var(--rk-forest);
+  font: inherit;
+}
+
+.rk-price-box input:focus {
+  outline: 2px solid var(--rk-forest);
+  outline-offset: 1px;
+}
+
+.rk-prices-hint {
+  margin: 8px 0 0;
+  color: var(--rk-muted);
+  font-size: 13px;
+}

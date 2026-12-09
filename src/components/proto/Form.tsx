@@ -59,6 +59,8 @@ function controls(form: HTMLFormElement): Control[] {
   );
 }
 
+type FormResult = string | { error: string };
+
 interface FormProps {
   children: ReactNode;
   className?: string;
@@ -66,8 +68,8 @@ interface FormProps {
   ariaLabel?: string;
   /** Keep the typed values after a successful submit (account details). */
   keep?: boolean;
-  /** Runs after validation; returns the message to show. */
-  onValid: (form: HTMLFormElement) => string | Promise<string>;
+  /** Runs after validation; returns the message to show, or `{ error }` to show a problem. */
+  onValid: (form: HTMLFormElement) => FormResult | Promise<FormResult>;
   /** Class of the success message (newsletter in the footer has its own look). */
   statusClassName?: string;
 }
@@ -87,6 +89,7 @@ export function Form({
 }: FormProps) {
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState('');
+  const [problem, setProblem] = useState('');
   const ref = useRef<HTMLFormElement | null>(null);
 
   const revalidate = (control: Control, force: boolean) => {
@@ -113,8 +116,14 @@ export function Form({
       setStatus('');
       return;
     }
-    const message = await onValid(form);
-    setStatus(message);
+    const result = await onValid(form);
+    if (typeof result !== 'string') {
+      setStatus('');
+      setProblem(result.error);
+      return;
+    }
+    setProblem('');
+    setStatus(result);
     if (!keep) form.reset();
   };
 
@@ -139,6 +148,11 @@ export function Form({
         }}
       >
         {children}
+        {problem ? (
+          <p className="field-error" role="alert">
+            {problem}
+          </p>
+        ) : null}
         <p
           role="status"
           className={cx('form-status', status && 'is-success', statusClassName)}

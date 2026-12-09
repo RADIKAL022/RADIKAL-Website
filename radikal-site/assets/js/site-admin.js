@@ -36,7 +36,7 @@
   RK.adminSignIn = function () { LS.setItem(K.session, JSON.stringify({ until: Date.now() + 12 * 3600 * 1000 })); };
   RK.adminSignOut = function () { LS.removeItem(K.session); };
   // Admin credentials are stored only as a SHA-256 hash of "USERNAME\nPASSWORD".
-  var ADMIN_HASH = '1f362a99b2f8f48417322432e62b2c3dc35696219adc64576887120597679b25';
+  var ADMIN_HASH = 'a7d579055023ff164555136568a6bd988c4782a119d3dc27f07b02c559d82c44';
   RK.adminUser = function (u) { return String(u || '').trim().split('@')[0].toUpperCase(); };
   RK.adminCheck = function (user, pass) {
     if (!window.crypto || !crypto.subtle) return Promise.resolve(false);

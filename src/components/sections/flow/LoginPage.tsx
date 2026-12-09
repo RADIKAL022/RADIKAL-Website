@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Check, Field, Form, formValue } from '@/components/proto/Form';
 import { PendingLink } from '@/components/proto/PendingLink';
 import { useTabs } from '@/components/proto/Tabs';
+import { checkAdminPassword, isAdminLogin } from '@/lib/demo/admin';
 import { type DemoSession, store } from '@/lib/demo/store';
 
 const KEYS = ['login', 'register'] as const;
@@ -36,8 +37,20 @@ export function LoginPage() {
         </div>
         <div {...tabs.panel('login')}>
           <Form
-            onValid={(form) => {
-              const email = formValue(new FormData(form), 'email');
+            onValid={async (form) => {
+              const data = new FormData(form);
+              const email = formValue(data, 'email');
+              if (isAdminLogin(email)) {
+                if (!(await checkAdminPassword(formValue(data, 'password')))) {
+                  return { error: 'That RADIKAL ADMIN password is not right.' };
+                }
+                setTimeout(() => {
+                  // /admin is the static content manager, not a Next route, so this must be a full page load.
+                  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+                  window.location.href = '/admin';
+                }, 600);
+                return 'Signed in as RADIKAL ADMIN. Opening the content manager…';
+              }
               return open(
                 { email, name: email.split('@')[0] ?? '', since: today() },
                 'Demo sign-in — no password was checked and no real account exists. Opening your demo account…',

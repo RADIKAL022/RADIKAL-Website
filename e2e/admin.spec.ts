@@ -116,7 +116,31 @@ test('editor can open every collection and a page with its sections', async ({ p
   await expect(collections.getByRole('link', { name: 'Page text & photos' })).toBeVisible({
     timeout: 30_000,
   });
-  await expect(collections.getByRole('link', { name: 'Site settings' })).toBeVisible();
+  // Every section of the design's dashboard is in the sidebar, under its group heading.
+  for (const name of [
+    'Prices',
+    'Site settings & contact',
+    'Home page',
+    'Subscription bags',
+    'Products',
+    'Product page defaults',
+    'Shop categories',
+    'Partner brands',
+    'Lookbook',
+    'Testimonials',
+    'Our Impact page',
+    'Our Voice articles',
+    'Article categories',
+    'FAQs',
+    'Shipping & returns',
+    'Terms & privacy',
+    'Careers',
+    'Contact form topics',
+    'Main menu',
+    'Footer',
+  ]) {
+    await expect(collections.getByRole('link', { name, exact: true })).toBeVisible();
+  }
 
   await collections.getByRole('link', { name: 'Page text & photos' }).click();
   // Every content page is listed as an entry.
@@ -133,7 +157,7 @@ test('editor can open every collection and a page with its sections', async ({ p
   });
   await expect(page.getByText('Luxury products, RADIKAL-Y Produced').first()).toBeVisible();
 
-  await page.goto('/admin#/collections/settings/entries/site');
+  await page.goto('/admin#/collections/nav/entries/nav');
   await expect(page.getByText('Main menu').first()).toBeVisible({ timeout: 30_000 });
 
   expect(problems).toEqual([]);
@@ -388,3 +412,50 @@ test('Prices shows every bag and product price in one table, and saves only pric
 interface ShopFile {
   plans: { tiers: { prices: { price: number }[] }[] };
 }
+
+test('every dashboard section has a working live preview', async ({ page }) => {
+  await page.goto('/admin');
+  await page.getByRole('button', { name: /login/i }).click();
+  await expect(page.getByRole('complementary')).toBeVisible({ timeout: 30_000 });
+
+  const cases: { entry: string; heading?: string; own?: boolean }[] = [
+    { entry: 'prices/entries/prices', heading: 'SHOP RADIKAL' },
+    { entry: 'bags/entries/bags', heading: 'The Bag' },
+    { entry: 'products/entries/products', heading: 'SHOP RADIKAL' },
+    { entry: 'lookbooks/entries/lookbooks', heading: 'Lookbooks' },
+    { entry: 'voice/entries/voice', heading: 'Our Voice' },
+    { entry: 'voiceCategories/entries/voiceCategories', heading: 'Our Voice' },
+    { entry: 'settings/entries/settings', own: true },
+    { entry: 'nav/entries/nav', own: true },
+    { entry: 'footer/entries/footer', own: true },
+    { entry: 'home/entries/home', heading: 'Luxury products, RADIKAL-Y Produced' },
+    { entry: 'impact/entries/our-impact', heading: 'Our Impact' },
+    { entry: 'faqs/entries/faq', heading: 'FAQs' },
+    { entry: 'shipping/entries/shipping', heading: 'Shipping' },
+    { entry: 'legal/entries/terms', heading: 'Terms of Use' },
+    { entry: 'careers/entries/careers', heading: 'Careers' },
+    { entry: 'contactTopics/entries/contact', heading: 'Contact Us' },
+  ];
+  for (const item of cases) {
+    await page.goto('/admin#/collections/' + item.entry);
+    // A hash change keeps the previous entry mounted: reload so the new one is what is shown.
+    await page.reload();
+    const live = page
+      .locator('iframe')
+      .first()
+      .contentFrame()
+      .locator('iframe.rk-frame')
+      .contentFrame();
+    if (item.heading) {
+      await expect(live.locator('h1').first(), item.entry).toHaveText(item.heading, {
+        timeout: 30_000,
+      });
+    } else {
+      // Site-wide settings: the real header and footer are drawn from the draft.
+      await expect(live.locator('[data-preview-mode] > footer'), item.entry).toBeVisible({
+        timeout: 30_000,
+      });
+    }
+    await expect(live.locator('body'), item.entry).not.toContainText('Not shown yet');
+  }
+});

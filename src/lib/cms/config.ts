@@ -57,30 +57,118 @@ export function buildCmsConfig({ repo, branch, siteUrl, adminUrl = siteUrl }: Cm
     // The order is the order of the sidebar. public/admin/enhance.js adds the group headings
     // (Quick, Home & shop, Stories & impact) by collection name, as in the design's dashboard.
     collections: [
+      // Quick
       pricesCollection(),
       pagesCollection(),
       siteCollection(),
+      // Home & shop
+      pageFileCollection(
+        'home',
+        'Home page',
+        'Hero, Get the Bag, production story and the other home page copy.',
+        [['home', 'Home page', 'home']],
+      ),
       ...shopCollections(),
+      // Stories & impact
+      lookbookCollection(),
+      pageFileCollection(
+        'testimonials',
+        'Testimonials',
+        'Customer quotes live in the "We Hear You\'ve Been Talking…" section of the Home page. Use real quotes only.',
+        [['home', 'Home page (open the quotes section)', 'home']],
+      ),
+      pageFileCollection(
+        'impact',
+        'Our Impact page',
+        'Pillars, MAPOU, goals, SDGs, business model, initiatives, squad and Get Involved.',
+        [['our-impact', 'Our Impact page', 'our-impact']],
+      ),
       voiceCollection(),
+      voiceCategoriesCollection(),
+      // Help & legal
+      pageFileCollection('faqs', 'FAQs', 'Questions and answers.', [['faq', 'FAQs', 'faq']]),
+      pageFileCollection('shipping', 'Shipping & returns', 'Shipping page sections.', [
+        ['shipping', 'Shipping & returns', 'shipping'],
+      ]),
+      pageFileCollection('legal', 'Terms & privacy', 'The legal pages.', [
+        ['terms', 'Terms of use', 'terms-and-conditions'],
+        ['privacy', 'Privacy & cookies', 'privacy-policy'],
+      ]),
+      pageFileCollection('careers', 'Careers', 'Careers page text and openings.', [
+        ['careers', 'Careers', 'careers'],
+      ]),
+      pageFileCollection(
+        'contactTopics',
+        'Contact form topics',
+        'The contact page, including the options in the topic dropdown.',
+        [['contact', 'Contact page', 'contact']],
+      ),
+      // Structure
+      navCollection(),
+      footerCollection(),
     ] as const,
   };
 }
 
+const NAV_FIELDS = ['header', 'menu', 'shopMenu'];
+const FOOTER_FIELDS = ['footer'];
+
+/** Brand name, contact details, social links and everything else shared by every page. */
 function siteCollection() {
+  return siteFileCollection(
+    'settings',
+    'Site settings & contact',
+    'Brand name, logo, contact details, social links, cookie notice and search settings.',
+    siteFields().filter((field) => ![...NAV_FIELDS, ...FOOTER_FIELDS].includes(field.name)),
+  );
+}
+
+function navCollection() {
+  return siteFileCollection(
+    'nav',
+    'Main menu',
+    'The top navigation, its dropdowns and the shop panel.',
+    siteFields().filter((field) => NAV_FIELDS.includes(field.name)),
+  );
+}
+
+function footerCollection() {
+  return siteFileCollection(
+    'footer',
+    'Footer',
+    'Footer columns, links, newsletter text and credits.',
+    siteFields().filter((field) => FOOTER_FIELDS.includes(field.name)),
+  );
+}
+
+/** One sidebar entry that edits part of content/site.json (the file keeps every other key). */
+function siteFileCollection(name: string, label: string, description: string, fields: CmsField[]) {
   return {
-    name: 'settings',
-    label: 'Site settings & contact',
-    description: 'Logo, menu, footer, contact details and social links shared by every page.',
-    editor: { preview: false },
-    files: [
-      {
-        name: 'site',
-        label: 'Site settings',
-        file: 'content/site.json',
-        format: 'json',
-        fields: siteFields(),
-      },
-    ],
+    name,
+    label,
+    description,
+    files: [{ name, label, file: 'content/site.json', format: 'json', fields }],
+  };
+}
+
+/** A page that has its own entry in the sidebar: [file name, label, page slug]. */
+function pageFileCollection(
+  name: string,
+  label: string,
+  description: string,
+  pages: [string, string, string][],
+) {
+  return {
+    name,
+    label,
+    description,
+    files: pages.map(([fileName, fileLabel, slug]) => ({
+      name: fileName,
+      label: fileLabel,
+      file: `content/pages/${slug}.json`,
+      format: 'json',
+      fields: pageFields(),
+    })),
   };
 }
 
@@ -95,7 +183,7 @@ function pagesCollection() {
     label: 'Page text & photos',
     label_singular: 'page',
     description:
-      'Every page of the website. Open one to edit it, or click "New page" to add one; then link it from Site settings → Main menu.',
+      'Every page of the website. Open one to edit it, or click "New page" to add one; then link it from Main menu.',
     folder: 'content/pages',
     extension: 'json',
     format: 'json',
@@ -509,7 +597,6 @@ function dataFileCollection(
     name,
     label,
     description,
-    editor: { preview: false },
     files: [{ name, label, file, format: 'json', fields }],
   };
 }
@@ -555,14 +642,27 @@ function shopCollections() {
       file,
       part('brands'),
     ),
-    dataFileCollection(
-      'lookbooks',
-      'Lookbooks',
-      'The picture stories on the Lookbook page.',
-      file,
-      part('lookbooks'),
-    ),
   ];
+}
+
+function lookbookCollection() {
+  return dataFileCollection(
+    'lookbooks',
+    'Lookbook',
+    'The picture stories on the Lookbook page.',
+    'content/shop.json',
+    shopFields().filter((field) => field.name === 'lookbooks'),
+  );
+}
+
+function voiceCategoriesCollection() {
+  return dataFileCollection(
+    'voiceCategories',
+    'Article categories',
+    'The filters on Our Voice.',
+    'content/voice.json',
+    voiceFields().filter((field) => field.name === 'categories'),
+  );
 }
 
 function voiceCollection() {
@@ -571,7 +671,7 @@ function voiceCollection() {
     'Our Voice articles',
     'The stories, blog posts and news shown on Our Voice.',
     'content/voice.json',
-    voiceFields(),
+    voiceFields().filter((field) => field.name !== 'categories'),
   );
 }
 

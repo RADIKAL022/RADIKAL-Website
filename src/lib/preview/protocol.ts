@@ -11,9 +11,14 @@ export interface PreviewReadyMessage {
   type: 'radikal:preview-ready';
 }
 
+/** What the entry being edited is: a whole page, or the shared site, shop or Our Voice data. */
+export type PreviewKind = 'page' | 'site' | 'shop' | 'voice';
+
 /** Editor → preview: the entry being edited, plus blob URLs of pictures not yet saved. */
 export interface PreviewDataMessage {
   type: 'radikal:preview-data';
+  /** Defaults to 'page'. The other kinds are shown inside a real page (see `?base=` in the URL). */
+  kind?: PreviewKind;
   page: unknown;
   /** `/images/x.jpg` → `blob:...` for pictures uploaded in this editing session. */
   assets: Record<string, string>;

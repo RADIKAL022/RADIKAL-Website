@@ -26,6 +26,40 @@
   const DESKTOP_WIDTH = 1280;
   const PHONE_WIDTH = 390;
 
+  /**
+   * What each sidebar entry previews. Pages are shown as they are; shared data (prices, menu,
+   * footer, articles...) is poured into a real page: `base` is that page's file name.
+   */
+  const PREVIEWS = {
+    pages: { kind: 'page' },
+    home: { kind: 'page' },
+    testimonials: { kind: 'page' },
+    impact: { kind: 'page' },
+    faqs: { kind: 'page' },
+    shipping: { kind: 'page' },
+    legal: { kind: 'page' },
+    careers: { kind: 'page' },
+    contactTopics: { kind: 'page' },
+    prices: { kind: 'shop', base: 'shop' },
+    bags: { kind: 'shop', base: 'the-bag' },
+    products: { kind: 'shop', base: 'shop' },
+    productDefaults: { kind: 'shop', base: 'shop' },
+    shopCategories: { kind: 'shop', base: 'shop' },
+    brands: { kind: 'shop', base: 'shop' },
+    lookbooks: { kind: 'shop', base: 'lookbook' },
+    voice: { kind: 'voice', base: 'our-voice' },
+    voiceCategories: { kind: 'voice', base: 'our-voice' },
+    settings: { kind: 'site', base: 'home' },
+    nav: { kind: 'site', base: 'home' },
+    footer: { kind: 'site', base: 'home' },
+  };
+
+  /** The preview of the collection being edited. */
+  function previewOf(props) {
+    const name = props.collection && props.collection.get('name');
+    return PREVIEWS[name] || { kind: 'page' };
+  }
+
   /** The preview currently on screen (Decap shows one editor at a time). */
   /** @type {any} */
   let activePreview = null;
@@ -94,6 +128,7 @@
       target.postMessage(
         {
           type: 'radikal:preview-data',
+          kind: previewOf(this.props).kind,
           page,
           assets: unsavedAssets(page, this.props.getAsset, {}),
         },
@@ -176,7 +211,9 @@
           },
           h('iframe', {
             title: 'Live preview of the page',
-            src: '/cms-preview',
+            src:
+              '/cms-preview' +
+              (previewOf(this.props).base ? '?base=' + previewOf(this.props).base : ''),
             ref: (el) => (this.frame = el),
             className: 'rk-frame',
             style: {
@@ -443,5 +480,12 @@
   });
 
   CMS.registerPreviewStyle('/admin/preview.css');
-  CMS.registerPreviewTemplate('pages', LivePagePreview);
+  /*
+   * Decap looks a template up by the collection name for folder collections but by the FILE name
+   * for file collections (e.g. "faq" in FAQs, "terms" in Terms & privacy), so both are registered.
+   */
+  const FILE_NAMES = ['settings', 'our-impact', 'faq', 'terms', 'privacy', 'contact'];
+  Object.keys(PREVIEWS)
+    .concat(FILE_NAMES)
+    .forEach((name) => CMS.registerPreviewTemplate(name, LivePagePreview));
 })();

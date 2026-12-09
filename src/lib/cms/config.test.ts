@@ -66,9 +66,11 @@ const pagesCollection = config.collections.find((collection) => collection.name 
 if (!pagesCollection || !('fields' in pagesCollection)) throw new Error('pages collection missing');
 
 describe('CMS fields cover the whole content model', () => {
-  it('site settings: one CMS field per site.json value', () => {
-    const settings = config.collections.find((collection) => collection.name === 'settings');
-    const fields = (settings && 'files' in settings ? settings.files[0]?.fields : undefined) ?? [];
+  it('site settings, main menu and footer together: one CMS field per site.json value', () => {
+    const fields = ['settings', 'nav', 'footer'].flatMap((name) => {
+      const collection = config.collections.find((entry) => entry.name === name);
+      return (collection && 'files' in collection ? collection.files[0]?.fields : undefined) ?? [];
+    });
     expect(cmsPaths(fields).sort()).toEqual(schemaPaths(siteSchema).sort());
   });
 

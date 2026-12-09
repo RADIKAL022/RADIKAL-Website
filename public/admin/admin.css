@@ -622,41 +622,45 @@ button[aria-label='Sync scrolling'] {
 }
 
 /*
- * Sidebar groups, as in the design's dashboard (Quick / Home & shop / Stories & impact). Decap has
- * no groups, so the heading is drawn above the first item of each group; the items are matched by
- * the collection name in their link.
+ * Sidebar groups, as in the design's dashboard (Quick / Home & shop / Stories & impact / Help &
+ * legal / Structure). Decap has no groups: public/admin/enhance.js tags each sidebar item with its
+ * group, the heading is drawn above the group's first item, and clicking it folds the group.
  */
-li:has(> [class*='-SidebarNavLink'][href$='/collections/prices']),
-li:has(> [class*='-SidebarNavLink'][href$='/collections/bags']),
-li:has(> [class*='-SidebarNavLink'][href$='/collections/voice']) {
+li[data-rk-first='true'] {
   position: relative;
   margin-top: 40px;
 }
 
-li:has(> [class*='-SidebarNavLink'][href$='/collections/prices'])::before,
-li:has(> [class*='-SidebarNavLink'][href$='/collections/bags'])::before,
-li:has(> [class*='-SidebarNavLink'][href$='/collections/voice'])::before {
+li[data-rk-first='true']::before {
+  content: attr(data-rk-group) '  ▾';
   position: absolute;
   top: -28px;
-  left: 12px;
+  right: 0;
+  left: 0;
+  padding: 4px 12px;
   color: var(--rk-muted);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  pointer-events: none;
+  cursor: pointer;
 }
 
-li:has(> [class*='-SidebarNavLink'][href$='/collections/prices'])::before {
-  content: 'Quick';
+li[data-rk-first='true'][data-rk-folded='true']::before {
+  content: attr(data-rk-group) '  ▸';
 }
 
-li:has(> [class*='-SidebarNavLink'][href$='/collections/bags'])::before {
-  content: 'Home & shop';
+li[data-rk-group][data-rk-folded='true'] > a {
+  display: none;
 }
 
-li:has(> [class*='-SidebarNavLink'][href$='/collections/voice'])::before {
-  content: 'Stories & impact';
+li[data-rk-group][data-rk-folded='true']:not([data-rk-first='true']) {
+  display: none;
+}
+
+li[data-rk-first='true'][data-rk-folded='true'] {
+  margin-top: 40px;
+  min-height: 4px;
 }
 
 /* ---------- Prices screen (public/admin/prices.js) ---------- */

@@ -8,11 +8,15 @@ import {
   useState,
 } from 'react';
 
+import { SiteFooter } from '@/components/layout/SiteFooter';
+import { SiteHeader } from '@/components/layout/SiteHeader';
 import { ReadingView } from '@/components/preview/ReadingView';
 import { SectionRenderer } from '@/components/sections/SectionRenderer';
 import { SECTION_BLOCKS } from '@/lib/cms/sections';
+import { shopSchema, voiceSchema } from '@/lib/content/data-schemas';
 import { describeIssues } from '@/lib/content/parse';
-import { pageSchema } from '@/lib/content/schemas';
+import { pageSchema, siteSchema } from '@/lib/content/schemas';
+import { buildShopMenu } from '@/lib/content/shop-menu';
 import {
   type FieldTarget,
   findImageField,
@@ -24,6 +28,7 @@ import {
 import type {
   EditFieldMessage,
   EditSectionMessage,
+  PreviewKind,
   PreviewReadyMessage,
 } from '@/lib/preview/protocol';
 import { isEditorMessage } from '@/lib/preview/protocol';
@@ -33,6 +38,8 @@ interface LivePreviewProps {
   site: Site;
   shop: Shop;
   voice: Voice;
+  /** The real page shown when the editor is changing shared data (prices, menu, articles...). */
+  basePage?: Page | undefined;
   /** Public origin, for share links rendered inside sections. */
   origin: string;
 }
@@ -49,8 +56,11 @@ const PICKABLE = 'h1,h2,h3,h4,h5,p,li,blockquote,img,a,button,figcaption,span';
  * Content is validated with the same schema as the build; while a field is incomplete the last
  * valid version stays on screen with a note saying what to fix.
  */
-export function LivePreview({ site, shop, voice, origin }: LivePreviewProps) {
+export function LivePreview({ site, shop, voice, basePage, origin }: LivePreviewProps) {
   const [page, setPage] = useState<Page | null>(null);
+  // Draft shared data, while an entry other than a page is being edited.
+  const [draft, setDraft] = useState<{ site?: Site; shop?: Shop; voice?: Voice }>({});
+  const [kind, setKind] = useState<PreviewKind>('page');
   const [issues, setIssues] = useState<string[]>([]);
   const [assets, setAssets] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<number | null>(null);
@@ -71,9 +81,19 @@ export function LivePreview({ site, shop, voice, origin }: LivePreviewProps) {
       if (event.origin !== window.location.origin || !isEditorMessage(event.data)) return;
       const message = event.data;
       if (message.type === 'radikal:preview-data') {
-        const result = pageSchema.safeParse(message.page);
+        const dataKind = message.kind ?? 'page';
+        const result =
+          dataKind === 'site'
+            ? siteSchema.safeParse(message.page)
+            : dataKind === 'shop'
+              ? shopSchema.safeParse(message.page)
+              : dataKind === 'voice'
+                ? voiceSchema.safeParse(message.page)
+                : pageSchema.safeParse(message.page);
         if (result.success) {
-          setPage(result.data);
+          setKind(dataKind);
+          if (dataKind === 'page') setPage(result.data as Page);
+          else setDraft((previous) => ({ ...previous, [dataKind]: result.data }));
           setIssues([]);
         } else {
           setIssues(describeIssues(result.error.issues).map(readablePath).map(readableMessage));
@@ -149,7 +169,16 @@ export function LivePreview({ site, shop, voice, origin }: LivePreviewProps) {
     );
   };
 
-  if (!page) {
+  const shown = kind === 'page' ? page : (basePage ?? null);
+  const live = {
+    site: draft.site ?? site,
+    shop: draft.shop ?? shop,
+    voice: draft.voice ?? voice,
+  };
+  // Editing shared data: the page is a stand-in, so clicking it cannot open a field.
+  const editable = kind === 'page';
+
+  if (!shown) {
     return (
       <div className="px-6 py-16 text-center">
         {issues.length > 0 ? <IssueList issues={issues} /> : <p>Loading the preview…</p>}
@@ -159,36 +188,42 @@ export function LivePreview({ site, shop, voice, origin }: LivePreviewProps) {
 
   return (
     <div ref={rootRef} data-preview-mode={mode}>
+      {editable ? null : <OwnChrome part="header" kind={kind} live={live} />}
       {mode === 'reading' ? (
-        <ReadingView page={page} />
+        <ReadingView page={shown} />
       ) : (
         <SectionRenderer
-          sections={page.sections}
-          context={{ site, shop, voice, pageUrl: origin, pageTitle: page.title }}
-          wrap={(rendered, section, index) => (
-            // Clicks are a pointer shortcut (capture phase); keyboard users get the section button.
-            <div
-              data-preview-section={index}
-              onClickCapture={(event) => {
-                pick(event, section, index);
-              }}
-              className={`group/edit cms-section-editing relative ${selected === index ? 'outline-4 -outline-offset-4 outline-gold' : ''}`}
-            >
-              {rendered}
-              <button
-                type="button"
-                data-preview-edit
-                onClick={() => {
-                  send({ type: 'radikal:edit-section', index });
+          sections={shown.sections}
+          context={{ ...live, pageUrl: origin, pageTitle: shown.title }}
+          wrap={(rendered, section, index) =>
+            !editable ? (
+              rendered
+            ) : (
+              // Clicks are a pointer shortcut (capture phase); keyboard users get the section button.
+              <div
+                data-preview-section={index}
+                onClickCapture={(event) => {
+                  pick(event, section, index);
                 }}
-                className={`absolute top-6 left-6 z-20 rounded-control bg-moss px-5 py-3 text-h3 text-cream shadow-lg transition-opacity group-hover/edit:opacity-100 focus-visible:opacity-100 ${selected === index ? 'opacity-100' : 'opacity-0'}`}
+                className={`group/edit cms-section-editing relative ${selected === index ? 'outline-4 -outline-offset-4 outline-gold' : ''}`}
               >
-                ✎ Edit section · {sectionLabel(section.type)}
-              </button>
-            </div>
-          )}
+                {rendered}
+                <button
+                  type="button"
+                  data-preview-edit
+                  onClick={() => {
+                    send({ type: 'radikal:edit-section', index });
+                  }}
+                  className={`absolute top-6 left-6 z-20 rounded-control bg-moss px-5 py-3 text-h3 text-cream shadow-lg transition-opacity group-hover/edit:opacity-100 focus-visible:opacity-100 ${selected === index ? 'opacity-100' : 'opacity-0'}`}
+                >
+                  ✎ Edit section · {sectionLabel(section.type)}
+                </button>
+              </div>
+            )
+          }
         />
       )}
+      {editable ? null : <OwnChrome part="footer" kind={kind} live={live} />}
       {issues.length > 0 ? (
         <div className="fixed inset-x-0 bottom-0 z-50 border-t-4 border-moss bg-cream px-6 py-4 shadow-lg">
           <IssueList issues={issues} />
@@ -313,4 +348,31 @@ function swapUnsavedImages(root: HTMLElement | null, assets: Record<string, stri
       image.src = local;
     }
   }
+}
+
+/**
+ * While shared data is edited (menu, footer, prices...), the header and footer come from the
+ * draft instead of the saved files: the page's own are hidden and these are drawn in their place.
+ */
+function OwnChrome({
+  part,
+  kind,
+  live,
+}: {
+  part: 'header' | 'footer';
+  kind: PreviewKind;
+  live: { site: Site; shop: Shop; voice: Voice };
+}) {
+  useEffect(() => {
+    if (part !== 'header') return;
+    document.body.dataset.previewOwnChrome = kind;
+    return () => {
+      delete document.body.dataset.previewOwnChrome;
+    };
+  }, [part, kind]);
+  return part === 'header' ? (
+    <SiteHeader site={live.site} shop={buildShopMenu(live.shop, live.site)} />
+  ) : (
+    <SiteFooter site={live.site} />
+  );
 }

@@ -1,5 +1,3 @@
-import 'server-only';
-
 import type { ShopMenuData } from '@/components/layout/SiteHeader';
 import type { Shop, Site } from '@/types/content';
 

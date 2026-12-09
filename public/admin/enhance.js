@@ -20,15 +20,69 @@
    */
   const SINGLE_FILE = {
     prices: 'prices',
-    settings: 'site',
+    settings: 'settings',
+    home: 'home',
     bags: 'bags',
     products: 'products',
     productDefaults: 'productDefaults',
     shopCategories: 'shopCategories',
     brands: 'brands',
     lookbooks: 'lookbooks',
+    testimonials: 'home',
+    impact: 'our-impact',
     voice: 'voice',
+    voiceCategories: 'voiceCategories',
+    faqs: 'faq',
+    shipping: 'shipping',
+    careers: 'careers',
+    contactTopics: 'contact',
+    nav: 'nav',
+    footer: 'footer',
   };
+
+  /**
+   * Sidebar groups, as in the design's dashboard: collapsible headings over the collections. Each
+   * sidebar item is tagged with its group; the heading is drawn by the CSS on the group's first
+   * item, and clicking it folds the group.
+   */
+  const GROUPS = [
+    ['Quick', ['prices', 'pages', 'settings']],
+    ['Home & shop', ['home', 'bags', 'products', 'productDefaults', 'shopCategories', 'brands']],
+    ['Stories & impact', ['lookbooks', 'testimonials', 'impact', 'voice', 'voiceCategories']],
+    ['Help & legal', ['faqs', 'shipping', 'legal', 'careers', 'contactTopics']],
+    ['Structure', ['nav', 'footer']],
+  ];
+  const folded = new Set();
+  function tagSidebar() {
+    for (const [label, names] of GROUPS) {
+      names.forEach((name, index) => {
+        const link = document.querySelector(
+          `[class*="-SidebarNavLink"][href$="/collections/${name}"]`,
+        );
+        const item = link?.closest('li');
+        if (!item) return;
+        const first = index === 0;
+        if (item.dataset.rkGroup !== label) item.dataset.rkGroup = label;
+        if (first && item.dataset.rkFirst !== 'true') item.dataset.rkFirst = 'true';
+        const hide = folded.has(label) ? 'true' : 'false';
+        if (item.dataset.rkFolded !== hide) item.dataset.rkFolded = hide;
+      });
+    }
+  }
+  new MutationObserver(tagSidebar).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener(
+    'click',
+    (event) => {
+      const item = event.target;
+      // A click on the heading (drawn on the li itself) lands on the li, not on its link.
+      if (!(item instanceof HTMLElement) || item.tagName !== 'LI' || !item.dataset.rkFirst) return;
+      const label = item.dataset.rkGroup ?? '';
+      if (folded.has(label)) folded.delete(label);
+      else folded.add(label);
+      tagSidebar();
+    },
+    true,
+  );
   document.addEventListener(
     'click',
     (event) => {

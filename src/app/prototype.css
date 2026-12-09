@@ -5052,3 +5052,9 @@ textarea {
 figure {
   margin: 1em 40px;
 }
+
+/* CMS preview of shared data (menu, footer, prices): the draft header and footer replace the saved ones. */
+body[data-preview-own-chrome] > header,
+body[data-preview-own-chrome] > footer {
+  display: none;
+}

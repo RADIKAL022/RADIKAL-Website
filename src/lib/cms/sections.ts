@@ -246,6 +246,8 @@ export const SECTION_BLOCKS: Readonly<Record<SectionType, CmsSectionType>> = {
           { label: 'Photo beside large first paragraph (no heading)', value: 'identity' },
           { label: 'Heading beside the text (heading on the left)', value: 'aside' },
           { label: 'Note joined to the section above', value: 'note' },
+          { label: 'One wide photo across the page (no text)', value: 'banner' },
+          { label: 'Large heading beside short paragraphs', value: 'intro' },
         ],
         'prose',
       ),

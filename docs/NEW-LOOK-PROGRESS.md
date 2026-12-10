@@ -1,6 +1,6 @@
 # New-look migration: progress report
 
-Branch `new-look`, pushed to `dev`. Updated 9 December 2026 after the admin dashboard and live preview work.
+Branch `new-look`. `dev` has everything up to the admin preview work (pushed 9 December 2026); the old home page content below is committed on `new-look` and not pushed yet. Updated 10 December 2026.
 
 ## Done
 
@@ -12,6 +12,15 @@ Branch `new-look`, pushed to `dev`. Updated 9 December 2026 after the admin dash
 - Old Wix addresses redirect to the new pages (`src/lib/redirects.ts`).
 - Hadi Diab's extra pages are kept but not linked from the menus.
 - The MDG section stays removed.
+
+**Home page carries the old radikal.co home page**
+
+- All of https://radikal.co/ is on our home page, in our style (our palette, Poppins, our buttons), after Mission & Vision: Welcome to RADIKAL (with the street-food-vendors photo), Rooting Livelihoods. Cultivating Sovereignty., The Power of the Madan Sara: The Origin (the yellow bird), Our Aspiration. Their Legacy. (Learn More), Invest in Women (Start Now), Follow us on Instagram (@radikal.coop) and Our Podcast (The Rooting Project: five posts, then Load More).
+- The header and footer were left alone. Every section is editable in the admin (two new text block layouts: "One wide photo across the page" and "Large heading beside short paragraphs").
+- The photos were downloaded again from radikal.co and are identical to the ones already in `public/images`, so no new files were needed.
+- One photo is left out on purpose: the podcast post "Our very first guest" (a portrait in a sheer top), per the modest-photography rule. The podcast shows nine posts instead of ten.
+- Nothing unapproved was added: the old home has no prices or statistics.
+- The old call-to-action and social-profile blocks were restyled to use the site's own buttons and headings (their text was invisible next to the site stylesheet).
 
 **Admin (Decap CMS at `/admin`), restyled in RADIKAL colours**
 
@@ -42,7 +51,7 @@ Branch `new-look`, pushed to `dev`. Updated 9 December 2026 after the admin dash
 - Typecheck, lint, build: pass. Prettier: pass (only the ignorable `.impeccable/hook.cache.json` notice).
 - Unit tests: 216 pass.
 - Content parity: 412 items, 0 missing.
-- Playwright end-to-end: 110 pass (desktop and mobile, run with Edge on port 3100).
+- Playwright end-to-end: 112 pass (includes a new test for the old-home content) (desktop and mobile, run with Edge on port 3100).
 
 ## Remaining
 

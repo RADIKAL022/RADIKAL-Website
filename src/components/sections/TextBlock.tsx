@@ -68,6 +68,32 @@ export function TextBlock({
     style === 'solid' || (style === 'auto' && (layout === 'split' || layout === 'note'));
   const buttonClass = arrowLink ? 'link-arrow' : solid ? 'btn btn--solid' : 'btn btn--ghost';
 
+  if (layout === 'intro') {
+    return (
+      <section
+        className={tone}
+        id={section.anchor}
+        aria-labelledby={section.heading ? headingId : undefined}
+      >
+        <div className="intro container">
+          <div className="intro__title">{title}</div>
+          <div className="intro__body">
+            {section.body ? <Rich source={section.body} pending={pending} /> : null}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (layout === 'banner') {
+    return section.image ? (
+      <figure className="photo-band" id={section.anchor}>
+        <Photo image={section.image} />
+        {section.caption ? <figcaption className="caption">{section.caption}</figcaption> : null}
+      </figure>
+    ) : null;
+  }
+
   if (layout === 'aside') {
     return (
       <section

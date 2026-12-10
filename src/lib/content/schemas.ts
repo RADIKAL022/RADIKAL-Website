@@ -122,9 +122,11 @@ export const textBlockSectionSchema = z.object({
   /**
    * `overlap` puts a cream text panel over the lower part of a wide photo. `aside` sets the
    * heading in a narrow left column with the text beside it in a larger size (no photo).
+   * `banner` is one wide photo across the whole page width, with no text. `intro` is a large
+   * heading with short paragraphs beside it (the opening of the old home page).
    */
   layout: chosen(
-    ['prose', 'plain', 'list', 'split', 'overlap', 'identity', 'note', 'aside'],
+    ['prose', 'plain', 'list', 'split', 'overlap', 'identity', 'note', 'aside', 'banner', 'intro'],
     'prose',
   ),
   /** `contain` shows the whole image (for diagrams and logos); `cover` crops to fill. */

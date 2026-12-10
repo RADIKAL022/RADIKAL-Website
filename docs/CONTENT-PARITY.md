@@ -50,27 +50,27 @@ split over several lines (e.g. the home introduction) are one paragraph in the n
 
 | # | Wix element | Wix content | New location | Status |
 |---|---|---|---|---|
-| 1 | h1 | Welcome to RADIKAL | Replaced by the new-look Home hero and its product-focused introduction. | Explained |
-| 2 | paragraph | a pioneering social enterprise at the | Home introduction rewritten in the redesign (hero, Our Impact intro and production story). | Explained |
-| 3 | paragraph | intersection of technology, food systems, and | Home introduction rewritten in the redesign (hero, Our Impact intro and production story). | Explained |
-| 4 | paragraph | community empowerment. | Home introduction rewritten in the redesign (hero, Our Impact intro and production story). | Explained |
-| 5 | paragraph | we are building sustainable futures by investing in local communities, fostering economic self-sufficiency,… | Reworked across the new Home, About and Our Impact pages. | Explained |
-| 6 | image | 3685dd_32977ef51477442da80a5427b12c3d8d~mv2.jpg | Replaced by the new-look Home cover and production photography. | Explained |
-| 7 | h2 | Rooting Livelihoods. Cultivating Sovereignty. | Replaced by the new-look Home production story and the About and Our Impact sections. | Explained |
-| 8 | paragraph | Empowering women to lead, RADIKAL cultivates sovereignty and resilience across Haiti and its diaspora. We'r… | Reworked across the new-look Home, About and Our Impact pages. | Explained |
-| 9 | h2 | The Power of the Madan Sara: The Origin | Madan Sara history is expanded on About and in the existing Invest in Saradi page. | Explained |
-| 10 | image | 3685dd_fa274908553649429648f83c9753c832~mv2.png | `public/images/madan-sara-bird.png` · `content/pages/invest-in-saradi.json` → `sections[0].image.src` | Found |
-| 11 | h2 | Our Aspiration. Their Legacy. | The story is carried by the About history and the existing Saradi: Our Spirit page. | Explained |
-| 12 | paragraph | At RADIKAL, our work is built upon the fierce, indispensable legacy of the Madan Sara; the legendary women … | The Madan Sara story is expanded on About and in the existing Invest in Saradi page. | Explained |
-| 13 | link | Learn More | `content/pages/home.json` → `sections[4].button.label` · link: `/investinsaradi` → `/invest-in-saradi` (target set per section) | Found |
-| 14 | image | 3685dd_8f1107b99d204d82927125a9faac0d7d~mv2.jpeg | Replaced by the new-look Home and About photography. | Explained |
-| 15 | h1 | Invest in Women | The action is retained through the new-look Invest navigation and existing Invest in Saradi page. | Explained |
-| 16 | paragraph | Cultivating Sovereignty. Empowering Women. Building Resilience. | The Invest in Women message is represented by the new-look investment links and the existing Invest in Saradi page. | Explained |
-| 17 | link | Start Now | The action is retained through the new-look Invest link and existing Support Saradi action. | Explained |
-| 18 | h2 | Follow us on Instagram | Moved from Home to the Our Voice page alongside the podcast profile. | Explained |
-| 19 | link | @radikal.coop | Handle shown on the Our Voice page alongside the podcast profile. | Explained |
+| 1 | h1 | Welcome to RADIKAL | `content/pages/home.json` → `sections[7].heading` | Found |
+| 2 | paragraph | a pioneering social enterprise at the | `content/pages/home.json` → `sections[7].body` | Found |
+| 3 | paragraph | intersection of technology, food systems, and | `content/pages/home.json` → `sections[7].body` | Found |
+| 4 | paragraph | community empowerment. | `content/pages/home.json` → `sections[7].body` | Found |
+| 5 | paragraph | we are building sustainable futures by investing in local communities, fostering economic self-sufficiency,… | `content/pages/home.json` → `sections[7].body` | Found |
+| 6 | image | 3685dd_32977ef51477442da80a5427b12c3d8d~mv2.jpg | `public/images/home-street-food-vendor.jpg` · `content/pages/home.json` → `sections[8].image.src` | Found |
+| 7 | h2 | Rooting Livelihoods. Cultivating Sovereignty. | `content/pages/home.json` → `sections[9].heading` | Found |
+| 8 | paragraph | Empowering women to lead, RADIKAL cultivates sovereignty and resilience across Haiti and its diaspora. We'r… | `content/pages/home.json` → `sections[9].body` | Found |
+| 9 | h2 | The Power of the Madan Sara: The Origin | `content/pages/home.json` → `sections[10].heading` | Found |
+| 10 | image | 3685dd_fa274908553649429648f83c9753c832~mv2.png | `public/images/madan-sara-bird.png` · `content/pages/home.json` → `sections[10].image.src` | Found |
+| 11 | h2 | Our Aspiration. Their Legacy. | `content/pages/home.json` → `sections[11].heading` | Found |
+| 12 | paragraph | At RADIKAL, our work is built upon the fierce, indispensable legacy of the Madan Sara; the legendary women … | `content/pages/home.json` → `sections[11].body` | Found |
+| 13 | link | Learn More | `content/pages/home.json` → `sections[4].button.label` · link: `/investinsaradi` → `/invest-in-saradi` | Found |
+| 14 | image | 3685dd_8f1107b99d204d82927125a9faac0d7d~mv2.jpeg | `public/images/home-our-aspiration.jpg` · `content/pages/home.json` → `sections[12].image.src` | Found |
+| 15 | h1 | Invest in Women | `content/pages/home.json` → `sections[12].heading` | Found |
+| 16 | paragraph | Cultivating Sovereignty. Empowering Women. Building Resilience. | `content/pages/home.json` → `sections[12].body` | Found |
+| 17 | link | Start Now | `content/pages/home.json` → `sections[12].button.label` · link: `/investinsaradi` → `/invest-in-saradi` | Found |
+| 18 | h2 | Follow us on Instagram | `content/pages/home.json` → `sections[13].heading` | Found |
+| 19 | link | @radikal.coop | `content/pages/home.json` → `sections[13].links[0].label` · link: `https://www.instagram.com/radikal.coop` → `https://www.instagram.com/radikal.coop` | Found |
 | 20 | button | Load more | Button of the embedded Instagram feed; replaced by a link to the profile. | Explained |
-| 21 | h2 | Our Podcast | `content/pages/our-voice.json` → `sections[2].heading` | Found |
+| 21 | h2 | Our Podcast | `content/pages/home.json` → `sections[14].heading` | Found |
 | 22 | embed | Instagram Feed | Replaced by a "socialProfile" section: profile, links and (for the podcast) a static copy of the posts; no third-party script. | Explained |
 
 ## Invest in Saradi
@@ -450,7 +450,7 @@ split over several lines (e.g. the home introduction) are one paragraph in the n
 | 5 | form-input | email | Wix form control; the new site has no forms (see "Needs the owner"). | Explained |
 | 6 | button | Sign Up | No newsletter form or signup action is presented until a provider and signup URL are approved. | Explained |
 | 7 | paragraph | Thanks for submitting! | Wix newsletter form confirmation; no form on the new site. | Explained |
-| 8 | h2 | Podcast | `content/pages/our-voice.json` → `sections[2].heading` | Found |
+| 8 | h2 | Podcast | `content/pages/home.json` → `sections[14].heading` | Found |
 | 9 | embed | Instagram Feed | Replaced by a "socialProfile" section: profile, links and (for the podcast) a static copy of the posts; no third-party script. | Explained |
 
 ## FAQ

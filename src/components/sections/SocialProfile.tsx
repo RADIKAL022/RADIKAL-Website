@@ -1,11 +1,9 @@
 import { SocialIcon } from '@/components/layout/SocialIcon';
-import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { ContentImage } from '@/components/ui/ContentImage';
 import { Heading } from '@/components/ui/Heading';
 import { Section } from '@/components/ui/Section';
 import { SmartLink } from '@/components/ui/SmartLink';
-import { TONES } from '@/lib/design/tones';
 
 import { PostFeed } from './PostFeed';
 import type { SectionProps } from './types';
@@ -87,7 +85,7 @@ export function SocialProfile({
               {section.website ? (
                 <SmartLink
                   href={section.website.href}
-                  className={`max-w-prose break-all ${TONES[tone].link}`}
+                  className="max-w-prose break-all underline underline-offset-4"
                 >
                   {section.website.label}
                 </SmartLink>
@@ -96,11 +94,10 @@ export function SocialProfile({
             <ul className="flex flex-wrap gap-4">
               {section.links.map((link) => (
                 <li key={link.href}>
-                  <Button
-                    link={link}
-                    tone={tone}
-                    icon={isInstagram(link.href) ? <SocialIcon platform="instagram" /> : undefined}
-                  />
+                  <SmartLink className="btn btn--ghost btn--small" href={link.href}>
+                    {isInstagram(link.href) ? <SocialIcon platform="instagram" /> : null}
+                    {link.label}
+                  </SmartLink>
                 </li>
               ))}
             </ul>
@@ -117,7 +114,7 @@ export function SocialProfile({
                 next: ui.galleryNext,
                 viewPost: ui.postLink,
               }}
-              buttonClass={TONES[tone].button}
+              buttonClass="btn btn--solid"
             />
           ) : null}
         </div>

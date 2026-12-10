@@ -101,7 +101,7 @@ export function PostFeed({
           onClick={() => {
             setExpanded(true);
           }}
-          className={`inline-flex min-h-12 items-center justify-center rounded-control px-8 py-3 ${buttonClass}`}
+          className={buttonClass}
         >
           {loadMoreLabel}
         </button>

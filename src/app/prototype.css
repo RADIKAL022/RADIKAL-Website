@@ -5069,3 +5069,113 @@ body[data-cms-preview] .cookie:not(.cookie--in-flow) {
   transform: none;
   opacity: 1;
 }
+
+/* Text block "banner": one wide photo across the whole page width */
+.photo-band {
+  margin: 0;
+  background: var(--paper);
+}
+.photo-band img {
+  display: block;
+  width: 100%;
+  max-height: min(70vh, 640px);
+  object-fit: cover;
+  object-position: center 30%;
+}
+.photo-band .caption {
+  padding: 10px 24px;
+}
+
+/* Text block "intro": a large heading beside short paragraphs (opening of the old home page) */
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(28px, 6vw, 96px);
+  align-items: center;
+  padding-block: clamp(24px, 5vw, 72px);
+}
+.intro__title .section-title {
+  margin: 0;
+  color: #fff;
+  font-weight: 400;
+  font-size: clamp(40px, 5.4vw, 76px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+.intro__body p {
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 17px;
+  line-height: 1.75;
+}
+.intro__body strong {
+  color: #fff;
+  font-weight: 600;
+}
+.intro__body {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+  padding-bottom: 28px;
+}
+@media (max-width: 900px) {
+  .intro {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+/* Call to action: wide photo, one very large line, then the text and button on a row */
+.cta {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 4vw, 44px);
+}
+.cta__photo {
+  margin: 0;
+}
+.cta__photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.cta__title {
+  margin: 0;
+  text-align: center;
+}
+.cta--statement .cta__title {
+  font-weight: 400;
+  font-size: clamp(44px, 10.5vw, 150px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.cta__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  border-top: 1px solid var(--line-strong);
+  padding-top: 28px;
+}
+.cta__row .cta__text {
+  margin: 0;
+  max-width: 60ch;
+  font-size: clamp(17px, 1.6vw, 22px);
+}
+.cta:not(.cta--statement) {
+  align-items: center;
+  text-align: center;
+}
+.cta:not(.cta--statement) .cta__row {
+  flex-direction: column;
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* Centred text block (heading and a short paragraph): room between the two */
+.prose[style*='text-align:center'] .section-title {
+  margin-bottom: 20px;
+}
+.prose[style*='text-align:center'] p {
+  margin-inline: auto;
+}

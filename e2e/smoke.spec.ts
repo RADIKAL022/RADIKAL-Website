@@ -275,3 +275,40 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     });
   });
 }
+
+test('home carries the old radikal.co home page: welcome, Madan Sara, invest, Instagram, podcast', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const main = page.locator('main#main');
+  for (const heading of [
+    'Welcome to RADIKAL',
+    'Rooting Livelihoods. Cultivating Sovereignty.',
+    'The Power of the Madan Sara: The Origin',
+    'Our Aspiration. Their Legacy.',
+    'Invest in Women',
+    'Follow us on Instagram',
+    'Our Podcast',
+  ]) {
+    await expect(main.getByRole('heading', { name: heading, exact: true })).toBeAttached();
+  }
+  // The photos of the old page are here, and the invest buttons lead to the Invest page.
+  await expect(main.locator('img[src*="home-street-food-vendor"]')).toBeAttached();
+  await expect(main.locator('img[src*="madan-sara-bird"]')).toBeAttached();
+  await expect(main.locator('img[src*="home-our-aspiration"]')).toBeAttached();
+  await expect(main.getByRole('link', { name: /Start Now/ })).toHaveAttribute(
+    'href',
+    '/invest-in-saradi',
+  );
+  await expect(
+    main.locator('#aspiration').getByRole('link', { name: 'Learn More' }),
+  ).toHaveAttribute('href', '/invest-in-saradi');
+
+  // The podcast feed shows five posts, then "Load More" shows the rest.
+  const feed = main.locator('section', { has: page.getByRole('heading', { name: 'Our Podcast' }) });
+  const tiles = feed.locator('ul button');
+  await expect(tiles).toHaveCount(5);
+  await feed.getByRole('button', { name: 'Load More' }).scrollIntoViewIfNeeded();
+  await feed.getByRole('button', { name: 'Load More' }).click();
+  await expect(tiles).toHaveCount(9);
+});

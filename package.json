@@ -36,7 +36,7 @@
   "devDependencies": {
     "@eslint/js": "9.39.5",
     "@opennextjs/cloudflare": "1.20.16",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "24.19.2",
     "@types/react": "19.3.1",
@@ -53,7 +53,7 @@
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
-    "vitest": "5.1.1",
+    "vitest": "5.1.2",
     "wrangler": "4.158.0"
   },
   "allowScripts": {

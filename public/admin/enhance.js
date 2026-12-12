@@ -274,4 +274,18 @@
       }
     }
   }).observe(document.body, { childList: true, subtree: true });
+  /**
+   * Decap checks for a hosted "deploy preview" when an editor opens, a feature this site does not
+   * use, and sometimes reports it as a red "Failed to load preview" toast. Our own live preview is
+   * unaffected, so that one message is hidden.
+   */
+  new MutationObserver(() => {
+    for (const el of document.querySelectorAll('.Toastify__toast, [role="alert"]')) {
+      if (!(el instanceof HTMLElement) || el.hidden) continue;
+      if (/^\s*Failed to load preview/.test(el.textContent || '') && el.children.length < 6) {
+        el.hidden = true;
+        el.style.display = 'none';
+      }
+    }
+  }).observe(document.body, { childList: true, subtree: true });
 })();

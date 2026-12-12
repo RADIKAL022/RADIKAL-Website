@@ -14,6 +14,8 @@ export interface SectionContext {
   pageUrl: string;
   /** Name of the current page, shown as the last item of the visible breadcrumb. */
   pageTitle: string;
+  /** True inside the editor's live preview: hidden details (descriptions, notes) are made visible. */
+  previewing?: boolean;
 }
 
 /** Props every section component receives from the SectionRenderer. */

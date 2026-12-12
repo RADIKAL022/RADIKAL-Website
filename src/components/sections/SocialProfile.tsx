@@ -105,7 +105,8 @@ export function SocialProfile({
           {posts.length > 0 ? (
             <PostFeed
               posts={posts}
-              visible={section.visiblePosts}
+              visible={context.previewing ? undefined : section.visiblePosts}
+              revealDetails={Boolean(context.previewing)}
               loadMoreLabel={section.loadMoreLabel}
               account={{ name: section.name, image: section.image }}
               labels={{

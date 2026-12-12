@@ -7,7 +7,12 @@ import { SmartLink } from '@/components/ui/SmartLink';
 import type { SectionProps } from './types';
 
 /** "We're All a Little RADIKAL": a row of photos that will become a live feed, and a follow button. */
-export function PhotoGrid({ section, headingLevel, headingId }: SectionProps<'photoGrid'>) {
+export function PhotoGrid({
+  section,
+  headingLevel,
+  headingId,
+  context,
+}: SectionProps<'photoGrid'>) {
   const note = section.pendingNote;
   return (
     <section className={sectionClass(section.tone)} id={section.anchor} aria-labelledby={headingId}>
@@ -28,7 +33,12 @@ export function PhotoGrid({ section, headingLevel, headingId }: SectionProps<'ph
               </>
             );
             return note ? (
-              <PendingLink key={image.src} className="ig-tile" note={note}>
+              <PendingLink
+                key={image.src}
+                className="ig-tile"
+                note={note}
+                {...(context.previewing ? { title: `Message when clicked: ${note}` } : {})}
+              >
                 {inner}
               </PendingLink>
             ) : (
@@ -41,7 +51,13 @@ export function PhotoGrid({ section, headingLevel, headingId }: SectionProps<'ph
         {section.button ? (
           <p style={{ marginTop: 32 }}>
             {note ? (
-              <PendingLink className="btn" note={note}>
+              <PendingLink
+                className="btn"
+                note={note}
+                {...(context.previewing
+                  ? { title: `Link: ${section.button.href}. Message when clicked: ${note}` }
+                  : {})}
+              >
                 {section.button.label}
               </PendingLink>
             ) : (

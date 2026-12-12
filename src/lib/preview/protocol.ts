@@ -51,6 +51,12 @@ export interface EditFieldMessage {
   field: FieldTarget;
 }
 
+/** Preview → editor: open one of the page-level fields (page name, search result, share picture). */
+export interface EditPageFieldMessage {
+  type: 'radikal:edit-page-field';
+  field: 'title' | 'seo.title' | 'seo.description' | 'seo.image' | 'seo.noindex';
+}
+
 export type EditorToPreview = PreviewDataMessage | PreviewFocusMessage | PreviewModeMessage;
 
 /** Narrowing for messages the preview accepts. */

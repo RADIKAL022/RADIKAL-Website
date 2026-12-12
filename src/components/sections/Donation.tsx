@@ -76,7 +76,11 @@ export function Donation({ section, headingLevel, headingId, context }: SectionP
             ))}
           </div>
           <div className="invest-make__actions">
-            <button className="btn btn--solid" type="submit">
+            <button
+              className="btn btn--solid"
+              type="submit"
+              {...(context.previewing ? { title: `Opens: ${section.button.href}` } : {})}
+            >
               {section.button.label}
             </button>
             {section.showShareLinks ? (

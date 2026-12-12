@@ -47,7 +47,8 @@ Branch `new-look`. `dev` has everything up to the admin preview work (pushed 9 D
 - Shared-data previews have no Reading mode and no click-to-edit; the preview bar says so.
 - Reading mode was redesigned: a toolbar (reading time and word count, text size A−/A+, Paper/Sepia/Night themes, a Pictures toggle, a "Jump to" menu), the choices are remembered, collections show real lists (products with prices, articles with dates), and every part of the article is clickable to open its field.
 - Subheadings now show in every text-block layout (our-story, our-values and similar).
-- Tested by editing every field on every page in the admin: all changes appear in the preview. The only fields not shown are by design (page name, search description). Click-to-edit was checked on the pages tried in both edit and reading mode; the one miss was a slider heading on Our Impact (UPROOT).
+- Every field now has a visible result in the preview. A "Page details" card at the top of each page shows the page name, search title and description, share picture and search visibility (each row opens its field). Picture descriptions show on hover (including the hero and production photos), the home Instagram posts all show with their date and link, and notices, button destinations and the other bag and settings details appear as tooltips or notes. Colour codes are drawn as colours.
+- Tested by typing into every text field of all 31 pages and all 21 admin sections (nothing saved or published) and checking each change appears in the preview: nothing is missing.
 
 **Checks (last full run)**
 

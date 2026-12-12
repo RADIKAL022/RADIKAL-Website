@@ -10,11 +10,14 @@ export function PendingLink({
   className,
   children,
   ariaLabel,
+  title,
 }: {
   note: string;
   className?: string | undefined;
   children: ReactNode;
   ariaLabel?: string;
+  /** Tooltip; the editor's preview uses it to show the notice without clicking. */
+  title?: string;
 }) {
   const { toast } = useToast();
   return (
@@ -23,6 +26,7 @@ export function PendingLink({
       href="#"
       className={className}
       aria-label={ariaLabel}
+      title={title}
       onClick={(event) => {
         event.preventDefault();
         toast(note);

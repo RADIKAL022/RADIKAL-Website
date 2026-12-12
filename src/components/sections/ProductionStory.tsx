@@ -10,6 +10,7 @@ export function ProductionStory({
   section,
   headingLevel,
   headingId,
+  context,
 }: SectionProps<'productionStory'>) {
   const columns: (typeof section.images)[] = [];
   for (let i = 0; i < section.images.length; i += 2) columns.push(section.images.slice(i, i + 2));
@@ -24,7 +25,7 @@ export function ProductionStory({
         {columns.map((column, index) => (
           <figure key={index}>
             {column.map((image) => (
-              <Photo key={image.src} image={image} decorative />
+              <Photo key={image.src} image={image} decorative={!context.previewing} />
             ))}
           </figure>
         ))}

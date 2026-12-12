@@ -20,6 +20,8 @@ interface PostFeedProps {
   labels: LightboxLabels & { viewPost: string };
   /** Classes of the section's primary button, so "Load more" matches the other buttons. */
   buttonClass: string;
+  /** The editor's preview: show every post and expose the date and link as a tooltip. */
+  revealDetails?: boolean;
 }
 
 /**
@@ -35,6 +37,7 @@ export function PostFeed({
   account,
   labels,
   buttonClass,
+  revealDetails = false,
 }: PostFeedProps) {
   const lightbox = useLightbox(posts.length);
   const [expanded, setExpanded] = useState(false);
@@ -66,6 +69,11 @@ export function PostFeed({
             <button
               ref={index === limit ? firstRevealed : undefined}
               type="button"
+              title={
+                revealDetails
+                  ? [post.caption, post.date, post.href].filter(Boolean).join(' · ') || undefined
+                  : undefined
+              }
               onClick={() => {
                 lightbox.open(index);
               }}
@@ -95,7 +103,7 @@ export function PostFeed({
         ))}
       </ul>
 
-      {canLoadMore ? (
+      {canLoadMore || (revealDetails && loadMoreLabel) ? (
         <button
           type="button"
           onClick={() => {

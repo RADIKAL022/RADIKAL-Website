@@ -5,7 +5,7 @@ import type { Site } from '@/types/content';
  * tab title and search result, the contact details, and the labels read out by screen readers.
  */
 export function SettingsInfo({ site }: { site: Site }) {
-  const { seo, contact, ui, header, share, social } = site;
+  const { seo, contact, ui, header, share, social, footer, notFound } = site;
   const labels: [string, string][] = [
     ['Menu button', header.menuLabel],
     ['Close menu button', header.closeMenuLabel],
@@ -39,6 +39,13 @@ export function SettingsInfo({ site }: { site: Site }) {
           <p className="mt-1 text-[0.9rem]">{seo.defaultDescription}</p>
         </div>
         <p className="mt-3 text-[0.9rem] opacity-70">
+          Organisation description for search engines: <strong>{site.tagline}</strong>
+        </p>
+        <p className="mt-2 text-[0.9rem] opacity-70">
+          Browser tab of the &ldquo;Page not found&rdquo; page:{' '}
+          <strong>{seo.titleTemplate.replace('%s', notFound.title)}</strong>
+        </p>
+        <p className="mt-3 text-[0.9rem] opacity-70">
           Picture shown when a link is shared:{' '}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -62,6 +69,12 @@ export function SettingsInfo({ site }: { site: Site }) {
             </li>
           ))}
         </ul>
+        <p className="mt-2 text-[0.9rem] opacity-70">
+          Notice when an icon without an address is clicked: {site.socialPending}
+        </p>
+        <p className="mt-2 text-[0.9rem] opacity-70">
+          Notice when &ldquo;Designed by&rdquo; has no link: {footer.designedBy.pending}
+        </p>
       </section>
       <section aria-labelledby="info-labels">
         <h2 id="info-labels" className="mb-3 text-h3">

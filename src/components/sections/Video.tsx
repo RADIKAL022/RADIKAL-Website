@@ -8,7 +8,7 @@ import { Section } from '@/components/ui/Section';
 import type { SectionProps } from './types';
 
 /** Heading and text beside a self-hosted video (no autoplay; plays only when asked). */
-export function Video({ section, headingLevel, headingId }: SectionProps<'video'>) {
+export function Video({ section, headingLevel, headingId, context }: SectionProps<'video'>) {
   const { video, tone } = section;
   // Serve the poster through the image optimiser (AVIF/WebP, resized) instead of the original file.
   const poster = getImageProps({
@@ -40,6 +40,7 @@ export function Video({ section, headingLevel, headingId }: SectionProps<'video'
           preload="none"
           poster={poster}
           aria-label={video.label}
+          {...(context.previewing ? { title: `Poster description: ${video.poster.alt}` } : {})}
           className="aspect-square w-full rounded-card bg-forest object-cover"
         >
           <source src={video.src} type={video.src.endsWith('.webm') ? 'video/webm' : 'video/mp4'} />

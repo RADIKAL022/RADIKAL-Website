@@ -128,6 +128,25 @@ export function Subscription({
               *{tier.note}
               {section.note ? ` ${section.note}` : ''}
             </p>
+            {context.previewing ? (
+              <div
+                data-preview-ui
+                className="mt-6 rounded-control border border-moss/30 p-4 text-[0.9rem]"
+              >
+                <p className="font-semibold">Also used by this section (preview only)</p>
+                <ul className="mt-2 list-disc pl-5">
+                  <li>
+                    Bag arrives: {plans.cadence} · Button: {plans.cta} · Interest button:{' '}
+                    {plans.interestLabel} · No price yet: {plans.tbcLabel}
+                  </li>
+                  {plans.tiers.map((t) => (
+                    <li key={t.id}>
+                      {t.name}: {t.contents} in a {t.clutch}. *{t.note}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </div>
         </div>
       </div>

@@ -14,7 +14,7 @@ export function Hero({ section, headingId, context }: SectionProps<'hero'>) {
   const { site, pageTitle } = context;
   const picture = section.image ? (
     <div data-parallax-layer>
-      <Photo image={section.image} decorative priority />
+      <Photo image={section.image} decorative={!context.previewing} priority />
     </div>
   ) : null;
 

@@ -11,6 +11,7 @@ import {
 import { NotFoundView } from '@/components/layout/NotFoundView';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
+import { PageDetails } from '@/components/preview/PageDetails';
 import { ReadingView } from '@/components/preview/ReadingView';
 import { SettingsInfo } from '@/components/preview/SettingsInfo';
 import { CookieCard } from '@/components/proto/CookieCard';
@@ -164,6 +165,15 @@ export function LivePreview({
     };
   }, []);
 
+  // Hovering a picture shows its description (alt text), which is otherwise only read aloud.
+  useEffect(() => {
+    rootRef.current?.querySelectorAll('img[alt]').forEach((img) => {
+      const alt = img.getAttribute('alt');
+      if (alt) img.setAttribute('title', `Description: ${alt}`);
+      else img.removeAttribute('title');
+    });
+  });
+
   // Pictures uploaded in this session are not on the server yet: show their local copy.
   useEffect(() => {
     swapUnsavedImages(rootRef.current, assets);
@@ -211,6 +221,18 @@ export function LivePreview({
 
   return (
     <div ref={rootRef} data-preview-mode={mode}>
+      {editable && shown ? (
+        <PageDetails
+          page={shown}
+          site={live.site}
+          onOpen={(field) => {
+            window.top?.postMessage(
+              { type: 'radikal:edit-page-field', field },
+              window.location.origin,
+            );
+          }}
+        />
+      ) : null}
       {editable ? null : <OwnChrome part="header" kind={kind} live={live} />}
       {!editable && view !== 'page' ? (
         <ViewBody view={view} live={live} />
@@ -238,7 +260,12 @@ export function LivePreview({
       ) : shown ? (
         <SectionRenderer
           sections={shown.sections}
-          context={{ ...live, pageUrl: origin, pageTitle: shown.title }}
+          context={{
+            ...live,
+            pageUrl: origin,
+            pageTitle: shown.title,
+            previewing: true,
+          }}
           wrap={(rendered, section, index) =>
             !editable ? (
               rendered

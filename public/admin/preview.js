@@ -457,8 +457,59 @@
     flash(box);
   }
 
+  /** The page-level labels (not inside any section) the preview's page details card can open. */
+  const PAGE_LABELS = {
+    title: 'Page name',
+    'seo.title': 'Title in search results',
+    'seo.description': 'Description in search results',
+    'seo.image': 'Picture when shared on social media',
+    'seo.noindex': 'Hide this page from search engines',
+  };
+
+  async function editPageField(which) {
+    const text = PAGE_LABELS[which];
+    if (!text) return;
+    const release = pinScroll();
+    const find = () => {
+      const label = Array.from(document.querySelectorAll('label')).find(
+        (el) => (el.textContent || '').trim() === text,
+      );
+      if (!label) return null;
+      const box = label.closest('[class*="-ControlContainer"]') || label.parentElement;
+      return {
+        label,
+        box,
+        input:
+          (label.htmlFor && document.getElementById(label.htmlFor)) ||
+          (box && box.querySelector('input, textarea, [contenteditable="true"]')),
+      };
+    };
+    let found = find();
+    if (!found || !visible(found.label)) {
+      const group = Array.from(document.querySelectorAll('button[aria-label="Expand"]')).find((b) =>
+        /Search engines and sharing/.test(
+          (b.closest('[class*="-ObjectControl"]') || b.parentElement || document.body)
+            .textContent || '',
+        ),
+      );
+      if (group) /** @type {HTMLElement} */ (group).click();
+      await wait(150);
+      found = find();
+    }
+    if (!found || !found.box) return void release(document.body);
+    await reveal(found.label);
+    if (found.input && 'focus' in found.input)
+      /** @type {HTMLElement} */ (found.input).focus({ preventScroll: true });
+    await release(found.box, 'center');
+    flash(found.box);
+  }
+
   window.addEventListener('message', (event) => {
     const data = event.data;
+    if (event.origin === ORIGIN && data && data.type === 'radikal:edit-page-field') {
+      void editPageField(String(data.field));
+      return;
+    }
     if (event.origin !== ORIGIN || !data || typeof data.index !== 'number') return;
     if (data.type === 'radikal:edit-section') void editSection(data.index);
     if (data.type === 'radikal:edit-field' && data.field) void editField(data.index, data.field);

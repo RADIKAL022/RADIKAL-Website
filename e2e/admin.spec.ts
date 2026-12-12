@@ -331,6 +331,14 @@ test('Reading mode shows a simplified article inside the preview pane', async ({
   const podcastLink = readerArticle.locator('a[href^="https://podcasts.apple.com"]');
   await expect(podcastLink).toBeVisible();
   await expect(podcastLink).toHaveCSS('word-break', 'break-all');
+  const toolbar = livePage.getByRole('toolbar');
+  await expect(toolbar).toBeVisible();
+  await toolbar.getByRole('button', { name: 'Night' }).click();
+  await expect(livePage.locator('.reader')).toHaveAttribute('data-reader-theme', 'night');
+  await toolbar.getByRole('button', { name: 'Paper' }).click();
+  await expect(livePage.locator('.reader')).toHaveAttribute('data-reader-theme', 'paper');
+  await readerArticle.getByRole('heading', { level: 1 }).click();
+  await expect(page.getByRole('textbox').first()).toBeVisible();
   await expect(livePage.locator('body > header')).toBeHidden();
   await expect(livePage.locator('body > footer')).toBeHidden();
   const horizontalOverflow = await livePage.locator('body').evaluate((body) => {

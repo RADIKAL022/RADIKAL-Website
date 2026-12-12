@@ -1,30 +1,171 @@
-import type { ReactNode } from 'react';
+import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react';
 
 import { Markdown } from '@/components/ui/Markdown';
 import { SmartLink } from '@/components/ui/SmartLink';
-import type { LinkData, Page, Section } from '@/types/content';
+import type { ImageData, LinkData, Page, Section, Shop, Voice } from '@/types/content';
 
 interface ReadingViewProps {
   page: Page;
+  shop: Shop;
+  voice: Voice;
+  /** Wraps each section (the preview makes it clickable to edit). */
+  wrap: (node: ReactNode, section: Section, index: number) => ReactNode;
 }
 
-/** A text-first version of the page, like a browser reader view. */
-export function ReadingView({ page }: ReadingViewProps) {
+interface ReaderPrefs {
+  size: number;
+  theme: 'paper' | 'sepia' | 'night';
+  pictures: boolean;
+}
+
+const DEFAULT_PREFS: ReaderPrefs = { size: 1, theme: 'paper', pictures: false };
+const SIZES = [0.85, 1, 1.15, 1.3, 1.5];
+const STORAGE_KEY = 'rk-reader';
+
+const PicturesContext = createContext(false);
+const ReaderDataContext = createContext<{ shop: Shop; voice: Voice } | null>(null);
+
+function loadPrefs(): ReaderPrefs {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) ?? 'null',
+    ) as Partial<ReaderPrefs> | null;
+    return { ...DEFAULT_PREFS, ...saved };
+  } catch {
+    return DEFAULT_PREFS;
+  }
+}
+
+/** The heading a section is listed under in "Jump to", or a plain name for sections without one. */
+function sectionName(section: Section, index: number): string {
+  if ('heading' in section && typeof section.heading === 'string' && section.heading) {
+    return section.heading;
+  }
+  if (section.type === 'document') return 'Document';
+  return `Section ${index + 1}`;
+}
+
+/**
+ * A text-first version of the page, like a browser reader view: comfortable column, adjustable
+ * text size and background, optional pictures and a "Jump to" list. Clicking text opens its field
+ * in the editor, as in the full preview.
+ */
+export function ReadingView({ page, shop, voice, wrap }: ReadingViewProps) {
+  const [prefs, setPrefs] = useState<ReaderPrefs>(loadPrefs);
+  const [minutes, setMinutes] = useState(1);
+  const [words, setWords] = useState(0);
+  const articleRef = useRef<HTMLElement>(null);
+
+  const update = (change: Partial<ReaderPrefs>) => {
+    setPrefs((previous) => {
+      const next = { ...previous, ...change };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Storage can be blocked; the choice then lasts until the preview reloads.
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    const text = articleRef.current?.textContent ?? '';
+    const count = text.split(/\s+/).filter(Boolean).length;
+    setWords(count);
+    setMinutes(Math.max(1, Math.round(count / 200)));
+  }, [page, prefs.pictures]);
+
+  const sizeIndex = Math.max(0, SIZES.indexOf(prefs.size));
+  const jump = (index: number) => {
+    articleRef.current
+      ?.querySelector(`[data-preview-section="${String(index)}"]`)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
-    <div className="min-h-full bg-cream px-5 py-6 sm:px-8 sm:py-8">
-      <article
-        aria-label={page.title}
-        className="mx-auto max-w-prose space-y-10 rounded-card bg-white px-6 py-8 text-forest shadow-sm sm:px-10 sm:py-12"
-      >
-        {page.sections.map((section, index) => (
-          <ReaderSection
-            key={`${section.type}-${index}`}
-            section={section}
-            level={index === 0 ? 1 : 2}
-          />
-        ))}
-      </article>
-    </div>
+    <ReaderDataContext.Provider value={{ shop, voice }}>
+      <PicturesContext.Provider value={prefs.pictures}>
+        <div className="reader" data-reader-theme={prefs.theme}>
+          <div className="reader__bar" role="toolbar" aria-label="Reading options" data-preview-ui>
+            <span className="reader__meta">
+              {minutes} min read · {words} words
+            </span>
+            <span className="reader__group" role="group" aria-label="Text size">
+              <button
+                type="button"
+                aria-label="Smaller text"
+                disabled={sizeIndex === 0}
+                onClick={() => {
+                  update({ size: SIZES[Math.max(0, sizeIndex - 1)] ?? 1 });
+                }}
+              >
+                A−
+              </button>
+              <button
+                type="button"
+                aria-label="Larger text"
+                disabled={sizeIndex === SIZES.length - 1}
+                onClick={() => {
+                  update({ size: SIZES[Math.min(SIZES.length - 1, sizeIndex + 1)] ?? 1 });
+                }}
+              >
+                A+
+              </button>
+            </span>
+            <span className="reader__group" role="group" aria-label="Background">
+              {(['paper', 'sepia', 'night'] as const).map((theme) => (
+                <button
+                  key={theme}
+                  type="button"
+                  aria-pressed={prefs.theme === theme}
+                  onClick={() => {
+                    update({ theme });
+                  }}
+                >
+                  {theme === 'paper' ? 'Paper' : theme === 'sepia' ? 'Sepia' : 'Night'}
+                </button>
+              ))}
+            </span>
+            <button
+              type="button"
+              className="reader__toggle"
+              aria-pressed={prefs.pictures}
+              onClick={() => {
+                update({ pictures: !prefs.pictures });
+              }}
+            >
+              Pictures
+            </button>
+            <label className="reader__jump">
+              <span>Jump to</span>
+              <select
+                value=""
+                onChange={(event) => {
+                  if (event.target.value !== '') jump(Number(event.target.value));
+                }}
+              >
+                <option value="">Choose a section…</option>
+                {page.sections.map((section, index) => (
+                  <option key={`${section.type}-${index}`} value={index}>
+                    {index + 1}. {sectionName(section, index)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <article
+            ref={articleRef}
+            aria-label={page.title}
+            className="reader__article mx-auto max-w-prose space-y-10 rounded-card px-6 py-8 shadow-sm sm:px-10 sm:py-12"
+            style={{ zoom: prefs.size }}
+          >
+            {page.sections.map((section, index) =>
+              wrap(<ReaderSection section={section} level={index === 0 ? 1 : 2} />, section, index),
+            )}
+          </article>
+        </div>
+      </PicturesContext.Provider>
+    </ReaderDataContext.Provider>
   );
 }
 
@@ -35,7 +176,7 @@ function ReaderSection({ section, level }: { section: Section; level: 1 | 2 }) {
         <ReaderSectionShell>
           <ReaderHeading level={level}>{section.heading}</ReaderHeading>
           {section.body ? <ReaderMarkdown source={section.body} /> : null}
-          {section.image ? <ImageDescription text={section.image.alt} /> : null}
+          {section.image ? <ReaderImage image={section.image} /> : null}
           {section.button ? <ReaderLink link={section.button} /> : null}
         </ReaderSectionShell>
       );
@@ -49,7 +190,7 @@ function ReaderSection({ section, level }: { section: Section; level: 1 | 2 }) {
           <ul className="space-y-3">
             {section.images.map((image) => (
               <li key={image.src}>
-                <ImageDescription text={image.alt} />
+                <ReaderImage image={image} />
               </li>
             ))}
           </ul>
@@ -66,7 +207,7 @@ function ReaderSection({ section, level }: { section: Section; level: 1 | 2 }) {
           ) : null}
           {section.lead ? <ReaderMarkdown source={section.lead} /> : null}
           {section.body ? <ReaderMarkdown source={section.body} /> : null}
-          {section.image ? <ImageDescription text={section.image.alt} /> : null}
+          {section.image ? <ReaderImage image={section.image} /> : null}
           {section.button ? <ReaderLink link={section.button} /> : null}
         </ReaderSectionShell>
       );
@@ -87,7 +228,7 @@ function ReaderSection({ section, level }: { section: Section; level: 1 | 2 }) {
                   <p className="text-sm font-semibold uppercase">{item.subtitle}</p>
                 ) : null}
                 {item.body ? <ReaderMarkdown source={item.body} headingBase={4} /> : null}
-                {item.image ? <ImageDescription text={item.image.alt} /> : null}
+                {item.image ? <ReaderImage image={item.image} /> : null}
               </li>
             ))}
           </ul>
@@ -97,7 +238,7 @@ function ReaderSection({ section, level }: { section: Section; level: 1 | 2 }) {
     case 'callToAction':
       return (
         <ReaderSectionShell>
-          {section.image ? <ImageDescription text={section.image.alt} /> : null}
+          {section.image ? <ReaderImage image={section.image} /> : null}
           <ReaderHeading level={level}>{section.heading}</ReaderHeading>
           {section.body ? <ReaderMarkdown source={section.body} /> : null}
           <ReaderLink link={section.button} />
@@ -132,7 +273,7 @@ function ReaderSection({ section, level }: { section: Section; level: 1 | 2 }) {
           <ul className="space-y-3">
             {section.images.map((image) => (
               <li key={image.src}>
-                <ImageDescription text={image.alt} />
+                <ReaderImage image={image} />
               </li>
             ))}
           </ul>
@@ -163,7 +304,7 @@ function ReaderSection({ section, level }: { section: Section; level: 1 | 2 }) {
           {section.description ? (
             <p className="whitespace-pre-line">{section.description}</p>
           ) : null}
-          {section.image ? <ImageDescription text={section.image.alt} /> : null}
+          {section.image ? <ReaderImage image={section.image} /> : null}
           {section.website ? <ReaderLink link={section.website} /> : null}
           <ul className="flex flex-wrap gap-x-5 gap-y-2">
             {section.links.map((link) => (
@@ -192,7 +333,7 @@ function ReaderSection({ section, level }: { section: Section; level: 1 | 2 }) {
           {section.heading ? <ReaderHeading level={level}>{section.heading}</ReaderHeading> : null}
           {section.body ? <ReaderMarkdown source={section.body} /> : null}
           <p>{section.video.label}</p>
-          <ImageDescription text={section.video.poster.alt} />
+          <ReaderImage image={section.video.poster} />
         </ReaderSectionShell>
       );
     case 'timeline':
@@ -255,7 +396,7 @@ function ReaderSection({ section, level }: { section: Section; level: 1 | 2 }) {
                     ))}
                   </ul>
                 ) : null}
-                {item.image ? <ImageDescription text={item.image.alt} /> : null}
+                {item.image ? <ReaderImage image={item.image} /> : null}
                 {item.button ? <ReaderLink link={item.button} /> : null}
               </li>
             ))}
@@ -355,7 +496,7 @@ function ReaderSection({ section, level }: { section: Section; level: 1 | 2 }) {
           <ul className="space-y-3">
             {section.images.map((image) => (
               <li key={image.src}>
-                <ImageDescription text={image.alt} />
+                <ReaderImage image={image} />
               </li>
             ))}
           </ul>
@@ -410,7 +551,7 @@ function ReaderSection({ section, level }: { section: Section; level: 1 | 2 }) {
                   ))}
                 </ul>
               ) : null}
-              <ImageDescription text={row.image.alt} />
+              <ReaderImage image={row.image} />
             </section>
           ))}
         </ReaderSectionShell>
@@ -438,7 +579,7 @@ function ReaderSection({ section, level }: { section: Section; level: 1 | 2 }) {
             <section key={item.title} className="space-y-2">
               <h3 className="font-display text-h3">{item.title}</h3>
               <ReaderMarkdown source={item.body} headingBase={4} />
-              <ImageDescription text={item.image.alt} />
+              <ReaderImage image={item.image} />
               {item.button ? <ReaderLink link={item.button} /> : null}
             </section>
           ))}
@@ -479,10 +620,7 @@ function ReaderSection({ section, level }: { section: Section; level: 1 | 2 }) {
         <ReaderSectionShell>
           {section.heading ? <ReaderHeading level={level}>{section.heading}</ReaderHeading> : null}
           {section.intro ? <ReaderMarkdown source={section.intro} /> : null}
-          <p className="text-sm text-moss">
-            This part of the page (products, stories or account) is interactive and shows on the
-            live page.
-          </p>
+          <CollectionList kind={section.kind} />
         </ReaderSectionShell>
       );
     case 'podcast':
@@ -547,6 +685,65 @@ function Eyebrow({ children }: { children: ReactNode }) {
   return <p className="text-eyebrow font-semibold tracking-wide text-moss uppercase">{children}</p>;
 }
 
-function ImageDescription({ text }: { text: string }) {
-  return <p className="text-sm text-moss italic">{text}</p>;
+/** A picture's description, or the picture itself when "Pictures" is on. */
+function ReaderImage({ image }: { image: ImageData }) {
+  const pictures = useContext(PicturesContext);
+  if (!pictures) return <p className="text-sm text-moss italic">{image.alt}</p>;
+  return (
+    <figure className="space-y-2">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={image.src} alt={image.alt} className="w-full rounded-card" loading="lazy" />
+      <figcaption className="text-sm text-moss italic">{image.alt}</figcaption>
+    </figure>
+  );
+}
+
+/** What the interactive part of a page holds, as a plain list (products, stories, looks). */
+function CollectionList({ kind }: { kind: string }) {
+  const data = useContext(ReaderDataContext);
+  if (!data) return null;
+  const { shop, voice } = data;
+  if (kind === 'catalog') {
+    return (
+      <ul className="space-y-1">
+        {shop.products.map((product) => (
+          <li key={product.id}>
+            <strong>{product.name}</strong> · ${product.price}
+            {product.short ? <span> — {product.short}</span> : null}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  if (kind === 'voice') {
+    return (
+      <ul className="space-y-3">
+        {voice.articles.map((article) => (
+          <li key={article.id}>
+            <strong>{article.title}</strong>
+            <span className="block text-sm text-moss">
+              {article.date} · {article.read} min read
+            </span>
+            <span>{article.excerpt}</span>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  if (kind === 'lookbooks') {
+    return (
+      <ul className="space-y-2">
+        {shop.lookbooks.map((look) => (
+          <li key={look.id}>
+            <strong>{look.title}</strong>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  return (
+    <p className="text-sm text-moss">
+      This part of the page (cart, checkout or account) is interactive and shows on the live page.
+    </p>
+  );
 }

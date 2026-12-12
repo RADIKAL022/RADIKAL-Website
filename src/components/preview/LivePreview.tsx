@@ -123,13 +123,11 @@ export function LivePreview({
       if (message.type === 'radikal:preview-mode') {
         readingRef.current = message.mode === 'reading';
         setMode(message.mode);
-        if (readingRef.current) {
-          setSelected(null);
-          showPicked(null);
-        }
+        // The page underneath changes completely: the old ring no longer points at anything.
+        setSelected(null);
+        showPicked(null);
         return;
       }
-      if (readingRef.current) return;
       // Clicking a field in the form selects that section in the preview: scroll it into view
       // and draw the ring so the editor can see which part of the page they are editing. When
       // the field's text is found in the section, ring that exact element, not the whole section.
@@ -178,11 +176,7 @@ export function LivePreview({
 
   /** A click anywhere in a section: open the clicked element's field, or the whole section. */
   const pick = (event: ReactMouseEvent<HTMLElement>, section: Section, index: number) => {
-    if (
-      mode === 'reading' ||
-      !(event.target instanceof Element) ||
-      event.target.closest('[data-preview-edit]')
-    ) {
+    if (!(event.target instanceof Element) || event.target.closest('[data-preview-edit]')) {
       return;
     }
     event.preventDefault();
@@ -221,7 +215,26 @@ export function LivePreview({
       {!editable && view !== 'page' ? (
         <ViewBody view={view} live={live} />
       ) : mode === 'reading' && shown ? (
-        <ReadingView page={shown} />
+        <ReadingView
+          page={shown}
+          shop={live.shop}
+          voice={live.voice}
+          wrap={(rendered, section, index) =>
+            !editable ? (
+              rendered
+            ) : (
+              <div
+                data-preview-section={index}
+                onClickCapture={(event) => {
+                  pick(event, section, index);
+                }}
+                className={`reader__section ${selected === index ? 'outline-4 -outline-offset-4 outline-gold' : ''}`}
+              >
+                {rendered}
+              </div>
+            )
+          }
+        />
       ) : shown ? (
         <SectionRenderer
           sections={shown.sections}

@@ -76,7 +76,10 @@ export function TextBlock({
         aria-labelledby={section.heading ? headingId : undefined}
       >
         <div className="intro container">
-          <div className="intro__title">{title}</div>
+          <div className="intro__title">
+            {title}
+            {section.subheading ? <h3 className="sub-title">{section.subheading}</h3> : null}
+          </div>
           <div className="intro__body">
             {section.body ? <Rich source={section.body} pending={pending} /> : null}
           </div>
@@ -102,7 +105,10 @@ export function TextBlock({
         aria-labelledby={section.heading ? headingId : undefined}
       >
         <div className="wmu container">
-          <div className="wmu__title">{title}</div>
+          <div className="wmu__title">
+            {title}
+            {section.subheading ? <h3 className="sub-title">{section.subheading}</h3> : null}
+          </div>
           <div className="wmu__body">
             {section.body ? <Rich source={section.body} pending={pending} /> : null}
           </div>
@@ -174,6 +180,7 @@ export function TextBlock({
           ) : null}
           <div>
             {title}
+            {section.subheading ? <h3 className="sub-title">{section.subheading}</h3> : null}
             {section.lead ? <Rich source={section.lead} paragraphClass="lead" /> : null}
             {section.body ? <Rich source={section.body} pending={pending} /> : null}
             {button ? (
@@ -200,6 +207,7 @@ export function TextBlock({
         <div className="spread container">
           <div className={section.showBag && section.image ? 'spread__text' : undefined}>
             {title}
+            {section.subheading ? <h3 className="sub-title">{section.subheading}</h3> : null}
             {section.lead ? <Rich source={section.lead} paragraphClass="lead" /> : null}
             {section.body ? (
               <Rich source={section.body} pending={pending} headingClass="spread__sub" />

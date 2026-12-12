@@ -729,3 +729,46 @@ li[data-rk-first='true'][data-rk-folded='true'] {
   color: var(--rk-muted);
   font-size: 13px;
 }
+.admin-loading[hidden],
+#admin-login[hidden] {
+  display: none;
+}
+
+#admin-login {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  background: #fffaf1;
+  color: #052812;
+  text-align: center;
+  font:
+    16px/1.5 'Helvetica Neue',
+    Arial,
+    sans-serif;
+}
+
+#admin-login h1,
+#admin-login p {
+  margin: 0;
+}
+
+#admin-login a {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: #052812;
+  color: #fffaf1;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+#admin-login a:focus-visible {
+  outline: 3px solid #829a7f;
+  outline-offset: 3px;
+}

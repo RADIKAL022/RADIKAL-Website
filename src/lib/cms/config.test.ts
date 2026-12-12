@@ -57,8 +57,6 @@ function cmsPaths(fields: readonly CmsField[], prefix = ''): string[] {
 }
 
 const config = buildCmsConfig({
-  repo: 'radikal/radikal-website',
-  branch: 'main',
   siteUrl: 'https://radikal.co',
 });
 
@@ -90,6 +88,18 @@ describe('CMS fields cover the whole content model', () => {
 });
 
 describe('generated config', () => {
+  it('allows existing text blocks to leave defaulted layout fields unset', () => {
+    const choices = SECTION_BLOCKS.textBlock.fields.filter((field) => field.widget === 'select');
+    expect(choices.map(({ name, required }) => [name, required])).toEqual([
+      ['imagePosition', false],
+      ['layout', false],
+      ['imageFit', false],
+      ['align', false],
+      ['buttonStyle', false],
+      ['tone', false],
+    ]);
+  });
+
   it('leaves the hero layout optional so new pages can use its schema default', () => {
     const presentation = SECTION_BLOCKS.hero.fields.find((field) => field.name === 'presentation');
     expect(presentation).toMatchObject({ default: 'standard', required: false });
@@ -114,5 +124,13 @@ describe('generated config', () => {
   it('never includes secrets', () => {
     const text = JSON.stringify(config);
     expect(text).not.toMatch(/client_secret|GITHUB_CLIENT_SECRET/i);
+  });
+
+  it('uses the same-origin D1/R2 proxy backend without local Git storage', () => {
+    expect(config.backend).toEqual({
+      name: 'proxy',
+      proxy_url: '/api/cms/proxy',
+    });
+    expect(config).not.toHaveProperty('local_backend');
   });
 });

@@ -22,7 +22,7 @@ export function PageEffects() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (document.querySelector('[data-preview-section]')) {
+    if (pathname === '/cms-preview') {
       document.documentElement.classList.add('reveal-fallback');
       return;
     }

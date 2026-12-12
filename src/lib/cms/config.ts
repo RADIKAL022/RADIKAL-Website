@@ -11,47 +11,27 @@ import {
 import { SECTION_BLOCKS } from './sections.ts';
 
 export interface CmsConfigInput {
-  /** GitHub repository as `owner/name`. */
-  repo: string;
-  branch: string;
   /** Public origin, e.g. `https://radikal.co`: "View Live" links point here. */
   siteUrl: string;
-  /** Origin the CMS is used from (its own domain, or the site): the GitHub login runs here. */
-  adminUrl?: string;
 }
-
-const REPO_PATTERN = /^[\w.-]+\/[\w.-]+$/;
 
 /**
  * Builds the Decap CMS configuration. The result is written to `public/admin/config.yml` at
- * build time by `scripts/generate-cms-config.ts`, so the repository owner and domain live only
- * in environment variables.
+ * build time by `scripts/generate-cms-config.ts`; content and media requests stay on the admin
+ * origin.
  */
-export function buildCmsConfig({ repo, branch, siteUrl, adminUrl = siteUrl }: CmsConfigInput) {
-  if (!REPO_PATTERN.test(repo)) {
-    throw new Error(`GITHUB_REPO must look like "owner/name", got "${repo}"`);
-  }
+export function buildCmsConfig({ siteUrl }: CmsConfigInput) {
   return {
     backend: {
-      name: 'github',
-      repo,
-      branch,
-      base_url: adminUrl,
-      auth_endpoint: 'api/auth',
-      commit_messages: {
-        update: 'content: update {{collection}} "{{slug}}"',
-        uploadMedia: 'content: upload "{{path}}"',
-        deleteMedia: 'content: delete "{{path}}"',
-      },
+      name: 'proxy',
+      proxy_url: '/api/cms/proxy',
     },
-    // Used only when the CMS runs on localhost with `npm run cms:server`.
-    local_backend: true,
     locale: 'en',
     site_url: siteUrl,
     display_url: siteUrl,
     logo_url: '/images/radikal-logo.png',
-    media_folder: 'public/images',
-    public_folder: '/images',
+    media_folder: 'public/images/cms',
+    public_folder: '/images/cms',
     slug: { encoding: 'ascii', clean_accents: true, sanitize_replacement: '-' },
     // A tuple, so each collection keeps its own shape (files vs folder) for callers and tests.
     // The order is the order of the sidebar. public/admin/enhance.js adds the group headings

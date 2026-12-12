@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { resolveGithubRepo } from '@/lib/github-repo';
 import { resolveAdminUrl } from '@/lib/site-url';
 
+import { cmsSessionCookie } from './cms-session';
 import {
   buildAuthorizeUrl,
   type CallbackOutcome,
@@ -112,7 +113,17 @@ export function handleAuthRequest(request: Request, deps: AuthDeps): Response {
       'The CMS login is not configured (GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, GITHUB_REPO).',
     );
   }
-  const state = createState();
+  const storage = new URL(request.url).searchParams.get('mode') === 'storage';
+  if (
+    storage &&
+    (new URL(request.url).origin !== config.adminOrigin || !cmsSessionCookie(deps.env))
+  ) {
+    return textResponse(
+      503,
+      'CMS storage login requires the configured admin origin and CMS_SESSION_SECRET.',
+    );
+  }
+  const state = storage ? `storage.${createState()}` : createState();
   const location = buildAuthorizeUrl({
     clientId: config.clientId,
     redirectUri: config.redirectUri,
@@ -142,6 +153,16 @@ export async function handleCallbackRequest(request: Request, deps: AuthDeps): P
 
   const params = new URL(request.url).searchParams;
   const outcome = await resolveOutcome(request, params, config, deps.fetch);
+  if (outcome.status === 'success' && params.get('state')?.startsWith('storage.')) {
+    const session = cmsSessionCookie(deps.env);
+    if (!session || new URL(request.url).origin !== config.adminOrigin) {
+      return textResponse(503, 'CMS storage login is not configured for this origin.');
+    }
+    const headers = new Headers({ ...baseHeaders, Location: `${config.adminOrigin}/admin` });
+    headers.append('Set-Cookie', stateCookie('', config.adminOrigin.startsWith('https:'), 0));
+    headers.append('Set-Cookie', session);
+    return new Response(null, { status: 303, headers });
+  }
   const nonce = randomBytes(16).toString('base64');
 
   return new Response(renderCallbackPage({ outcome, targetOrigin: config.adminOrigin, nonce }), {

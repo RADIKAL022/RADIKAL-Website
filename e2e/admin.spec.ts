@@ -1,17 +1,38 @@
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import path from 'node:path';
 
-import { expect, test } from '@playwright/test';
+import { type APIRequestContext, expect, test } from '@playwright/test';
 
 import { pageSchema } from '../src/lib/content/schemas';
 
-// These CMS tests share the local backend and content/pages filesystem.
+// These tests publish to the disposable local D1 database.
 test.describe.configure({ mode: 'serial' });
 
-/**
- * The /admin flow against Decap's local backend (`npm run cms:server`), which reads and writes
- * the working copy instead of GitHub. Read-only: nothing is published from the test.
- */
+interface SavedDocument {
+  path: string;
+  raw: string;
+  revision: number;
+}
+
+async function readDocument(request: APIRequestContext, path: string): Promise<SavedDocument> {
+  const response = await request.get('/api/cms/content', { params: { path } });
+  expect(response.ok()).toBe(true);
+  return (await response.json()) as SavedDocument;
+}
+
+async function restoreDocument(
+  request: APIRequestContext,
+  original: SavedDocument,
+  origin: string,
+) {
+  const current = await readDocument(request, original.path);
+  const response = await request.put('/api/cms/content', {
+    headers: { origin },
+    data: { ...original, revision: current.revision },
+  });
+  expect(response.ok()).toBe(true);
+}
+
 test('admin is served with noindex and the admin CSP', async ({ request }) => {
   for (const path of ['/admin', '/admin/']) {
     const response = await request.get(path);
@@ -23,12 +44,23 @@ test('admin is served with noindex and the admin CSP', async ({ request }) => {
   }
   const config = await request.get('/admin/config.yml');
   expect(config.status()).toBe(200);
-  expect(await config.text()).toContain('"auth_endpoint": "api/auth"');
+  expect(await config.text()).toContain('"name": "proxy"');
+});
+
+test('Decap opens a page from the localhost alias', async ({ page, baseURL }) => {
+  if (!baseURL) throw new Error('Missing local Worker URL');
+  const alternate = new URL(baseURL);
+  alternate.hostname = 'localhost';
+  const proxy = page.waitForResponse(
+    (response) => response.url() === new URL('/api/cms/proxy', alternate).href,
+  );
+  await page.goto(new URL('/admin#/collections/pages/entries/home', alternate).href);
+  expect((await proxy).ok()).toBe(true);
+  await expect(page.getByLabel('Page name')).toBeVisible({ timeout: 30_000 });
 });
 
 test('admin uses the new-look palette and typography', async ({ page }) => {
   await page.goto('/admin#/collections/pages/entries/home');
-  await page.getByRole('button', { name: /login/i }).click();
 
   await expect(page.getByLabel('Page name')).toBeVisible({ timeout: 30_000 });
   const theme = await page.evaluate(() => {
@@ -56,7 +88,6 @@ test('admin uses the new-look palette and typography', async ({ page }) => {
 test('admin edit panes follow the owner admin design', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/admin#/collections/pages/entries/home');
-  await page.getByRole('button', { name: /login/i }).click();
 
   await expect(page.getByLabel('Page name')).toBeVisible({ timeout: 30_000 });
   const workspace = page.locator(
@@ -109,8 +140,6 @@ test('editor can open every collection and a page with its sections', async ({ p
   page.on('pageerror', (error) => problems.push(error.message));
 
   await page.goto('/admin');
-  // With the local backend, Decap shows a plain "Login" button (no GitHub round-trip).
-  await page.getByRole('button', { name: /login/i }).click();
 
   const collections = page.getByRole('complementary');
   await expect(collections.getByRole('link', { name: 'Page text & photos' })).toBeVisible({
@@ -163,70 +192,133 @@ test('editor can open every collection and a page with its sections', async ({ p
   expect(problems).toEqual([]);
 });
 
-test('publishing from the CMS writes JSON the site accepts', async ({ page }) => {
-  const file = path.join(process.cwd(), 'content', 'pages', 'faq.json');
-  const original = readFileSync(file, 'utf8');
+for (const [slug, title] of [
+  ['faq', 'FAQs'],
+  ['about', 'About Us'],
+] as const) {
+  test(`publishing ${slug} from the CMS saves the page in D1`, async ({
+    page,
+    request,
+    baseURL,
+  }) => {
+    const file = `content/pages/${slug}.json`;
+    const original = await readDocument(request, file);
+    try {
+      await page.goto(`/admin#/collections/pages/entries/${slug}`);
+      const name = page.getByLabel('Page name');
+      await expect(name).toHaveValue(title, { timeout: 30_000 });
+      const editedTitle = `${title} (edited in test)`;
+      await name.fill(editedTitle);
+
+      await page.getByRole('button', { name: 'Publish' }).click();
+      await page.getByRole('menuitem', { name: 'Publish now' }).click();
+      await expect
+        .poll(async () => (await readDocument(request, file)).raw, { timeout: 30_000 })
+        .toContain(editedTitle);
+
+      // Decap re-serialises the whole entry. Its normalized sections must be preserved.
+      const saved = JSON.parse((await readDocument(request, file)).raw) as unknown;
+      const result = pageSchema.safeParse(saved);
+      expect(result.error?.issues ?? []).toEqual([]);
+      expect(result.data?.sections).toEqual(pageSchema.parse(JSON.parse(original.raw)).sections);
+    } finally {
+      await restoreDocument(request, original, new URL(baseURL ?? page.url()).origin);
+    }
+  });
+}
+
+test('a published Careers edit can be reverted and published again without a reload', async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  const file = 'content/pages/careers.json';
+  const original = await readDocument(request, file);
+  const changeDescription = async (text: string) => {
+    const result = await page.evaluate((value) => {
+      const { CMS } = window as Window & {
+        CMS?: {
+          editor: {
+            applyFieldPatch: (patches: { path: string; value: string }[]) => {
+              applied: string[];
+            };
+          };
+        };
+      };
+      if (!CMS) throw new Error('Decap editor is unavailable');
+      return CMS.editor.applyFieldPatch([{ path: 'sections.1.items.2.body', value }]);
+    }, text);
+    expect(result.applied).toEqual(['sections.1.items.2.body']);
+  };
+  const description = 'Description of the summer internship: pending, RADIKAL to supply.';
+  const revised = 'The summer internship description was edited in this test.';
   try {
-    await page.goto('/admin#/collections/pages/entries/faq');
-    await page.getByRole('button', { name: /login/i }).click();
-    const name = page.getByLabel('Page name');
-    await expect(name).toHaveValue('FAQs', { timeout: 30_000 });
-    await name.fill('FAQs (edited in test)');
+    await page.goto('/admin#/collections/pages/entries/careers');
+    await expect(page.getByLabel('Page name')).toHaveValue('Careers');
+    await changeDescription(revised);
 
-    await page.getByRole('button', { name: 'Publish' }).click();
-    await page.getByRole('menuitem', { name: 'Publish now' }).click();
-    await expect
-      .poll(() => readFileSync(file, 'utf8'), { timeout: 30_000 })
-      .toContain('FAQs (edited in test)');
+    const publish = page.getByRole('button', { name: 'Publish', exact: true });
+    const publishNow = page.getByRole('menuitem', { name: 'Publish now' });
+    const refresh = page.waitForResponse((response) => {
+      const request = response.request();
+      if (!response.ok() || !request.url().endsWith('/api/cms/proxy')) return false;
+      const payload = request.postDataJSON() as { action?: string } | null;
+      return payload?.action === 'entriesByFolder';
+    });
+    await publish.click();
+    await publishNow.click();
+    await refresh;
+    await expect.poll(async () => (await readDocument(request, file)).raw).toContain(revised);
 
-    // Decap re-serialises the whole entry: it must still pass the build-time validation.
-    const saved = JSON.parse(readFileSync(file, 'utf8')) as unknown;
-    const result = pageSchema.safeParse(saved);
-    expect(result.error?.issues ?? []).toEqual([]);
-    expect(result.data?.sections).toEqual(pageSchema.parse(JSON.parse(original)).sections);
+    await changeDescription(description);
+    await expect(publish).toBeEnabled();
+    await publish.click();
+    await publishNow.click();
+    await expect.poll(async () => (await readDocument(request, file)).raw).toContain(description);
   } finally {
-    writeFileSync(file, original);
+    await restoreDocument(request, original, new URL(baseURL ?? page.url()).origin);
   }
 });
 
-test('editor can create a new page, and the site accepts the file', async ({ page }) => {
-  const file = path.join(process.cwd(), 'content', 'pages', 'e2e-test-page.json');
-  try {
-    await page.goto('/admin#/collections/pages/new');
-    await page.getByRole('button', { name: /login/i }).click();
-    await page.getByLabel('Page name').fill('E2E Test Page', { timeout: 30_000 });
+test('editor can create a new page, and the site accepts the file', async ({ page, request }) => {
+  const file = 'content/pages/e2e-test-page.json';
+  await page.goto('/admin#/collections/pages/new');
+  await page.getByLabel('Page name').fill('E2E Test Page', { timeout: 30_000 });
 
-    // Open the collapsed groups (search settings, the starter Hero section).
-    const expand = page.getByRole('button', { name: 'Expand' });
-    for (let i = 0; i < 5 && (await expand.count()) > 0; i += 1) {
-      await expand.first().click();
-    }
-    await page.getByLabel('Title in search results').fill('E2E test page');
-    await page.getByLabel('Description in search results').fill('Created by the e2e test.');
-    await page.getByLabel('Heading', { exact: true }).fill('A page made in the CMS');
-
-    await page.getByRole('button', { name: 'Publish' }).click();
-    await page.getByRole('menuitem', { name: 'Publish now' }).click();
-
-    // The file name (and so the URL) comes from the page name.
-    await expect.poll(() => existsSync(file), { timeout: 30_000 }).toBe(true);
-    const saved = JSON.parse(readFileSync(file, 'utf8')) as unknown;
-    const result = pageSchema.safeParse(saved);
-    expect(result.error?.issues ?? []).toEqual([]);
-    expect(result.data?.sections[0]).toMatchObject({
-      type: 'hero',
-      heading: 'A page made in the CMS',
-    });
-  } finally {
-    rmSync(file, { force: true });
+  // Open the collapsed groups (search settings, the starter Hero section).
+  const expand = page.getByRole('button', { name: 'Expand' });
+  for (let i = 0; i < 5 && (await expand.count()) > 0; i += 1) {
+    await expand.first().click();
   }
+  await page.getByLabel('Title in search results').fill('E2E test page');
+  await page.getByLabel('Description in search results').fill('Created by the e2e test.');
+  await page.getByLabel('Heading', { exact: true }).fill('A page made in the CMS');
+
+  await page.getByRole('button', { name: 'Publish' }).click();
+  await page.getByRole('menuitem', { name: 'Publish now' }).click();
+
+  // The file name (and so the URL) comes from the page name.
+  await expect
+    .poll(
+      async () => (await request.get('/api/cms/content', { params: { path: file } })).status(),
+      { timeout: 30_000 },
+    )
+    .toBe(200);
+  const saved = JSON.parse((await readDocument(request, file)).raw) as unknown;
+  const result = pageSchema.safeParse(saved);
+  expect(result.error?.issues ?? []).toEqual([]);
+  expect(result.data?.sections[0]).toMatchObject({
+    type: 'hero',
+    heading: 'A page made in the CMS',
+  });
+  await page.goto('/e2e-test-page');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('A page made in the CMS');
 });
 
 test('live preview shows the real page, follows edits and opens a clicked section', async ({
   page,
 }) => {
   await page.goto('/admin#/collections/pages/entries/faq');
-  await page.getByRole('button', { name: /login/i }).click();
 
   const live = page
     .locator('iframe')
@@ -257,7 +349,6 @@ test('live preview shows the real page, follows edits and opens a clicked sectio
 
 test('Our Impact uses its new-look content in the embedded preview', async ({ page }) => {
   await page.goto('/admin#/collections/pages/entries/our-impact');
-  await page.getByRole('button', { name: /login/i }).click();
 
   const live = page
     .locator('iframe')
@@ -272,7 +363,6 @@ test('Our Impact uses its new-look content in the embedded preview', async ({ pa
 
 test('About uses the same new-look content in the embedded preview', async ({ page }) => {
   await page.goto('/admin#/collections/pages/entries/about');
-  await page.getByRole('button', { name: /login/i }).click();
 
   const live = page
     .locator('iframe')
@@ -290,7 +380,6 @@ test('About uses the same new-look content in the embedded preview', async ({ pa
 
 test('Our Voice preview carries the moved podcast feed', async ({ page }) => {
   await page.goto('/admin#/collections/pages/entries/our-voice');
-  await page.getByRole('button', { name: /login/i }).click();
 
   const live = page
     .locator('iframe')
@@ -306,7 +395,6 @@ test('Our Voice preview carries the moved podcast feed', async ({ page }) => {
 test('Reading mode shows a simplified article inside the preview pane', async ({ page }) => {
   await page.setViewportSize({ width: 720, height: 820 });
   await page.goto('/admin#/collections/pages/entries/our-voice');
-  await page.getByRole('button', { name: /login/i }).click();
 
   const preview = page.frameLocator('#preview-pane');
   const modeButton = preview.getByRole('button', { name: 'Reading mode' });
@@ -359,9 +447,93 @@ test('Reading mode shows a simplified article inside the preview pane', async ({
   await expect(resizer).toBeVisible();
 });
 
+test('Reading mode renders photos across different page layouts', async ({ page }) => {
+  const cases = [
+    { slug: 'home', name: 'Home', alt: 'Hillside at sunrise' },
+    { slug: 'our-impact', name: 'Our Impact', alt: 'A sale, hand to hand' },
+    {
+      slug: 'hurricane-melissa-relief',
+      name: 'Hurricane Melissa Relief',
+      alt: 'A flooded road below an eroded, collapsed hillside after the hurricane',
+    },
+    {
+      slug: 'our-voice',
+      name: 'Our Voice',
+      alt: 'Episode promo: “School was the path out!” with guest Nadege Fleurimond.',
+    },
+  ];
+  for (const { slug, name, alt } of cases) {
+    await page.goto(`/admin#/collections/pages/entries/${slug}`);
+    const panel = page.frameLocator('#preview-pane');
+    const preview = panel.frameLocator('iframe.rk-frame');
+    await expect(preview.locator('[data-preview-section]').first()).toBeAttached({
+      timeout: 30_000,
+    });
+    await panel.getByRole('button', { name: 'Mobile' }).click();
+    await panel.getByRole('button', { name: 'Reading mode' }).click();
+    const reader = preview.getByRole('article', { name, exact: true });
+    const photo = reader.getByRole('img', { name: alt, exact: true }).first();
+    await photo.scrollIntoViewIfNeeded();
+    await expect(photo, slug).toBeVisible();
+    await expect(photo, slug).not.toHaveJSProperty('naturalWidth', 0);
+  }
+});
+
+test('draft photo previews replace and restore the saved image', async ({ page, request }) => {
+  const home = await readDocument(request, 'content/pages/home.json');
+  await page.goto('/admin#/collections/pages/entries/home');
+  const panel = page.frameLocator('#preview-pane');
+  const preview = panel.frameLocator('iframe.rk-frame');
+  const hero = preview
+    .locator('[data-preview-section="0"] .home-hero img[src*="hillside"]')
+    .first();
+  await expect(hero).toBeAttached({ timeout: 30_000 });
+  const previewImage = preview.locator('[data-preview-section="0"] .home-hero img').first();
+
+  // Send the same saved path and temporary image mapping as Decap's image widget sends.
+  const sendDraft = async (useLocalImage: boolean) =>
+    page.locator('#preview-pane').evaluate(
+      async (frame, { raw, useLocalImage }) => {
+        if (!(frame instanceof HTMLIFrameElement)) throw new Error('Missing editor preview frame');
+        const inner = frame.contentDocument?.querySelector<HTMLIFrameElement>('iframe.rk-frame');
+        if (!inner?.contentWindow) {
+          throw new Error('Missing live preview frame');
+        }
+        const path = '/images/hillside-sunlight.jpg';
+        const saved = await fetch(path);
+        const blob = useLocalImage ? URL.createObjectURL(await saved.blob()) : '';
+        inner.contentWindow.postMessage(
+          {
+            type: 'radikal:preview-data',
+            kind: 'page',
+            page: JSON.parse(raw) as unknown,
+            assets: useLocalImage ? { [path]: blob } : {},
+          },
+          location.origin,
+        );
+        return blob;
+      },
+      { raw: home.raw, useLocalImage },
+    );
+
+  const blob = await sendDraft(true);
+  await expect(previewImage).toHaveAttribute('src', blob);
+  await expect(previewImage).not.toHaveJSProperty('naturalWidth', 0);
+  await sendDraft(false);
+  await expect(previewImage).toHaveAttribute('src', '/images/hillside-sunlight.jpg');
+
+  await panel.getByRole('button', { name: 'Reading mode' }).click();
+  const readerPhoto = preview.getByRole('img', { name: 'Hillside at sunrise', exact: true });
+  await expect(readerPhoto.first()).toHaveAttribute('src', '/images/hillside-sunlight.jpg');
+  await expect(readerPhoto.last()).toHaveAttribute('src', '/images/hillside-sunlight.jpg');
+  const readerBlob = await sendDraft(true);
+  await expect(readerPhoto.first()).toHaveAttribute('src', readerBlob);
+  await expect(readerPhoto.last()).toHaveAttribute('src', readerBlob);
+  await expect(readerPhoto.first()).not.toHaveJSProperty('naturalWidth', 0);
+});
+
 test('"Search all" searches every collection when Enter is pressed', async ({ page }) => {
   await page.goto('/admin#/collections/pages');
-  await page.getByRole('button', { name: /login/i }).click();
   const search = page.getByPlaceholder('Search all');
   await search.fill('story');
   await search.press('Enter');
@@ -371,13 +543,14 @@ test('"Search all" searches every collection when Enter is pressed', async ({ pa
 
 test('Prices shows every bag and product price in one table, and saves only prices', async ({
   page,
+  request,
+  baseURL,
 }) => {
-  const file = path.join(process.cwd(), 'content', 'shop.json');
-  const original = readFileSync(file, 'utf8');
+  const file = 'content/shop.json';
+  const original = await readDocument(request, file);
   try {
     // A sidebar link to a single-file collection opens its editor; here we go there directly.
     await page.goto('/admin#/collections/prices/entries/prices');
-    await page.getByRole('button', { name: /login/i }).click();
     const essential = page.getByLabel('Essential, 3 Month Plan, price per month in US dollars');
     await expect(essential).toHaveValue('15', { timeout: 30_000 });
     await expect(page.getByText('No price yet: shows “register interest”')).toBeVisible();
@@ -385,11 +558,11 @@ test('Prices shows every bag and product price in one table, and saves only pric
     await essential.fill('16');
     await page.getByRole('button', { name: 'Publish' }).click();
     await page.getByRole('menuitem', { name: 'Publish now' }).click();
-    // The file is rewritten in one go, so a half-written read just means "not yet".
-    const savedPrice = () => {
+    // Wait for the D1 revision to reflect the new price.
+    const savedPrice = async () => {
       try {
-        return (JSON.parse(readFileSync(file, 'utf8')) as ShopFile).plans.tiers[0]?.prices[0]
-          ?.price;
+        return (JSON.parse((await readDocument(request, file)).raw) as ShopFile).plans.tiers[0]
+          ?.prices[0]?.price;
       } catch {
         return undefined;
       }
@@ -397,8 +570,8 @@ test('Prices shows every bag and product price in one table, and saves only pric
     await expect.poll(savedPrice, { timeout: 30_000 }).toBe(16);
 
     // Everything else in the file is untouched (only the order of keys inside a product may change).
-    const before = JSON.parse(original) as ShopFile;
-    const after = JSON.parse(readFileSync(file, 'utf8')) as ShopFile;
+    const before = JSON.parse(original.raw) as ShopFile;
+    const after = JSON.parse((await readDocument(request, file)).raw) as ShopFile;
     const sorted = (value: unknown): unknown =>
       Array.isArray(value)
         ? value.map(sorted)
@@ -413,7 +586,7 @@ test('Prices shows every bag and product price in one table, and saves only pric
     if (tier?.prices[0]) tier.prices[0].price = 15;
     expect(sorted(after)).toEqual(sorted(before));
   } finally {
-    writeFileSync(file, original);
+    await restoreDocument(request, original, new URL(baseURL ?? page.url()).origin);
   }
 });
 
@@ -423,7 +596,6 @@ interface ShopFile {
 
 test('every dashboard section has a working live preview', async ({ page }) => {
   await page.goto('/admin');
-  await page.getByRole('button', { name: /login/i }).click();
   await expect(page.getByRole('complementary')).toBeVisible({ timeout: 30_000 });
 
   const cases: { entry: string; heading?: string | RegExp; own?: boolean }[] = [
@@ -465,6 +637,7 @@ test('every dashboard section has a working live preview', async ({ page }) => {
       });
     }
     await expect(live.locator('body'), item.entry).not.toContainText('Not shown yet');
+    await expect(live.locator('html'), item.entry).toHaveClass(/reveal-fallback/);
   }
 });
 
@@ -472,7 +645,6 @@ test('shared-data previews switch to the product page, an article, the cookie no
   page,
 }) => {
   await page.goto('/admin#/collections/products/entries/products');
-  await page.getByRole('button', { name: /login/i }).click();
   const pane = page.locator('iframe').first().contentFrame();
   const live = pane.locator('iframe.rk-frame').contentFrame();
 
@@ -500,7 +672,6 @@ test('shared-data previews switch to the product page, an article, the cookie no
 
 test('jumping from one entry to another shows the new entry, not the old one', async ({ page }) => {
   await page.goto('/admin#/collections/pages/entries/home');
-  await page.getByRole('button', { name: /login/i }).click();
   await expect(page.getByText('Page sections (top to bottom)').first()).toBeVisible({
     timeout: 30_000,
   });
@@ -510,4 +681,24 @@ test('jumping from one entry to another shows the new entry, not the old one', a
   await expect(page.locator('input[type="text"]').first()).toHaveValue('FAQs', {
     timeout: 30_000,
   });
+});
+
+test('an editor image is persisted in R2 and served with its media type', async ({
+  request,
+  baseURL,
+}) => {
+  const data = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a83sAAAAASUVORK5CYII=',
+    'base64',
+  );
+  const response = await request.post('/api/cms/media', {
+    headers: { origin: new URL(baseURL ?? 'http://localhost:3000').origin },
+    multipart: { file: { name: 'pixel.png', mimeType: 'image/png', buffer: data } },
+  });
+  expect(response.ok()).toBe(true);
+  const saved = (await response.json()) as { url: string };
+  const asset = await request.get(saved.url);
+  expect(asset.ok()).toBe(true);
+  expect(asset.headers()['content-type']).toBe('image/png');
+  expect(await asset.body()).toEqual(data);
 });

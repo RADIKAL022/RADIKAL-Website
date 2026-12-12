@@ -88,6 +88,7 @@ export function LivePreview({
   const rootRef = useRef<HTMLDivElement>(null);
   const pickedRef = useRef<Element | null>(null);
   const readingRef = useRef(false);
+  const swappedImages = useRef(new WeakMap<HTMLImageElement, SwappedImage>());
 
   /** Moves the pick ring to `element` (or removes it), wherever the last selection went. */
   const showPicked = useCallback((element: Element | null) => {
@@ -111,6 +112,7 @@ export function LivePreview({
                 ? voiceSchema.safeParse(message.page)
                 : pageSchema.safeParse(message.page);
         if (result.success) {
+          setAssets(message.assets);
           setKind(dataKind);
           if (dataKind === 'page') setPage(result.data as Page);
           else setDraft((previous) => ({ ...previous, [dataKind]: result.data }));
@@ -118,7 +120,6 @@ export function LivePreview({
         } else {
           setIssues(describeIssues(result.error.issues).map(readablePath).map(readableMessage));
         }
-        setAssets(message.assets);
         return;
       }
       if (message.type === 'radikal:preview-mode') {
@@ -176,7 +177,19 @@ export function LivePreview({
 
   // Pictures uploaded in this session are not on the server yet: show their local copy.
   useEffect(() => {
-    swapUnsavedImages(rootRef.current, assets);
+    const root = rootRef.current;
+    if (!root || mode === 'reading') return;
+    const originals = swappedImages.current;
+    const swap = () => {
+      swapUnsavedImages(root, assets, originals);
+    };
+    swap();
+    if (Object.keys(assets).length === 0) return;
+    const observer = new MutationObserver(swap);
+    observer.observe(root, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+    };
   });
 
   const send = (message: EditSectionMessage | EditFieldMessage) => {
@@ -213,7 +226,7 @@ export function LivePreview({
 
   if (editable ? !shown : view === 'page' && !shown) {
     return (
-      <div className="px-6 py-16 text-center">
+      <div data-preview-mode={mode} className="px-6 py-16 text-center">
         {issues.length > 0 ? <IssueList issues={issues} /> : <p>Loading the preview…</p>}
       </div>
     );
@@ -239,6 +252,7 @@ export function LivePreview({
       ) : mode === 'reading' && shown ? (
         <ReadingView
           page={shown}
+          assets={assets}
           shop={live.shop}
           voice={live.voice}
           wrap={(rendered, section, index) =>
@@ -246,6 +260,7 @@ export function LivePreview({
               rendered
             ) : (
               <div
+                key={`${section.type}-${index}`}
                 data-preview-section={index}
                 onClickCapture={(event) => {
                   pick(event, section, index);
@@ -407,19 +422,46 @@ function readableMessage(line: string): string {
     );
 }
 
-/**
- * Points images whose file is not uploaded yet at the editor's local (blob:) copy, remembering
- * the real path so a click still finds the field.
- */
-function swapUnsavedImages(root: HTMLElement | null, assets: Record<string, string>): void {
-  if (!root || Object.keys(assets).length === 0) return;
-  for (const image of root.querySelectorAll('img')) {
-    const path = image.dataset.previewPath ?? imagePathFromSrc(image.src, location.href);
-    const local = path ? assets[path] : undefined;
-    if (path && local && image.src !== local) {
+interface SwappedImage {
+  src: string;
+  srcset: string | null;
+  blob: string;
+  path: string;
+}
+
+/** Show draft images and restore the rendered URL when the draft is replaced or removed. */
+function swapUnsavedImages(
+  root: HTMLElement,
+  assets: Record<string, string>,
+  originals: WeakMap<HTMLImageElement, SwappedImage>,
+): void {
+  for (const image of root.querySelectorAll<HTMLImageElement>('img[src]')) {
+    const src = image.getAttribute('src');
+    if (!src) continue;
+    const previous = originals.get(image);
+    const current = src === previous?.blob ? previous : undefined;
+    if (previous && !current) {
+      originals.delete(image);
+      delete image.dataset.previewPath;
+    }
+    const path = current?.path ?? imagePathFromSrc(src, location.href);
+    const local = path && Object.hasOwn(assets, path) ? assets[path] : undefined;
+    if (path && local?.startsWith('blob:')) {
+      if (src === local) continue;
+      originals.set(image, {
+        src: current?.src ?? src,
+        srcset: current ? current.srcset : image.getAttribute('srcset'),
+        blob: local,
+        path,
+      });
       image.dataset.previewPath = path;
       image.removeAttribute('srcset');
-      image.src = local;
+      image.setAttribute('src', local);
+    } else if (current) {
+      if (current.srcset !== null) image.setAttribute('srcset', current.srcset);
+      image.setAttribute('src', current.src);
+      originals.delete(image);
+      delete image.dataset.previewPath;
     }
   }
 }

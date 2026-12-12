@@ -10,6 +10,8 @@ export default tseslint.config(
   {
     ignores: [
       '.next/**',
+      '.wrangler/**',
+      '.open-next/**',
       'node_modules/**',
       'coverage/**',
       'playwright-report/**',

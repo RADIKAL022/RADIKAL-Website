@@ -17,9 +17,9 @@ A one-page guide for Nora. No coding needed: everything happens in your browser.
      example `https://radikal-admin.vercel.app`); it works exactly the same.
    - The admin address is private by design: search engines never show it, and the public site
      does not link to it.
-2. Click **Login with GitHub**. A small window opens.
+2. Click **Login with GitHub**. GitHub opens in the same tab.
    _The first time, GitHub asks "Authorize RADIKAL website CMS?" with a green **Authorize** button.
-   Click it._ The window closes by itself.
+   Click it._ GitHub returns you to the editor.
 3. You are in. _On the left you see "Collections" with two entries: **Site settings** and
    **Pages**. At the top: "Contents", "Media" and, on the right, **View Live ↗** (opens the
    public website, https://radikal.co, in a new tab)._
@@ -63,13 +63,16 @@ design, menu and footer), and it changes as you type, before you publish.
   highlights the exact item. Click a heading, photo or text block to open its field on the left;
   use **Edit section** to open all fields in that block.
 - **Reading mode** replaces the site layout in the preview with a simplified, text-first article
-  while keeping the editor and preview side by side. It keeps headings, copy, links and image
-  descriptions while hiding site navigation and media; switch it off to return to the full page
-  and click-to-edit layout.
+  while keeping the editor and preview side by side. It shows headings, copy, links and photos
+  with their descriptions and captions. Galleries and other photo lists appear in reading order.
+  Switch it off to return to the full layout and click-to-edit.
 - Clicking into a section's fields on the left frames that section on the page.
 - **Desktop / Mobile** (top of the preview): see the page on a computer screen or on a phone.
 - If a required field is empty, the page keeps showing the last complete version and a note at
   the bottom says what to fill in (e.g. "Section 1 → heading: must not be empty").
+- You can leave layout choices such as photo position and button look unset. The site uses the
+  default for each choice.
+- After publishing, you can keep editing the same entry and publish again from the open editor.
 - Pictures you just uploaded appear immediately, before publishing.
 - Make the preview bigger by dragging the line between the form and the preview; hide it with
   the eye button. **View Live** (top right) opens the published page.
@@ -150,19 +153,10 @@ length limit shown in red if exceeded.
 
 ## If something goes wrong
 
-Your published change did not appear after five minutes?
-
-1. The site keeps showing **the last good version**: nothing is broken for visitors.
-2. Most likely one field was not accepted. Ask your developer, or look yourself: on GitHub open the
-   repository → the red ✗ next to the latest commit → **Details**; the message says which page and
-   which field, e.g. `content/pages/faq.json: sections[0].items[2].question: must not be empty`
-   (that is: FAQ page, first section, third question, empty).
-3. Fix it in the CMS and publish again, **or** ask your developer to "revert the last content
-   commit" (undo it). Your developer has the exact steps in the README.
+If publishing shows an error, read the message before closing the entry. Fix any field the editor identifies. If another editor saved a newer version, keep a copy of your changes, reopen the entry, and merge the changes before publishing again.
 
 ## Good to know
 
-- There is no "draft" step: **Publish now** goes live after the automatic rebuild.
-- Two people editing the same page at the same time: the second save wins. Coordinate.
-- Videos: keep them short (under 20 MB). Upload a captions file (.vtt) if people speak.
-- Log out: click your avatar (top right) → **Log out**.
+- **Publish now** updates the saved content. Open or refresh the public page to review it.
+- Upload JPEG, PNG, WebP, GIF or AVIF images up to 8 MB. Add an image description before publishing.
+- Log out from the editor when you are finished.

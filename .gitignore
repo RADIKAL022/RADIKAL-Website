@@ -1,5 +1,6 @@
 # dependencies
 /node_modules
+/.wrangler/
 
 # next.js
 /.next/
@@ -46,3 +47,8 @@ npm-debug.log*
 /*.docx
 radikal-site/**/*.bak
 radikal-site/**/*.before-*
+
+# Cloudflare local build output and secrets
+.open-next/
+.dev.vars
+.dev.vars.*

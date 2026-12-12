@@ -54,7 +54,7 @@
  */
 
 /* In the live preview every block is shown at once: no scroll-reveal fade. */
-body:has([data-preview-section]) [data-reveal] {
+body:has([data-preview-mode]) [data-reveal] {
   opacity: 1 !important;
   transform: none !important;
   transition: none !important;

@@ -11,21 +11,23 @@
   },
   "scripts": {
     "cms:config": "node scripts/generate-cms-config.ts",
-    "cms:server": "npx --yes decap-server@3.11.6",
     "admin": "node scripts/admin-dev.ts",
     "admin:start": "node scripts/admin-dev.ts --start",
     "predev": "npm run cms:config",
     "dev": "next dev",
     "prebuild": "npm run cms:config",
     "build": "next build",
-    "start": "next start",
+    "start": "node scripts/admin-dev.ts --start",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview --env local",
+    "cf-typegen": "wrangler types .wrangler/cloudflare-env.d.ts --env local --env-interface CloudflareEnv --no-include-runtime --env-file .env.example",
+    "db:migrate:local": "wrangler d1 migrations apply radikal-local --env local --local",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
+    "test:e2e": "node scripts/e2e-local.ts",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
     "prepare": "husky",
     "content:parity": "node scripts/content-parity.ts"
@@ -39,6 +41,7 @@
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
+    "@opennextjs/cloudflare": "1.20.16",
     "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "24.19.2",
@@ -56,6 +59,7 @@
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
-    "vitest": "5.1.1"
+    "vitest": "5.1.1",
+    "wrangler": "4.158.0"
   }
 }

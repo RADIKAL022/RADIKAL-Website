@@ -1,15 +1,66 @@
-/**
- * `npm run admin`: local editing in one command. Starts Decap's local backend (saves edits to
- * this working copy, no GitHub login) and the Next.js dev server, then prints where to go.
- * Ctrl+C stops both.
- */
+/** Starts a local admin session against Wrangler's isolated D1/R2 bindings. */
 import { type ChildProcess, spawn } from 'node:child_process';
+import { createServer } from 'node:net';
 
 const children: ChildProcess[] = [];
+const productionPreview = process.argv.includes('--start');
+const defaultPort = process.env.npm_lifecycle_event === 'admin:start' ? 8787 : 3000;
+const port = Number(process.env.PORT ?? process.env.E2E_PORT ?? defaultPort);
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error(`Invalid local admin port: ${process.env.PORT}`);
+}
+const localOrigin = `http://127.0.0.1:${port}`;
+
+// Check the usual port before starting another runtime on the same local database.
+try {
+  await new Promise<void>((resolve, reject) => {
+    const probe = createServer();
+    probe.once('error', reject);
+    probe.listen(port, '127.0.0.1', () => {
+      probe.close(() => {
+        resolve();
+      });
+    });
+  });
+} catch (error) {
+  if ((error as NodeJS.ErrnoException).code !== 'EADDRINUSE') throw error;
+  console.error(`[admin] Port ${port} is already in use. Stop the running local server first.`);
+  process.exit(1);
+}
 
 function run(script: string): void {
-  // `shell` lets Windows resolve npm.cmd; the arguments are fixed strings, never user input.
-  const child = spawn('npm', ['run', script], { stdio: 'inherit', shell: true });
+  const npmCli = process.env.npm_execpath;
+  if (!npmCli) throw new Error('Run the local admin launcher through npm.');
+  const args = [
+    'run',
+    script,
+    '--',
+    ...(productionPreview ? ['--ip'] : ['--hostname']),
+    '127.0.0.1',
+  ];
+  args.push('--port', String(port));
+  if (productionPreview) {
+    for (const value of [
+      'CMS_LOCAL_ADMIN:1',
+      `NEXT_PUBLIC_SITE_URL:${localOrigin}`,
+      `NEXT_PUBLIC_ADMIN_URL:${localOrigin}`,
+    ]) {
+      args.push('--var', value);
+    }
+    if (process.env.E2E_LOCAL_STATE) {
+      args.push('--persist-to', process.env.E2E_LOCAL_STATE);
+    }
+  }
+  const child = spawn(process.execPath, [npmCli, ...args], {
+    stdio: 'inherit',
+    env: {
+      ...process.env,
+      CMS_LOCAL_ADMIN: '1',
+      NEXT_PUBLIC_ADMIN_URL: localOrigin,
+      NEXT_PUBLIC_SITE_URL: localOrigin,
+      PORT: String(port),
+    },
+  });
   child.on('exit', (code) => {
     stopAll();
     process.exitCode = code ?? 0;
@@ -26,7 +77,6 @@ function stopAll(): void {
 process.on('SIGINT', stopAll);
 process.on('SIGTERM', stopAll);
 
-run('cms:server');
-// `--start` serves the production build instead of the dev server (run `npm run build` first).
-run(process.argv.includes('--start') ? 'start' : 'dev');
-console.warn('\n[admin] Open http://localhost:3000/admin and click "Login". Ctrl+C to stop.\n');
+// `--start` previews the OpenNext Worker against the same local D1/R2 state.
+run(productionPreview ? 'preview' : 'dev');
+console.warn(`\n[admin] Open ${localOrigin}/admin. Ctrl+C to stop.\n`);

@@ -35,23 +35,18 @@ describe('section registry', () => {
 
 describe('buildCmsConfig', () => {
   const config = buildCmsConfig({
-    repo: 'radikal/radikal-website',
-    branch: 'main',
     siteUrl: 'https://radikal.co',
   });
 
-  it('uses the GitHub backend with the self-hosted auth endpoint', () => {
+  it('uses the same-origin D1/R2 proxy backend', () => {
     expect(config.backend).toMatchObject({
-      name: 'github',
-      repo: 'radikal/radikal-website',
-      branch: 'main',
-      base_url: 'https://radikal.co',
-      auth_endpoint: 'api/auth',
+      name: 'proxy',
+      proxy_url: '/api/cms/proxy',
     });
     expect(config).not.toHaveProperty('publish_mode');
-    expect(config.local_backend).toBe(true);
-    expect(config.media_folder).toBe('public/images');
-    expect(config.public_folder).toBe('/images');
+    expect(config).not.toHaveProperty('local_backend');
+    expect(config.media_folder).toBe('public/images/cms');
+    expect(config.public_folder).toBe('/images/cms');
   });
 
   it('treats every JSON file in content/pages as a page editors can add to', () => {
@@ -68,21 +63,11 @@ describe('buildCmsConfig', () => {
     expect(sections).toMatchObject({ widget: 'list', typeKey: 'type' });
   });
 
-  it('logs in on the admin domain when the CMS has its own, while View Live stays on the site', () => {
+  it('links View Live to the configured public site', () => {
     const split = buildCmsConfig({
-      repo: 'radikal/radikal-website',
-      branch: 'main',
       siteUrl: 'https://radikal.co',
-      adminUrl: 'https://admin.radikal.co',
     });
-    expect(split.backend.base_url).toBe('https://admin.radikal.co');
     expect(split.site_url).toBe('https://radikal.co');
     expect(split.display_url).toBe('https://radikal.co');
-  });
-
-  it('rejects a malformed repository name', () => {
-    expect(() =>
-      buildCmsConfig({ repo: 'not a repo', branch: 'main', siteUrl: 'https://x.y' }),
-    ).toThrow(/owner\/name/);
   });
 });

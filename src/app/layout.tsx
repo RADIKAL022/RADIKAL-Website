@@ -9,14 +9,16 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SkipLink } from '@/components/layout/SkipLink';
 import { SiteProviders } from '@/components/proto/SiteProviders';
 import { JsonLd } from '@/components/ui/JsonLd';
-import { getShop, getSite } from '@/lib/content/loader';
+import { getShop, getSite } from '@/lib/content/runtime-loader';
 import { buildShopMenu } from '@/lib/content/shop-menu';
 import { poppins } from '@/lib/fonts';
 import { organizationJsonLd, websiteJsonLd } from '@/lib/seo';
 import { getSiteUrl } from '@/lib/site-url';
 
-export function generateMetadata(): Metadata {
-  const site = getSite();
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSite();
   return {
     metadataBase: new URL(getSiteUrl()),
     title: { default: site.seo.defaultTitle, template: site.seo.titleTemplate },
@@ -38,9 +40,8 @@ export const viewport: Viewport = {
  */
 const EARLY_SCRIPT = `document.documentElement.classList.add('js');setTimeout(function(){if(!document.documentElement.hasAttribute('data-ready'))document.documentElement.classList.add('reveal-fallback')},3000)`;
 
-export default function RootLayout({ children }: { children: ReactNode }) {
-  const site = getSite();
-  const shop = getShop();
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const [site, shop] = await Promise.all([getSite(), getShop()]);
   const origin = getSiteUrl();
   return (
     <html lang="en" className={poppins.variable} suppressHydrationWarning>

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { chosen, imageSchema, markdown, opt, trimmed } from './schemas';
+import { chosen, imageSchema, markdown, opt, trimmed } from './schemas.ts';
 
 /**
  * Shop and journal data: lists of products, plans, looks and articles that several pages share.

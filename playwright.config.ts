@@ -1,12 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // E2E_PORT lets the tests run beside a site already running on the default port.
-const PORT = Number(process.env.E2E_PORT ?? 3000);
-const baseURL = `http://localhost:${PORT}`;
+const PORT = Number(process.env.E2E_PORT ?? 8787);
+const baseURL = `http://127.0.0.1:${PORT}`;
 
 /**
- * Smoke tests run against the production build (`npm run build` first), plus the Decap
- * local backend so the /admin editing flow can be exercised without GitHub credentials.
+ * E2E runs against the OpenNext Worker preview with Wrangler's isolated local D1/R2 state.
  */
 export default defineConfig({
   testDir: './e2e',
@@ -26,16 +25,10 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `npm run start -- --port ${PORT}`,
+      command: 'npm run start',
       url: baseURL,
-      reuseExistingServer: !process.env.CI,
-      timeout: 120_000,
-    },
-    {
-      command: 'npm run cms:server',
-      // decap-server has no GET health route; wait for the port instead.
-      port: 8081,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
+      // The web server builds both the Next app and the Worker before listening.
       timeout: 180_000,
     },
   ],

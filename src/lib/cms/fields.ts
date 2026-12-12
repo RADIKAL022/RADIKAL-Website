@@ -162,12 +162,13 @@ export function urlField(
   };
 }
 
-/** Background colour of a section (values match `toneSchema`). */
+/** Background colour of a section (values and fallback match the content schema). */
 export function toneField(): CmsField {
   return {
     name: 'tone',
     label: 'Background colour',
     widget: 'select',
+    required: false,
     default: 'cream',
     options: [
       { label: 'Cream (light)', value: 'cream' },
@@ -192,7 +193,7 @@ export function anchorField(): CmsField {
   };
 }
 
-/** A choice from a fixed list. */
+/** A choice with a schema fallback for existing entries that omit the setting. */
 export function selectField(
   name: string,
   label: string,
@@ -204,6 +205,7 @@ export function selectField(
     name,
     label,
     widget: 'select',
+    required: false,
     default: defaultValue,
     options,
     ...(hint ? { hint } : {}),

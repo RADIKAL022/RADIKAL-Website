@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 import { LivePreview } from '@/components/preview/LivePreview';
-import { getPage, getPageSlugs, getShop, getSite, getVoice } from '@/lib/content/loader';
+import { getPage, getShop, getSite, getVoice } from '@/lib/content/runtime-loader';
 import { getSiteUrl } from '@/lib/site-url';
 
 /**
@@ -25,13 +25,18 @@ export default async function CmsPreviewPage({
   searchParams: Promise<{ base?: string; views?: string; start?: string }>;
 }) {
   const { base, views, start } = await searchParams;
-  const basePage = base && getPageSlugs().includes(base) ? getPage(base) : undefined;
+  const [basePage, site, shop, voice] = await Promise.all([
+    base ? getPage(base) : null,
+    getSite(),
+    getShop(),
+    getVoice(),
+  ]);
   return (
     <LivePreview
-      site={getSite()}
-      shop={getShop()}
-      voice={getVoice()}
-      basePage={basePage}
+      site={site}
+      shop={shop}
+      voice={voice}
+      basePage={basePage ?? undefined}
       views={views ? views.split(',') : undefined}
       start={start}
       origin={getSiteUrl()}

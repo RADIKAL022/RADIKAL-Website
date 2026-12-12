@@ -1,15 +1,6 @@
 # RADIKAL website
 
-The website of RADIKAL, rebuilt from the old Wix site as a fast, accessible static site that
-Nora can edit herself at **`/admin`** (Decap CMS) without a developer.
-
-- **Visitors** get static pages (Next.js, deployed on Cloudflare Workers): no database, no
-  tracking, no third-party scripts.
-- **Nora** logs in at `https://radikal.co/admin` with GitHub, edits text and pictures, presses
-  **Publish**. Decap commits the change to this repository and Cloudflare redeploys within a minute
-  or two.
-- **Developers** get a typed content model (zod), one component per section type, and a test
-  suite that checks content, links, accessibility basics, security headers and the CMS.
+The RADIKAL website runs on Next.js. Editors use Decap at **`/admin`** to edit pages, site settings, catalog data and articles. Publishing saves to Cloudflare D1, and uploads use R2. The repository JSON is the initial import and test fixture.
 
 | Guide                                             | For                                                                  |
 | ------------------------------------------------- | -------------------------------------------------------------------- |
@@ -23,66 +14,23 @@ Nora can edit herself at **`/admin`** (Decap CMS) without a developer.
 
 ## Run it locally
 
-Requirements: Node 24 (see `.nvmrc`) and npm 11.
+Use Node 24 and npm 11. See the [D1/R2 setup](docs/D1-R2-STORAGE.md) for the local database import, admin startup and production prerequisites.
 
-```bash
-npm ci
-cp .env.example .env.local   # optional locally; defaults work
-npm run dev                  # http://localhost:3000
-```
+Run `npm run admin` for development or `npm run start` for the local Worker build. Both serve the website and `/admin` on port 3000 unless you set `PORT`.
 
-Edit content locally through the CMS, without GitHub (edits are saved to your working copy):
-
-```bash
-npm run admin        # Decap local backend (:8081) + dev server; open http://localhost:3000/admin, click "Login"
-```
-
-## Scripts
-
-| Script                            | What it does                                                                                         |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `npm run dev`                     | Development server (regenerates the CMS config first)                                                |
-| `npm run build`                   | Production build; every page is statically generated and all content is validated                    |
-| `npm start`                       | Serve the production build                                                                           |
-| `npm run lint`                    | ESLint (Next, typescript-eslint strict + type-checked, jsx-a11y strict, import order), zero warnings |
-| `npm run typecheck`               | `tsc --noEmit` (strict)                                                                              |
-| `npm run format` / `format:check` | Prettier                                                                                             |
-| `npm test`                        | Unit tests (Vitest)                                                                                  |
-| `npm run test:e2e`                | Playwright smoke + e2e tests against the production build (run `npm run build` first)                |
-| `npm run content:parity`          | Re-checks the old-site content against the JSON and rewrites `docs/CONTENT-PARITY.md`                |
-| `npm run cms:config`              | Writes `public/admin/config.yml` from environment variables                                          |
-| `npm run cms:server`              | Decap local backend for editing without GitHub                                                       |
-| `npm run admin`                   | `cms:server` and `dev` together: the local admin in one command                                      |
-| `npm run check`                   | Format, lint, types, unit tests and build in one go                                                  |
+`npm run check` runs formatting, lint, typecheck, unit tests and the Next.js build. The public routes read live D1 content at request time, and the editor previews draft content before publishing.
 
 ## Architecture at a glance
 
-```
-            content/site.json ─┐
-  content/pages/<slug>.json ───┤  read + validated with zod at build time
-                               ▼  (src/lib/content: schemas → loader)
- src/app (routes only) ──► ContentPage ──► SectionRenderer ──► SECTION_REGISTRY[type]
-   /, /[slug], 404,                          (first section      ├─ Hero, TextBlock, FeatureGrid
-   sitemap, robots, icons                     heading = h1)      ├─ ProductionStory, CallToAction
-                                                                 ├─ Donation, Gallery*, Faq
-                                                                 └─ SocialProfile, Video
- src/components/ui ── Button, SmartLink, Container, Section, Heading, Card, ContentImage, Markdown
- src/components/layout ── SiteHeader + MainMenu*, SiteFooter, SkipLink        (* = client island)
-
- /admin (public/admin/index.html, Decap CMS 3.18.0 from unpkg, SRI-pinned)
-   config.yml ◄── scripts/generate-cms-config.ts ◄── src/lib/cms (fields mirror the zod schemas)
-   login: /api/auth ──► GitHub OAuth ──► /api/callback (state check, token exchange,
-                                          write-permission check, postMessage to Decap)
-   publish: Decap ──► commit to main on GitHub ──► Workers Builds ──► live
-```
+Decap loads and publishes through `/api/cms/proxy`. The Worker validates documents and saves their revisions in D1. Public pages and previews share the same rendering components. The Worker also serves editor uploads from the R2 bucket under `/images/cms/`.
 
 ### Folder map
 
 ```
-content/                 Editable content (JSON). site.json + pages/<slug>.json
+content/                 Initial data and test fixtures (JSON)
 docs/                    Guides, inventory, parity report, quality report; source/wix = crawl data
 e2e/                     Playwright tests (every route, menu, 404, redirects, headers, /admin)
-public/images, videos    Media (CMS uploads go to public/images)
+public/images, videos    Bundled media
 public/admin/            Decap CMS page; config.yml is generated (git-ignored)
 scripts/                 generate-cms-config.ts, content-parity.ts (run by Node directly)
 src/app/                 Routes only: layout, pages, 404, sitemap, robots, icons, api/auth, api/callback
@@ -92,7 +40,7 @@ src/components/sections/ One component per section type + typed registry + rende
 src/components/page/     ContentPage (loads a page and renders its sections)
 src/lib/content/         zod schemas (single source of truth), loader, error formatting
 src/lib/cms/             Decap CMS field definitions and config builder
-src/lib/auth/            GitHub OAuth handlers, rate limiting
+src/lib/auth/            GitHub OAuth handlers, editor session, rate limiting
 src/lib/security/        Security headers and CSPs
 src/lib/                 SEO helpers, Markdown parser, redirects, site URL, fonts, share links
 src/types/               Types inferred from the schemas
@@ -163,10 +111,4 @@ image-size library is needed (small, tested in-house code instead).
 
 ## If the site stops updating after an edit
 
-A content edit that breaks validation makes the Cloudflare build fail; **the live site keeps the
-last
-good version**. Either fix the field named in the build error in the CMS and publish again, or
-revert the last commit: on GitHub open **Commits**, copy the latest `content: update …` commit, and
-use GitHub Desktop (**History → right-click → Revert changes in commit**) or
-`git revert <sha> && git push`. Step by step for Nora:
-[docs/CONTENT-GUIDE.md](docs/CONTENT-GUIDE.md#if-something-goes-wrong).
+Check whether the editor reported a validation error or a revision conflict. A validation error gives the affected content field. For a conflict, reopen the entry and reconcile your edits with the latest saved revision. If publishing succeeded, verify the Worker is reading the same D1 database that the editor writes to.

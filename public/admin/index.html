@@ -72,12 +72,19 @@
       <div class="bar" aria-hidden="true"></div>
       <noscript>JavaScript must be turned on to edit the website.</noscript>
     </div>
+    <section id="admin-login" hidden aria-labelledby="admin-login-title">
+      <h1 id="admin-login-title">Log in to edit the website</h1>
+      <p id="admin-login-message">Checking your editor session…</p>
+      <a href="/api/auth?mode=storage">Continue with GitHub</a>
+    </section>
+    <script src="/admin/session-bootstrap.js"></script>
     <!-- Decap CMS, pinned to an exact version and verified with Subresource Integrity. -->
     <script
       src="https://unpkg.com/decap-cms@3.18.0/dist/decap-cms.js"
       integrity="sha384-Vu0vdYOBhK+2KywHCtNZ9sCqpzkwx358AT6pCSg8om/clLoDzpWYF41jrtEk/WMM"
       crossorigin="anonymous"
     ></script>
+    <script src="/admin/session.js"></script>
     <!-- Live page preview next to the editor (site colours and type). -->
     <script src="/admin/preview.js"></script>
     <!-- The Prices screen (two table widgets). -->

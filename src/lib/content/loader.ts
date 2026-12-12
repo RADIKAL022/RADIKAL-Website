@@ -9,12 +9,11 @@ import { shopSchema, voiceSchema } from './data-schemas';
 import { parseContent } from './parse';
 import { pageSchema, siteSchema } from './schemas';
 
-/** Root folder of the editable JSON content (edited by Decap CMS). */
+/** Root folder of the original JSON content used for fixtures and import. */
 const CONTENT_DIR = path.join(process.cwd(), 'content');
 const PAGES_DIR = path.join(CONTENT_DIR, 'pages');
 
-/** The home page lives in `content/pages/home.json` and is served at `/`. */
-export const HOME_SLUG = 'home';
+export { HOME_SLUG, pathForSlug } from './paths';
 
 function readJson(file: string): unknown {
   const raw = readFileSync(file, 'utf8');
@@ -61,9 +60,4 @@ export function getPage(slug: string): Page {
   }
   const file = path.join(PAGES_DIR, `${slug}.json`);
   return parseContent(pageSchema, readJson(file), path.relative(process.cwd(), file));
-}
-
-/** URL path for a page slug. */
-export function pathForSlug(slug: string): string {
-  return slug === HOME_SLUG ? '/' : `/${slug}`;
 }

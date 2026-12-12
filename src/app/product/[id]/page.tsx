@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 
 import { ProductPageView } from '@/components/shop/ProductPageView';
 import { JsonLd } from '@/components/ui/JsonLd';
-import { getShop, getSite } from '@/lib/content/loader';
+import { getShop, getSite } from '@/lib/content/runtime-loader';
 import { breadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 import { getSiteUrl } from '@/lib/site-url';
 
@@ -11,28 +11,18 @@ interface ProductPageProps {
   params: Promise<{ id: string }>;
 }
 
-/** Only products in the shop data exist; anything else is a static 404. */
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return getShop().products.map((product) => ({ id: product.id }));
-}
-
-function findProduct(id: string) {
-  return getShop().products.find((product) => product.id === id);
-}
-
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { id } = await params;
-  const product = findProduct(id);
+  const shop = await getShop();
+  const product = shop.products.find((item) => item.id === id);
   if (!product) return {};
   return buildPageMetadata({
-    site: getSite(),
+    site: await getSite(),
     page: {
       seo: {
         title: product.name,
         description: product.sample
-          ? getShop().defaults.sampleListing
+          ? shop.defaults.sampleListing
           : (product.short ?? 'RADIKAL product details.'),
         image: product.image,
         noindex: product.sample,
@@ -45,9 +35,9 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { id } = await params;
-  const shop = getShop();
-  const site = getSite();
-  const product = findProduct(id);
+  const shop = await getShop();
+  const site = await getSite();
+  const product = shop.products.find((item) => item.id === id);
   if (!product) notFound();
 
   return (

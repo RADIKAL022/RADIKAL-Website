@@ -1,5 +1,7 @@
 # Deployment and setup
 
+> This guide describes the previous Git publishing deployment. For the D1/R2 branch, use the [storage setup and cutover guide](D1-R2-STORAGE.md).
+
 The site is a **Next.js static + SSR app deployed to Cloudflare Workers** via
 [OpenNext](https://opennext.js/cloudflare) (`@opennextjs/cloudflare`). The code and content live on
 **GitHub**, and editors log in to the CMS with **GitHub** through a small OAuth handler inside this

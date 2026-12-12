@@ -9,3 +9,6 @@ public/images
 public/videos
 docs/CONTENT-PARITY.md
 radikal-site/
+
+.wrangler/
+.open-next/

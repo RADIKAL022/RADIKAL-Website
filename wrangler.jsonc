@@ -1,0 +1,79 @@
+// The default Worker has no storage bindings. Deploy this storage change only with --env staging.
+// Use `--env local` for local storage. Wrangler emulates those bindings locally by default.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "radikal-website",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-11",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    // Route the editor through Next so its CSP, cache and noindex headers are applied.
+    "run_worker_first": ["/admin", "/admin/*"],
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "radikal-website",
+    },
+  ],
+  "images": {
+    "binding": "IMAGES",
+  },
+  "observability": {
+    "enabled": true,
+  },
+  "env": {
+    "staging": {
+      "name": "radikal-website-staging",
+      "workers_dev": true,
+      "preview_urls": false,
+      "images": {
+        "binding": "IMAGES",
+      },
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "radikal-website-staging",
+        },
+      ],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "radikal-staging",
+          "database_id": "950c9bce-b30a-4484-98ce-451426072045",
+          "migrations_dir": "migrations",
+        },
+      ],
+      // Add the MEDIA binding here after the RADIKAL account can create its staging bucket.
+    },
+    "local": {
+      "name": "radikal-website-local",
+      "images": {
+        "binding": "IMAGES",
+      },
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "radikal-website-local",
+        },
+      ],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "radikal-local",
+          "database_id": "c020574a-5623-407b-be0c-cd192bab9545",
+          "migrations_dir": "migrations",
+        },
+      ],
+      "r2_buckets": [
+        {
+          "binding": "MEDIA",
+          "bucket_name": "radikal-media-local",
+        },
+      ],
+    },
+  },
+}

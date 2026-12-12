@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 
 import { ContentPage } from '@/components/page/ContentPage';
-import { getPage, getPageSlugs, getSite, HOME_SLUG, pathForSlug } from '@/lib/content/loader';
+import { getPage, getSite, pathForSlug } from '@/lib/content/runtime-loader';
 import { buildPageMetadata } from '@/lib/seo';
 import { getSiteUrl } from '@/lib/site-url';
 
@@ -9,20 +10,13 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-/** Only slugs with a content file exist; anything else is a static 404. */
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return getPageSlugs()
-    .filter((slug) => slug !== HOME_SLUG)
-    .map((slug) => ({ slug }));
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
+  const [site, page] = await Promise.all([getSite(), getPage(slug)]);
+  if (!page) notFound();
   return buildPageMetadata({
-    site: getSite(),
-    page: getPage(slug),
+    site,
+    page,
     pathname: pathForSlug(slug),
     origin: getSiteUrl(),
   });

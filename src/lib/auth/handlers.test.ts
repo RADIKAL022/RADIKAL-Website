@@ -255,3 +255,24 @@ describe('GET /api/callback', () => {
     expect((await callback('state=s1', 's1', d)).status).toBe(429);
   });
 });
+
+describe('D1/R2 editor login', () => {
+  it('sets an HttpOnly editor session and redirects without exposing the GitHub token', async () => {
+    const d = deps({
+      env: { ...env, CMS_SESSION_SECRET: 'test-secret-for-the-editor-session-123456' },
+    });
+    const start = handleAuthRequest(new Request(`${SITE}/api/auth?mode=storage`), d);
+    expect(start.status).toBe(302);
+    const state = new URL(start.headers.get('location') ?? '').searchParams.get('state') ?? '';
+    const response = await callback(`code=abc&state=${state}`, state, d);
+    expect(response.status).toBe(303);
+    expect(response.headers.get('location')).toBe(`${SITE}/admin`);
+    expect(response.headers.getSetCookie()).toEqual([
+      expect.stringContaining('Max-Age=0'),
+      expect.stringMatching(
+        /^radikal_cms_session=.*; Path=\/api\/cms; HttpOnly; SameSite=Strict; Max-Age=14400; Secure$/,
+      ),
+    ]);
+    expect(await response.text()).not.toContain(TOKEN);
+  });
+});

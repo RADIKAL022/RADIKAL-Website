@@ -6,6 +6,7 @@ import type { ImageData, LinkData, Page, Section, Shop, Voice } from '@/types/co
 
 interface ReadingViewProps {
   page: Page;
+  assets: Record<string, string>;
   shop: Shop;
   voice: Voice;
   /** Wraps each section (the preview makes it clickable to edit). */
@@ -18,12 +19,14 @@ interface ReaderPrefs {
   pictures: boolean;
 }
 
-const DEFAULT_PREFS: ReaderPrefs = { size: 1, theme: 'paper', pictures: false };
+const DEFAULT_PREFS: ReaderPrefs = { size: 1, theme: 'paper', pictures: true };
 const SIZES = [0.85, 1, 1.15, 1.3, 1.5];
 const STORAGE_KEY = 'rk-reader';
 
 const PicturesContext = createContext(false);
-const ReaderDataContext = createContext<{ shop: Shop; voice: Voice } | null>(null);
+const ReaderDataContext = createContext<Pick<ReadingViewProps, 'shop' | 'voice' | 'assets'> | null>(
+  null,
+);
 
 function loadPrefs(): ReaderPrefs {
   try {
@@ -50,7 +53,7 @@ function sectionName(section: Section, index: number): string {
  * text size and background, optional pictures and a "Jump to" list. Clicking text opens its field
  * in the editor, as in the full preview.
  */
-export function ReadingView({ page, shop, voice, wrap }: ReadingViewProps) {
+export function ReadingView({ page, assets, shop, voice, wrap }: ReadingViewProps) {
   const [prefs, setPrefs] = useState<ReaderPrefs>(loadPrefs);
   const [minutes, setMinutes] = useState(1);
   const [words, setWords] = useState(0);
@@ -83,7 +86,7 @@ export function ReadingView({ page, shop, voice, wrap }: ReadingViewProps) {
   };
 
   return (
-    <ReaderDataContext.Provider value={{ shop, voice }}>
+    <ReaderDataContext.Provider value={{ shop, voice, assets }}>
       <PicturesContext.Provider value={prefs.pictures}>
         <div className="reader" data-reader-theme={prefs.theme}>
           <div className="reader__bar" role="toolbar" aria-label="Reading options" data-preview-ui>
@@ -170,6 +173,7 @@ export function ReadingView({ page, shop, voice, wrap }: ReadingViewProps) {
 }
 
 function ReaderSection({ section, level }: { section: Section; level: 1 | 2 }) {
+  const shop = useContext(ReaderDataContext)?.shop;
   switch (section.type) {
     case 'hero':
       return (
@@ -207,7 +211,7 @@ function ReaderSection({ section, level }: { section: Section; level: 1 | 2 }) {
           ) : null}
           {section.lead ? <ReaderMarkdown source={section.lead} /> : null}
           {section.body ? <ReaderMarkdown source={section.body} /> : null}
-          {section.image ? <ReaderImage image={section.image} /> : null}
+          {section.image ? <ReaderImage image={section.image} caption={section.caption} /> : null}
           {section.button ? <ReaderLink link={section.button} /> : null}
         </ReaderSectionShell>
       );
@@ -313,16 +317,14 @@ function ReaderSection({ section, level }: { section: Section; level: 1 | 2 }) {
               </li>
             ))}
           </ul>
-          {section.posts.some((post) => Boolean(post.caption ?? post.date)) ? (
+          {section.posts.length > 0 ? (
             <ul className="space-y-6 border-t border-forest/15 pt-6">
-              {section.posts.map((post, index) =>
-                post.caption || post.date ? (
-                  <li key={`${post.image.src}-${index}`} className="space-y-2">
-                    {post.date ? <Eyebrow>{post.date}</Eyebrow> : null}
-                    {post.caption ? <p className="whitespace-pre-line">{post.caption}</p> : null}
-                  </li>
-                ) : null,
-              )}
+              {section.posts.map((post, index) => (
+                <li key={`${post.image.src}-${index}`} className="space-y-2">
+                  {post.date ? <Eyebrow>{post.date}</Eyebrow> : null}
+                  <ReaderImage image={post.image} caption={post.caption} />
+                </li>
+              ))}
             </ul>
           ) : null}
         </ReaderSectionShell>
@@ -508,6 +510,7 @@ function ReaderSection({ section, level }: { section: Section; level: 1 | 2 }) {
         <ReaderSectionShell>
           <ReaderHeading level={level}>{section.heading}</ReaderHeading>
           {section.note ? <p>{section.note}</p> : null}
+          {shop ? <ReaderImage image={shop.bagImage} /> : null}
           <p className="text-sm text-moss">The subscription plans are chosen on the page itself.</p>
         </ReaderSectionShell>
       );
@@ -565,6 +568,7 @@ function ReaderSection({ section, level }: { section: Section; level: 1 | 2 }) {
               <li key={member.name} className="space-y-1">
                 <h3 className="font-display text-h3">{member.name}</h3>
                 <p className="text-sm font-semibold uppercase">{member.role}</p>
+                {member.image ? <ReaderImage image={member.image} /> : null}
                 {member.bio ? <ReaderMarkdown source={member.bio} headingBase={4} /> : null}
               </li>
             ))}
@@ -627,6 +631,7 @@ function ReaderSection({ section, level }: { section: Section; level: 1 | 2 }) {
       return (
         <ReaderSectionShell>
           <ReaderHeading level={level}>{section.heading}</ReaderHeading>
+          <ReaderImage image={section.profile} />
           <h3 className="font-display text-h3">{section.name}</h3>
           <ReaderMarkdown source={section.body} />
           <ul className="space-y-1">
@@ -636,9 +641,11 @@ function ReaderSection({ section, level }: { section: Section; level: 1 | 2 }) {
               </li>
             ))}
           </ul>
-          <ul className="space-y-2">
-            {section.posts.map((post) => (
-              <li key={post.caption}>{post.caption}</li>
+          <ul className="space-y-6">
+            {section.posts.map((post, index) => (
+              <li key={`${post.image.src}-${index}`}>
+                <ReaderImage image={post.image} caption={post.caption} />
+              </li>
             ))}
           </ul>
         </ReaderSectionShell>
@@ -686,14 +693,20 @@ function Eyebrow({ children }: { children: ReactNode }) {
 }
 
 /** A picture's description, or the picture itself when "Pictures" is on. */
-function ReaderImage({ image }: { image: ImageData }) {
+function ReaderImage({ image, caption = image.alt }: { image: ImageData; caption?: string }) {
   const pictures = useContext(PicturesContext);
+  const local = useContext(ReaderDataContext)?.assets[image.src];
   if (!pictures) return <p className="text-sm text-moss italic">{image.alt}</p>;
   return (
     <figure className="space-y-2">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={image.src} alt={image.alt} className="w-full rounded-card" loading="lazy" />
-      <figcaption className="text-sm text-moss italic">{image.alt}</figcaption>
+      <img
+        src={local?.startsWith('blob:') ? local : image.src}
+        alt={image.alt}
+        className="mx-auto max-h-[40rem] w-full rounded-card object-contain"
+        loading="lazy"
+      />
+      <figcaption className="text-sm text-moss italic">{caption}</figcaption>
     </figure>
   );
 }
@@ -708,6 +721,7 @@ function CollectionList({ kind }: { kind: string }) {
       <ul className="space-y-1">
         {shop.products.map((product) => (
           <li key={product.id}>
+            <ReaderImage image={product.image} />
             <strong>{product.name}</strong> · ${product.price}
             {product.short ? <span> — {product.short}</span> : null}
           </li>
@@ -720,6 +734,7 @@ function CollectionList({ kind }: { kind: string }) {
       <ul className="space-y-3">
         {voice.articles.map((article) => (
           <li key={article.id}>
+            <ReaderImage image={article.image} />
             <strong>{article.title}</strong>
             <span className="block text-sm text-moss">
               {article.date} · {article.read} min read
@@ -736,11 +751,14 @@ function CollectionList({ kind }: { kind: string }) {
         {shop.lookbooks.map((look) => (
           <li key={look.id}>
             <strong>{look.title}</strong>
+            <ReaderImage image={look.photo} caption={look.text} />
+            <ReaderImage image={look.photo2} />
           </li>
         ))}
       </ul>
     );
   }
+  if (kind === 'bagInside') return <ReaderImage image={shop.bagImage} />;
   return (
     <p className="text-sm text-moss">
       This part of the page (cart, checkout or account) is interactive and shows on the live page.

@@ -1,5 +1,11 @@
 # Architecture and decisions
 
+## D1/R2 storage on `dev`
+
+Published site settings, pages, shop data and articles are validated documents in D1. Public pages and the preview read them at request time. Decap sends edits to a same-origin adapter that enforces the editor session and checks document revisions before publishing. R2 stores new uploads. See [storage setup](D1-R2-STORAGE.md).
+
+The sections below describe the preceding Git-backed architecture and retain the original design rationale.
+
 Each decision lists the choice, the reason and the trade-off.
 
 ## Rendering
@@ -65,8 +71,8 @@ contain` exists for diagrams and logos.
   the editor to open that list item (located by Decap's `SortableListItem` labels); focusing a
   section's fields frames it in the preview. Desktop renders at 1280 px scaled to fit, Mobile at
   390 px. The toolbar switches between edit and reading modes; reading mode shows a simplified
-  article in the same preview pane and keeps the editor split in place. It preserves text and
-  links, turns image descriptions into text, and hides site navigation and media. Messages are
+  article in the same preview pane and keeps the editor split in place. It preserves text,
+  links, photos, alternative text and captions while hiding site navigation and interactive controls. Messages are
   typed in
   `src/lib/preview/protocol.ts` and accepted from the same origin only; `/cms-preview`
   is the one route whose CSP allows framing, and only by this origin (`frame-ancestors 'self'`,

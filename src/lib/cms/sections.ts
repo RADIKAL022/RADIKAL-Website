@@ -144,19 +144,16 @@ export const SECTION_BLOCKS: Readonly<Record<SectionType, CmsSectionType>> = {
       default: false,
       required: false,
     },
-    {
-      ...selectField(
-        'presentation',
-        'Hero layout',
-        [
-          { label: 'Page header (photo with the page title)', value: 'standard' },
-          { label: 'Home cover (large title, logo and button)', value: 'cover' },
-          { label: 'Compact page header', value: 'compact' },
-        ],
-        'standard',
-      ),
-      required: false,
-    },
+    selectField(
+      'presentation',
+      'Hero layout',
+      [
+        { label: 'Page header (photo with the page title)', value: 'standard' },
+        { label: 'Home cover (large title, logo and button)', value: 'cover' },
+        { label: 'Compact page header', value: 'compact' },
+      ],
+      'standard',
+    ),
     objectList(
       'crumbs',
       'Breadcrumb levels between "Home" and this page',

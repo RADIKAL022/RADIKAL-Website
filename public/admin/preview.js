@@ -133,7 +133,7 @@
     send() {
       const target = this.frame && this.frame.contentWindow;
       if (!target) return;
-      const data = this.props.entry.get('data');
+      const data = this.props.entry && this.props.entry.get('data');
       const page = data ? data.toJS() : {};
       target.postMessage(
         {

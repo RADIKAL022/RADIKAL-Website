@@ -13,13 +13,13 @@ npx wrangler d1 execute radikal-local --env local --local --file $seedFile
 Remove-Item -LiteralPath $seedFile
 ```
 
-The import validates all documents and skips records already present. Existing repository images remain available at their current URLs. New images use unique R2 keys and are served under `/images/cms/`. The Decap media picker currently loads at most 100 uploads and 32 MB per library request. Existing image URLs remain usable in image fields. Reference-aware deletion and a paginated media library are follow-up work.
+The import validates all documents and skips records already present. Existing repository images remain available at their current URLs. New images use unique R2 keys and are served under `/images/cms/`. The Decap picker searches a metadata catalog of bundled `public/images` files and R2 uploads; thumbnail and image-field URLs load directly, without transferring all media bytes as base64. Bundled images remain selectable if R2 is unavailable, while uploads still require the `MEDIA` binding. Image deletion remains disabled because uploads may already be in use.
 
 Run `npm run admin` for development or `npm run start` for a local Cloudflare Worker build. Both open `/admin` on port 3000 by default and enable the local editor session on loopback. You can use `http://localhost:3000/admin` or `http://127.0.0.1:3000/admin`. `npm run admin:start` runs the same Worker preview on port 8787 by default. Stop the running local server before switching commands or running migrations against the same database. The browser test runner creates and seeds a separate D1/R2 environment.
 
 ## Cloudflare staging
 
-The Wrangler `staging` environment targets `radikal-website-staging` and binds `DB` to `radikal-staging` (`950c9bce-b30a-4484-98ce-451426072045`). Nora reported that the database was created empty. The staging Worker can read and publish content after migration and import. Bundled images remain available. The uploaded-media library and image uploads require the separate `MEDIA` binding.
+The Wrangler `staging` environment targets `radikal-website-staging` and binds `DB` to `radikal-staging` (`950c9bce-b30a-4484-98ce-451426072045`). Nora reported that the database was created empty. The staging Worker can read and publish content after migration and import. The bundled-image picker works without R2; uploaded-image catalog entries and new uploads require the separate `MEDIA` binding.
 
 1. Use the RADIKAL Cloudflare account and the organization repository's `dev` branch. For a Git-connected build, target `radikal-website-staging` as a separate Worker and select `dev` as its deployment branch. Confirm the staging Worker URL. Use the staging URL for both the site and `/admin`.
 2. Set `NEXT_PUBLIC_SITE_URL` to that staging origin in the build and in the Worker. Leave `NEXT_PUBLIC_ADMIN_URL` unset for the same-origin admin. Set the Worker variable `GITHUB_REPO` to `RADIKAL022/RADIKAL-Website`.

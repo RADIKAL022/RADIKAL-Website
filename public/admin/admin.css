@@ -162,6 +162,39 @@ button[aria-label='Sync scrolling'] {
   background-color: var(--rk-cream) !important;
 }
 
+/* Decap gives its edit workspace an 800px minimum and the status bar a fixed single-row width.
+   Let the toolbar wrap and the form use the viewport width so narrow screens do not grow the
+   document or crop the edit controls. */
+[class*='-EditorContainer']:has(#preview-pane) {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+[class*='-EditorContainer']:has(#preview-pane) > [class*='-ToolbarContainer'] {
+  box-sizing: border-box !important;
+  display: flex !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  flex-wrap: wrap !important;
+  gap: 8px 12px;
+}
+
+[class*='-EditorContainer']:has(#preview-pane) > [class*='-ToolbarContainer'] > * {
+  box-sizing: border-box;
+  min-width: 0 !important;
+  max-width: 100%;
+}
+
+[class*='-EditorContainer']:has(#preview-pane) > [class*='-Editor'] {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
 [class*='-PreviewPaneContainer'][class*='-ControlPaneContainer'] {
   background-color: var(--rk-cream) !important;
 }
@@ -177,6 +210,61 @@ button[aria-label='Sync scrolling'] {
   box-sizing: border-box !important;
   background-color: var(--rk-cream) !important;
   padding: 0 !important;
+}
+
+/* Keep the editor and preview as an intentional two-column workspace. Decap's split pane owns
+   the widths; these rules only protect its children from forcing the page wider than the window. */
+.SplitPane:has(> #preview-pane),
+.SplitPane:has(> .Pane2 #preview-pane) {
+  max-width: 100% !important;
+  overflow: hidden;
+  background: var(--rk-cream) !important;
+}
+
+.SplitPane:has(#preview-pane) > .Pane1,
+.SplitPane:has(#preview-pane) > .Pane2 {
+  min-width: 0 !important;
+  overflow-x: hidden;
+}
+
+/* A clear, easy-to-grab divider that keeps Decap's existing split-pane drag target. */
+.SplitPane:has(#preview-pane) > .Resizer.vertical {
+  z-index: 2;
+  width: 12px !important;
+  margin-left: -6px;
+  border: 0 !important;
+  background: transparent !important;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.SplitPane:has(#preview-pane) > .Resizer.vertical::after {
+  position: absolute;
+  inset: 0 4px;
+  border-right: 1px solid var(--rk-line);
+  border-left: 1px solid var(--rk-line);
+  background: var(--rk-wash);
+  content: '';
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.SplitPane:has(#preview-pane) > .Resizer.vertical:hover::after,
+.SplitPane:has(#preview-pane) > .Resizer.vertical:active::after {
+  border-color: var(--rk-sage);
+  background: var(--rk-mint);
+}
+
+.SplitPane:has(#preview-pane) > .Resizer.vertical:focus-visible {
+  outline: 2px solid var(--rk-moss);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  [class*='-ControlPaneContainer']:not([class*='-PreviewPaneContainer']) {
+    padding: 18px 14px 36px !important;
+  }
 }
 
 [class*='-ControlContainer'] {
@@ -614,6 +702,42 @@ button[aria-label='Sync scrolling'] {
 
 [class*='-SortableListItem'] [class*='-NestedObjectLabel'] {
   font-size: 15px;
+}
+
+/* One surface per page section: keep nested repeatable fields open and unboxed, and make the
+   section row itself the clear heading. Expanded sections get a stronger edge and a soft header. */
+[class*='-SortableListItem']:not([class*='-SortableListItem'] *) [class*='-SortableListItem'] {
+  border: 0 !important;
+  background: transparent !important;
+}
+
+[class*='-SortableListItem']:not([class*='-SortableListItem'] *)
+  > [class*='-StyledListItemTopBar'] {
+  min-height: 48px;
+  padding: 10px 12px !important;
+  border-bottom-color: transparent !important;
+}
+
+[class*='-SortableListItem']:not([class*='-SortableListItem'] *)
+  > [class*='-StyledListItemTopBar']
+  [class*='-NestedObjectLabel'] {
+  color: var(--rk-forest) !important;
+  font-weight: 600 !important;
+}
+
+[class*='-SortableListItem']:not([class*='-SortableListItem'] *):has(
+    > [class*='-StyledListItemTopBar'] button[aria-label='Collapse']
+  ) {
+  border-color: var(--rk-sage) !important;
+  box-shadow: 0 2px 8px rgb(47 66 53 / 0.07);
+}
+
+[class*='-SortableListItem']:not([class*='-SortableListItem'] *):has(
+    > [class*='-StyledListItemTopBar'] button[aria-label='Collapse']
+  )
+  > [class*='-StyledListItemTopBar'] {
+  border-bottom-color: var(--rk-line) !important;
+  background: var(--rk-mint) !important;
 }
 
 /* The remove (×) button turns red on hover so it is not clicked by accident. */

@@ -39,7 +39,7 @@ export function PageDetails({
       aria-label="Page details"
       className="border-b border-moss/20 bg-cream px-6 py-4 text-body"
     >
-      <details open>
+      <details>
         <summary className="cursor-pointer text-[0.85rem] font-semibold text-moss">
           Page details (not shown on the page itself)
         </summary>

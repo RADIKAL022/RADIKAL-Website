@@ -30,6 +30,7 @@ export function buildCmsConfig({ siteUrl }: CmsConfigInput) {
     site_url: siteUrl,
     display_url: siteUrl,
     logo_url: '/images/radikal-logo.png',
+    media_library: { name: 'radikal' },
     media_folder: 'public/images/cms',
     public_folder: '/images/cms',
     slug: { encoding: 'ascii', clean_accents: true, sanitize_replacement: '-' },

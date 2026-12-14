@@ -50,6 +50,7 @@ RADIKAL's public informational website, rebuilt from Wix. Public pages read publ
 - Render Markdown as React elements; never render CMS input as raw HTML.
 - Keep OAuth state validation, fixed callback origin, GitHub write-permission checks, least-privilege headers, and secrets out of source/logs.
 - The CMS preview keeps draft images visible in both the full page and Reading mode. See `docs/CONTENT-GUIDE.md`.
+- Keep Page details collapsed by default while preserving the visible Page name, keyboard expansion, and metadata click-to-edit in both preview modes.
 - Do not hand-edit generated `public/admin/config.yml`; edit its builder instead. Preserve existing user changes in the worktree.
 - Donation buttons are links only; do not imply payment processing exists.
 

@@ -169,6 +169,30 @@ async function listMedia(request: Request): Promise<MediaRecord[]> {
   return body.files ?? [];
 }
 
+async function listMediaCatalog(request: Request) {
+  const bundled = await import('@/lib/storage/bundled-media.json');
+  let uploaded: MediaRecord[] = [];
+  try {
+    uploaded = await listMedia(request);
+  } catch (error) {
+    // Bundled public images remain selectable when optional R2 storage is not bound.
+    if (!(error instanceof ProxyResponseError) || error.response.status !== 503) throw error;
+  }
+  const files = [
+    // Absolute paths bypass Decap's media_folder basename conversion, preserving nested URLs.
+    ...bundled.default.map((path) => ({ path, url: path, size: 0 })),
+    ...uploaded,
+  ];
+  return files.map((file) => ({
+    id: file.path,
+    name: basename(file.path),
+    path: file.path,
+    url: file.url,
+    displayURL: file.url,
+    size: file.size,
+  }));
+}
+
 async function uploadMedia(request: Request, path: string, content: string): Promise<MediaRecord> {
   if (!/^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+\.(?:jpe?g|png|webp|gif|avif)$/i.test(path)) {
     throw new Error('Invalid image filename.');
@@ -196,6 +220,18 @@ async function uploadMedia(request: Request, path: string, content: string): Pro
   return (await response.json()) as MediaRecord;
 }
 
+function mediaDetails(media: MediaRecord) {
+  return {
+    id: media.path,
+    name: basename(media.path),
+    path: media.path,
+    size: media.size,
+    url: media.url,
+    displayURL: media.url,
+  };
+}
+
+/** Decap 3.18's persistMedia contract still requires the just-uploaded file as base64. */
 async function mediaWithBytes(request: Request, media: MediaRecord) {
   const key = media.path.replace(/^public\/images\/cms\//, '');
   if (!key || key.includes('/') || key === media.path)
@@ -209,14 +245,7 @@ async function mediaWithBytes(request: Request, media: MediaRecord) {
   for (let offset = 0; offset < bytes.length; offset += 0x8000) {
     binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
   }
-  return {
-    id: media.path,
-    name: basename(media.path),
-    path: media.path,
-    size: media.size,
-    content: btoa(binary),
-    encoding: 'base64',
-  };
+  return { ...mediaDetails(media), content: btoa(binary), encoding: 'base64' };
 }
 
 async function handleAction(request: Request, body: ProxyRequest): Promise<Response> {
@@ -327,6 +356,11 @@ async function handleAction(request: Request, body: ProxyRequest): Promise<Respo
         files: [{ file: { path: saved.path }, path: saved.path, revision: saved.revision }],
       });
     }
+    case 'getMediaCatalog': {
+      return Response.json(await listMediaCatalog(request), {
+        headers: { 'Cache-Control': 'no-store' },
+      });
+    }
     case 'getMedia': {
       const files = await listMedia(request);
       if (
@@ -344,15 +378,6 @@ async function handleAction(request: Request, body: ProxyRequest): Promise<Respo
       const content = [];
       for (const file of files) content.push(await mediaWithBytes(request, file));
       return Response.json(content, { headers: { 'Cache-Control': 'no-store' } });
-    }
-    case 'getMediaFile': {
-      if (typeof params.path !== 'string')
-        return Response.json({ error: 'Invalid image path.' }, { status: 400 });
-      const file = (await listMedia(request)).find((media) => media.path === params.path);
-      if (!file) return Response.json({ error: 'Image not found.' }, { status: 404 });
-      return Response.json(await mediaWithBytes(request, file), {
-        headers: { 'Cache-Control': 'no-store' },
-      });
     }
     case 'persistMedia': {
       const asset = params.asset as DecapAsset | undefined;

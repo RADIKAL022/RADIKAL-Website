@@ -24,6 +24,7 @@ body {
 .rk-preview {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   height: 100vh;
   background: var(--rk-cream);
 }
@@ -32,10 +33,11 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 12px 64px 12px 16px; /* room for Decap's own buttons on the right */
+  gap: 10px;
+  padding: 12px 64px 12px 18px; /* room for Decap's own buttons on the right */
   border-bottom: 1px solid var(--rk-line);
   background: #ffffff;
+  box-shadow: 0 2px 8px rgb(47 66 53 / 0.05);
 }
 
 .rk-devices {
@@ -65,6 +67,10 @@ body {
   box-shadow: 0 1px 3px rgb(47 66 53 / 0.16);
 }
 
+.rk-device:hover:not(.is-active) {
+  background: var(--rk-wash);
+}
+
 .rk-mode {
   min-height: 38px;
   padding: 7px 14px;
@@ -88,6 +94,14 @@ body {
   color: var(--rk-cream);
 }
 
+.rk-device,
+.rk-mode {
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    box-shadow 120ms ease;
+}
+
 .rk-device:focus-visible,
 .rk-mode:focus-visible {
   outline: 3px solid var(--rk-forest);
@@ -95,11 +109,11 @@ body {
 }
 
 .rk-hint {
-  flex: 1 1 160px;
+  flex: 1 1 180px;
   margin: 0;
   color: var(--rk-muted);
   font-size: 13px;
-  line-height: 1.4;
+  line-height: 1.45;
   text-align: right;
 }
 
@@ -107,6 +121,7 @@ body {
   position: relative;
   flex: 1;
   min-height: 0;
+  min-width: 0;
   overflow: hidden;
   background: var(--rk-cream);
 }
@@ -157,5 +172,27 @@ body {
   .rk-hint {
     flex-basis: 100%;
     text-align: left;
+  }
+}
+
+/* The editor pane can make this iframe narrow even on a desktop viewport. Let every toolbar
+   control wrap naturally while keeping a consistent, readable inset around the preview. */
+@media (max-width: 760px) {
+  .rk-bar {
+    gap: 7px;
+    padding-right: 56px;
+    padding-left: 12px;
+  }
+
+  .rk-hint {
+    flex-basis: 100%;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk-device,
+  .rk-mode {
+    transition: none;
   }
 }

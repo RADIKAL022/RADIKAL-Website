@@ -2,6 +2,8 @@
  * Writes public/admin/config.yml for Decap CMS using the configured public site origin. Runs
  * before `next dev` and `next build` (Node strips the TypeScript types natively; no extra tooling).
  */
+import './generate-media-manifest.ts';
+
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 

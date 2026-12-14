@@ -47,8 +47,9 @@ collaborator.
 
 1. Open the section that holds the picture. You see **Image** (a thumbnail with "Choose different
    image" and "Remove image") and **Image description (alt text)** right below.
-2. Click **Choose different image** → **Upload** → pick the file from your computer (JPG or PNG;
-   large photos are fine, the site resizes them) → **Choose selected**.
+2. Click **Choose different image**. Search the library or choose a thumbnail to use an image
+   already on the site, or upload a JPG, PNG, WebP, GIF or AVIF from your computer. Uploaded images
+   are stored and selected automatically; existing images are selected when you click them.
 3. Update the **Image description**: one short sentence saying what the photo shows, e.g.
    "Women seated in a circle during a training session". This is read aloud to blind visitors and
    helps Google. Never leave it as a file name like "IMG_2720.jpg".
@@ -67,6 +68,10 @@ design, menu and footer), and it changes as you type, before you publish.
   with their descriptions and captions. Galleries and other photo lists appear in reading order.
   Switch it off to return to the full layout and click-to-edit.
 - Clicking into a section's fields on the left frames that section on the page.
+- **Page details** (breadcrumb name, search title and description, search visibility and share
+  picture) start collapsed at the top of the preview to leave more room for the page. Open the
+  summary to review them; click any detail to jump to its field in the editor. The page name stays
+  visible in the form, and the search and sharing fields can be opened there when needed.
 - **Desktop / Mobile** (top of the preview): see the page on a computer screen or on a phone.
 - If a required field is empty, the page keeps showing the last complete version and a note at
   the bottom says what to fill in (e.g. "Section 1 → heading: must not be empty").

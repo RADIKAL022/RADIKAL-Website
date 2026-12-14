@@ -7,6 +7,7 @@
     <meta name="theme-color" content="#052812" />
     <title>RADIKAL · Content manager</title>
     <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="stylesheet" href="/admin/media-library.css" />
     <!-- Absolute path: the page is served at /admin (no trailing slash) via a rewrite. -->
     <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
     <link rel="stylesheet" href="/admin/admin.css" />
@@ -84,6 +85,8 @@
       integrity="sha384-Vu0vdYOBhK+2KywHCtNZ9sCqpzkwx358AT6pCSg8om/clLoDzpWYF41jrtEk/WMM"
       crossorigin="anonymous"
     ></script>
+    <!-- Register the RADIKAL media library before CMS.init reads config.yml. -->
+    <script src="/admin/media-library.js"></script>
     <script src="/admin/session.js"></script>
     <!-- Live page preview next to the editor (site colours and type). -->
     <script src="/admin/preview.js"></script>

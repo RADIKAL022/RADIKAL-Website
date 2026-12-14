@@ -412,6 +412,11 @@ test('Reading mode shows a simplified article inside the preview pane', async ({
   await expect(modeButton).toHaveAttribute('aria-pressed', 'true');
   await expect(formPane).toBeVisible();
   await expect(resizer).toBeVisible();
+  const editorOverflow = await page.evaluate(() => {
+    const root = document.documentElement;
+    return root.scrollWidth - root.clientWidth;
+  });
+  expect(editorOverflow).toBeLessThanOrEqual(0);
   const readerArticle = livePage.getByRole('article', { name: 'Our Voice' });
   await expect(readerArticle).toBeVisible();
   await expect(readerArticle.getByRole('heading', { level: 1 })).toHaveText('Our Voice');

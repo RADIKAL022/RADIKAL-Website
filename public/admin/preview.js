@@ -90,6 +90,14 @@
     return found;
   }
 
+  function sameAssets(left, right) {
+    const leftKeys = Object.keys(left || {});
+    const rightKeys = Object.keys(right || {});
+    return (
+      leftKeys.length === rightKeys.length && leftKeys.every((key) => left[key] === right[key])
+    );
+  }
+
   const LivePagePreview = createClass({
     getInitialState() {
       return { device: 'desktop', mode: 'editing', width: 0, height: 0 };
@@ -101,8 +109,10 @@
         const data = event.data;
         if (event.origin !== ORIGIN || !data || data.type !== 'radikal:preview-ready') return;
         if (this.frame && event.source === this.frame.contentWindow) {
-          this.send();
-          this.sendMode();
+          // A newly navigated preview iframe needs the draft even when Decap's data did not
+          // change since the previous document was mounted.
+          this.send(true);
+          this.sendMode(true);
         }
       };
       frameWindow.addEventListener('message', this.onMessage);
@@ -130,25 +140,45 @@
       }
     },
 
-    send() {
+    send(force) {
       const target = this.frame && this.frame.contentWindow;
       if (!target) return;
       const data = this.props.entry && this.props.entry.get('data');
+      const kind = previewOf(this.props).kind;
+      const unchangedData =
+        data === this.lastEntryData ||
+        (data &&
+          this.lastEntryData &&
+          typeof data.equals === 'function' &&
+          data.equals(this.lastEntryData));
       const page = data ? data.toJS() : {};
+      const assets = unsavedAssets(page, this.props.getAsset, {});
+      if (
+        !force &&
+        unchangedData &&
+        kind === this.lastKind &&
+        sameAssets(assets, this.lastAssets)
+      ) {
+        return;
+      }
+      this.lastEntryData = data;
+      this.lastKind = kind;
+      this.lastAssets = assets;
       target.postMessage(
         {
           type: 'radikal:preview-data',
-          kind: previewOf(this.props).kind,
+          kind,
           page,
-          assets: unsavedAssets(page, this.props.getAsset, {}),
+          assets,
         },
         ORIGIN,
       );
     },
 
-    sendMode() {
+    sendMode(force) {
       const target = this.frame && this.frame.contentWindow;
-      if (target) {
+      if (target && (force || this.lastSentMode !== this.state.mode)) {
+        this.lastSentMode = this.state.mode;
         target.postMessage({ type: 'radikal:preview-mode', mode: this.state.mode }, ORIGIN);
       }
     },

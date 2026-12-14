@@ -88,6 +88,7 @@ export function LivePreview({
   const rootRef = useRef<HTMLDivElement>(null);
   const pickedRef = useRef<Element | null>(null);
   const readingRef = useRef(false);
+  const lastDraftMessage = useRef<string | null>(null);
   const swappedImages = useRef(new WeakMap<HTMLImageElement, SwappedImage>());
 
   /** Moves the pick ring to `element` (or removes it), wherever the last selection went. */
@@ -102,6 +103,9 @@ export function LivePreview({
       if (event.origin !== window.location.origin || !isEditorMessage(event.data)) return;
       const message = event.data;
       if (message.type === 'radikal:preview-data') {
+        const signature = JSON.stringify([message.kind ?? 'page', message.page, message.assets]);
+        if (signature === lastDraftMessage.current) return;
+        lastDraftMessage.current = signature;
         const dataKind = message.kind ?? 'page';
         const result =
           dataKind === 'site'
@@ -123,7 +127,9 @@ export function LivePreview({
         return;
       }
       if (message.type === 'radikal:preview-mode') {
-        readingRef.current = message.mode === 'reading';
+        const reading = message.mode === 'reading';
+        if (readingRef.current === reading) return;
+        readingRef.current = reading;
         setMode(message.mode);
         // The page underneath changes completely: the old ring no longer points at anything.
         setSelected(null);

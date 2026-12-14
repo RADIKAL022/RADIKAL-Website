@@ -4,10 +4,24 @@ test('Terms page details stay accessible while collapsed and in Reading mode', a
   // The admin editor is designed for desktop split panes and is excluded from the mobile suite.
   test.skip((page.viewportSize()?.width ?? 0) < 600, 'Admin editor regression runs on desktop');
 
+  let previewLoads = 0;
+  page.on('framenavigated', (frame) => {
+    try {
+      if (new URL(frame.url()).pathname === '/cms-preview') {
+        previewLoads += 1;
+      }
+    } catch {
+      // Ignore initial about:blank navigations.
+    }
+  });
+
   await page.goto('/admin#/collections/legal/entries/terms');
   await expect(page.getByLabel('Page name', { exact: true })).toHaveValue('Terms of Use', {
     timeout: 30_000,
   });
+  await expect.poll(() => previewLoads).toBeGreaterThan(0);
+  await page.waitForTimeout(500);
+  const initialPreviewLoads = previewLoads;
 
   const preview = page.frameLocator('#preview-pane');
   const live = preview.frameLocator('iframe.rk-frame');
@@ -27,6 +41,7 @@ test('Terms page details stay accessible while collapsed and in Reading mode', a
   await live.getByRole('button', { name: 'Title in search results' }).click();
   await expect(searchTitle).toBeVisible();
   await expect(searchTitle).toBeFocused();
+  await searchTitle.fill('Terms of Use preview regression');
 
   await preview.getByRole('button', { name: 'Reading mode' }).click();
   await expect(preview.getByRole('button', { name: 'Reading mode' })).toHaveAttribute(
@@ -36,4 +51,5 @@ test('Terms page details stay accessible while collapsed and in Reading mode', a
   await expect(live.getByRole('article', { name: 'Terms of Use' })).toBeVisible();
   await expect(details).toBeAttached();
   await expect(summary).toBeVisible();
+  expect(previewLoads).toBe(initialPreviewLoads);
 });

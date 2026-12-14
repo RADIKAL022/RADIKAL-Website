@@ -22,6 +22,10 @@ export default async function nextConfig(): Promise<NextConfig> {
     experimental: {
       // Inline the (small) stylesheet so it does not block the first paint.
       inlineCss: true,
+      // Next 16.4 Turbopack can repeatedly reload App Router iframes after an API route is
+      // compiled before the browser reconnects to HMR. Keep the persistent dev cache off until
+      // that upstream restart-loop regression is fixed; production builds are unaffected.
+      turbopackFileSystemCacheForDev: false,
     },
     images: {
       formats: ['image/avif', 'image/webp'],

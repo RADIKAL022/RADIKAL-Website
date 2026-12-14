@@ -50,6 +50,22 @@ test('image library selects a bundled hero image and publishes its exact path', 
 
     const modal = page.getByRole('dialog', { name: 'Choose an image' });
     await expect(modal).toBeVisible({ timeout: 10_000 });
+    const firstCard = modal.locator('.rk-media-card').first();
+    const firstThumbnail = firstCard.locator('img');
+    await expect(firstCard).toBeVisible();
+    await expect
+      .poll(() => firstCard.evaluate((card) => card.getBoundingClientRect().height))
+      .toBeGreaterThan(180);
+    await expect
+      .poll(() => firstThumbnail.evaluate((image) => image.getBoundingClientRect().height))
+      .toBeGreaterThan(100);
+    await expect
+      .poll(() =>
+        firstThumbnail.evaluate((image) =>
+          image instanceof HTMLImageElement ? image.naturalHeight : 0,
+        ),
+      )
+      .toBeGreaterThan(0);
     const uploadResponse = page.waitForResponse(
       (response) =>
         response.url().endsWith('/api/cms/media') && response.request().method() === 'POST',

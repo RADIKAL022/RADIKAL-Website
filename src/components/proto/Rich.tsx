@@ -54,9 +54,30 @@ export function Rich({
         const List = block.ordered ? 'ol' : 'ul';
         return (
           <List key={index} className={listClass}>
-            {block.items.map((item, i) => (
-              <li key={i}>{inline(item)}</li>
-            ))}
+            {block.items.map((item, i) => {
+              const meta = block.itemBlocks?.[i];
+              const content = inline(item);
+              if (meta?.kind === 'heading') {
+                const Tag = meta.level <= 2 ? headingTag : 'h4';
+                return (
+                  <li key={i}>
+                    <Tag className={meta.level <= 2 ? headingClass || undefined : undefined}>
+                      {content}
+                    </Tag>
+                  </li>
+                );
+              }
+              if (meta?.kind === 'quote') {
+                return (
+                  <li key={i}>
+                    <blockquote>
+                      <p>{content}</p>
+                    </blockquote>
+                  </li>
+                );
+              }
+              return <li key={i}>{content}</li>;
+            })}
           </List>
         );
       })}

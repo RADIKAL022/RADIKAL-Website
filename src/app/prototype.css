@@ -4650,6 +4650,13 @@ ol.initiative-list {
   font: 400 clamp(18px, 1.6vw, 22px)/1.45 var(--font-display);
   padding: 4px 0;
 }
+li > .sub-title,
+li > h4 {
+  margin: 0;
+}
+li > blockquote {
+  margin: 0.25em 0;
+}
 .stories {
   display: grid;
   gap: 0;

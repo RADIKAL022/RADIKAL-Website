@@ -12,11 +12,13 @@ export type InlineNode =
   | { kind: 'link'; href: string; children: InlineNode[] }
   | { kind: 'break' };
 
+export type ListItemBlock = { kind: 'heading'; level: number } | { kind: 'quote' } | null;
+
 export type BlockNode =
   | { kind: 'paragraph'; children: InlineNode[] }
   | { kind: 'heading'; level: number; children: InlineNode[] }
   | { kind: 'quote'; children: InlineNode[] }
-  | { kind: 'list'; ordered: boolean; items: InlineNode[][] };
+  | { kind: 'list'; ordered: boolean; items: InlineNode[][]; itemBlocks?: ListItemBlock[] };
 
 const SAFE_HREF = /^(\/(?!\/)|https?:\/\/|mailto:|tel:|#)/i;
 const BULLET = /^\s*[-*+]\s+/;
@@ -53,15 +55,25 @@ export function parseMarkdown(source: string): BlockNode[] {
   };
   const flushList = () => {
     if (list) {
+      const itemBlocks: ListItemBlock[] = [];
+      const items = list.items.map((item) => {
+        const heading = HEADING.exec(item);
+        if (heading) {
+          itemBlocks.push({ kind: 'heading', level: (heading[1] ?? '').length });
+          return parseInline(heading[2] ?? '');
+        }
+        if (QUOTE.test(item)) {
+          itemBlocks.push({ kind: 'quote' });
+          return parseInline(item.replace(QUOTE, ''));
+        }
+        itemBlocks.push(null);
+        return parseInline(item);
+      });
       blocks.push({
         kind: 'list',
         ordered: list.ordered,
-        items: list.items.map((item) => {
-          const heading = HEADING.exec(item);
-          return heading
-            ? [{ kind: 'strong', children: parseInline(heading[2] ?? '') }]
-            : parseInline(item);
-        }),
+        items,
+        ...(itemBlocks.some(Boolean) ? { itemBlocks } : {}),
       });
       list = null;
     }

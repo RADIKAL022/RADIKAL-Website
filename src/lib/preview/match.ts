@@ -52,6 +52,7 @@ export function plainText(markdown: string): string {
   return normalise(
     markdown
       .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/^ {0,3}(?:[-*+]|\d+[.)])\s+(?:#{1,6}|>)\s+/gm, '')
       .replace(/^ {0,3}(#{1,6}|>|[-*+]|\d+[.)])\s+/gm, '')
       .replace(/(\*\*|__|\*|_)/g, ''),
   );
@@ -77,12 +78,17 @@ export function findTextField(section: unknown, clickedText: string): FieldTarge
     .map((leaf) => ({ leaf, plain: plainText(leaf.value) }))
     .filter(({ plain }) => plain.length > 0);
 
+  const clickedCompact = clicked.replace(/\s+/g, '');
   const exact = candidates.find(({ plain }) => plain === clicked);
   const mostOf = candidates
     .filter(({ plain }) => clicked.includes(plain) && plain.length >= clicked.length * 0.6)
     .sort((a, b) => b.plain.length - a.plain.length)[0];
   const containing = candidates
-    .filter(({ plain }) => clicked.length >= 3 && plain.includes(clicked))
+    .filter(
+      ({ plain }) =>
+        (clicked.length >= 3 && plain.includes(clicked)) ||
+        (clickedCompact.length >= 4 && plain.replace(/\s+/g, '').includes(clickedCompact)),
+    )
     .sort((a, b) => a.plain.length - b.plain.length)[0];
   const hit = exact ?? mostOf ?? containing;
   return hit ? { kind: 'text', value: hit.leaf.value, plain: hit.plain } : null;

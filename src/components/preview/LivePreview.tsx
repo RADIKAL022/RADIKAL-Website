@@ -147,7 +147,14 @@ export function LivePreview({
       const plain = message.field ? plainText(message.field.value) : '';
       const target = plain.length >= 2 ? pickTextElement(sectionEl, plain) : null;
       showPicked(target);
-      (target ?? sectionEl).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const focusEl = target ?? sectionEl;
+      const rect = focusEl.getBoundingClientRect();
+      const inView = target
+        ? rect.top >= 80 && rect.bottom <= window.innerHeight - 20
+        : rect.bottom > 120 && rect.top < window.innerHeight - 80;
+      if (!inView) {
+        focusEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     };
     window.addEventListener('message', onMessage);
     const ready: PreviewReadyMessage = { type: 'radikal:preview-ready' };

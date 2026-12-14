@@ -25,7 +25,7 @@ export function Heading({ level, size, id, children, className = '' }: HeadingPr
   const Tag = TAGS[level];
   const visual = size ?? TAGS[level];
   return (
-    <Tag id={id} className={`${SIZES[visual]} ${className}`}>
+    <Tag id={id} className={`${SIZES[visual]} text-current ${className}`}>
       {children}
     </Tag>
   );

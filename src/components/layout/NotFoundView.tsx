@@ -8,13 +8,13 @@ import type { Site } from '@/types/content';
 export function NotFoundView({ site }: { site: Site }) {
   const { notFound } = site;
   return (
-    <Section tone="moss" spacing="large" labelledBy="not-found-heading">
+    <Section tone="tan" spacing="large" labelledBy="not-found-heading">
       <Container className="flex flex-col items-start gap-6">
         <Heading level={1} id="not-found-heading">
           {notFound.heading}
         </Heading>
         <p className="max-w-prose text-lead">{notFound.body}</p>
-        <Button link={notFound.button} tone="moss" />
+        <Button link={notFound.button} tone="tan" />
       </Container>
     </Section>
   );

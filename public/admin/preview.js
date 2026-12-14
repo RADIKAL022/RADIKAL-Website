@@ -482,7 +482,12 @@
     }
     await reveal(control);
     const box = control.closest('[class*="-ControlContainer"]') || control;
-    if (field.kind === 'text') /** @type {HTMLElement} */ (control).focus({ preventScroll: true });
+    if (field.kind === 'text') {
+      lastFocusedKey = index + ':' + (field.value || '');
+      suppressFocusEcho = true;
+      /** @type {HTMLElement} */ (control).focus({ preventScroll: true });
+      suppressFocusEcho = false;
+    }
     await release(box, 'center');
     flash(box);
   }
@@ -561,8 +566,9 @@
   }
 
   let lastFocusedKey = '';
+  let suppressFocusEcho = false;
   document.addEventListener('focusin', (event) => {
-    if (!activePreview) return;
+    if (!activePreview || suppressFocusEcho) return;
     const index = sectionItems().items.findIndex((item) =>
       item.contains(/** @type {Node} */ (event.target)),
     );

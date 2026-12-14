@@ -68,11 +68,27 @@ main,
 footer {
   overflow-x: clip;
 }
-img,
-svg,
-video {
-  display: block;
-  max-width: 100%;
+
+/* On wide screens the whole site (the body) is a centred panel on a darker backdrop (the html
+   element), so it reads as a card floating above the background instead of stretching edge to edge. */
+@media (min-width: 1360px) {
+  html {
+    background: #2b3d30;
+    scroll-padding-top: calc(var(--header-h) + 52px);
+  }
+  body {
+    max-width: 1280px;
+    margin: 28px auto;
+    border-radius: 18px;
+    overflow-x: clip;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.06),
+      0 30px 80px -20px rgba(0, 0, 0, 0.6),
+      0 12px 30px -12px rgba(0, 0, 0, 0.45);
+  }
+  .site-header {
+    border-radius: 18px 18px 0 0;
+  }
 }
 img {
   height: auto;

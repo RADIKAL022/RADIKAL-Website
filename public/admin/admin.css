@@ -14,6 +14,11 @@
   --rk-wash: #eef0e1;
   --rk-line: #d5dfd2;
   --rk-muted: #5b7261;
+  --rk-accent: #2563eb;
+  --rk-accent-soft: rgba(37, 99, 235, 0.12);
+  --rk-error: #d92d20;
+  --rk-error-dark: #b42318;
+  --rk-error-bg: #fef3f2;
   --rk-font-sans: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
@@ -130,20 +135,20 @@ body:has(#nc-root) {
   0%,
   100% {
     background-color: transparent;
-    box-shadow: 0 0 0 0 rgb(233 185 73 / 0);
+    box-shadow: 0 0 0 0 rgb(37 99 235 / 0);
   }
   15%,
   55% {
-    background-color: rgb(255 246 223);
+    background-color: rgb(239 246 255);
     box-shadow:
-      0 0 0 4px rgb(233 185 73),
-      0 0 22px 6px rgb(233 185 73 / 0.45);
+      0 0 0 4px rgb(37 99 235),
+      0 0 22px 6px rgb(37 99 235 / 0.35);
   }
   35% {
-    background-color: rgb(255 250 238);
+    background-color: rgb(245 249 255);
     box-shadow:
-      0 0 0 3px rgb(233 185 73 / 0.6),
-      0 0 10px 2px rgb(233 185 73 / 0.25);
+      0 0 0 3px rgb(37 99 235 / 0.6),
+      0 0 10px 2px rgb(37 99 235 / 0.2);
   }
 }
 
@@ -283,7 +288,7 @@ button[aria-label='Sync scrolling'] {
 }
 
 [class*='-ControlContainer']:focus-within > [class*='-ControlTopbar'] [class*='-FieldLabel'] {
-  color: var(--rk-moss) !important;
+  color: var(--rk-accent) !important;
 }
 
 [class*='-ControlHint'] {
@@ -319,8 +324,8 @@ button[aria-label='Sync scrolling'] {
 [class*='-ControlPaneContainer'] input[type='text']:not([class*='-container'] input):focus,
 [class*='-ControlPaneContainer'] textarea:focus,
 [class*='-ControlContainer'] > [class*='-ControlTopbar'] + div:focus-within {
-  border-color: var(--rk-moss) !important;
-  box-shadow: 0 0 0 3px var(--rk-mint) !important;
+  border-color: var(--rk-accent) !important;
+  box-shadow: 0 0 0 3px var(--rk-accent-soft) !important;
 }
 
 /* Group headers and section rows use the flat, white card treatment from radikal-site/admin. */
@@ -359,6 +364,40 @@ button[aria-label='Sync scrolling'] {
 
 [class*='-SortableListItem'] {
   margin-bottom: 12px !important;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+[class*='-ControlPaneContainer'] [class*='-SortableListItem']:hover {
+  border-color: var(--rk-accent) !important;
+}
+
+[class*='-ControlPaneContainer'] [class*='-SortableListItem']:focus-within {
+  border-color: var(--rk-accent) !important;
+  box-shadow: 0 0 0 2px var(--rk-accent-soft) !important;
+}
+
+/* Validation errors mirrored from the live preview ("Not shown yet. Please complete these fields:"). */
+[class*='-ControlContainer'][data-rk-invalid='true']
+  > [class*='-ControlTopbar']
+  [class*='-FieldLabel'] {
+  color: var(--rk-error-dark) !important;
+}
+
+[class*='-ControlContainer'][data-rk-invalid='true']
+  input[type='text']:not([class*='-container'] input),
+[class*='-ControlContainer'][data-rk-invalid='true'] textarea,
+[class*='-ControlContainer'][data-rk-invalid='true'] [class*='-control'],
+[class*='-ControlContainer'][data-rk-invalid='true'] .cms-editor-visual,
+[class*='-ControlContainer'][data-rk-invalid='true'] .cms-editor-raw {
+  border-color: var(--rk-error) !important;
+  background-color: var(--rk-error-bg) !important;
+  box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.14) !important;
+}
+
+[class*='-SortableListItem'][data-rk-has-invalid='true'] {
+  border-left: 3px solid var(--rk-error) !important;
 }
 
 /* Dropdowns (react-select): one rounded box, the brand colour for the highlighted choice. */
@@ -388,12 +427,12 @@ button[aria-label='Sync scrolling'] {
 
 /* The keyboard-focused option keeps react-select's own highlight (it has no stable marker). */
 [class*='-ControlPaneContainer'] [class*='-option']:hover {
-  background-color: var(--rk-wash) !important;
+  background-color: rgba(37, 99, 235, 0.08) !important;
 }
 
 [class*='-ControlPaneContainer'] [class*='-option'][aria-selected='true'] {
-  background-color: var(--rk-mint) !important;
-  color: var(--rk-forest) !important;
+  background-color: var(--rk-accent-soft) !important;
+  color: #1e40af !important;
   font-weight: 600;
 }
 

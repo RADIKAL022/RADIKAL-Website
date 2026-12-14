@@ -56,7 +56,12 @@ export function parseMarkdown(source: string): BlockNode[] {
       blocks.push({
         kind: 'list',
         ordered: list.ordered,
-        items: list.items.map((item) => parseInline(item)),
+        items: list.items.map((item) => {
+          const heading = HEADING.exec(item);
+          return heading
+            ? [{ kind: 'strong', children: parseInline(heading[2] ?? '') }]
+            : parseInline(item);
+        }),
       });
       list = null;
     }

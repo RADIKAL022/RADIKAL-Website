@@ -107,7 +107,13 @@
       const frameWindow = this.root.ownerDocument.defaultView;
       this.onMessage = (/** @type {MessageEvent} */ event) => {
         const data = event.data;
-        if (event.origin !== ORIGIN || !data || data.type !== 'radikal:preview-ready') return;
+        if (event.origin !== ORIGIN || !data) return;
+        if (data.type === 'radikal:preview-issues' && Array.isArray(data.issues)) {
+          latestIssues = data.issues;
+          highlightIssues(latestIssues);
+          return;
+        }
+        if (data.type !== 'radikal:preview-ready') return;
         if (this.frame && event.source === this.frame.contentWindow) {
           // A newly navigated preview iframe needs the draft even when Decap's data did not
           // change since the previous document was mounted.
@@ -396,11 +402,11 @@
     );
     if (exact) return exact;
     // Rich-text (Markdown) fields show formatted text: compare the visible words.
-    const words = normalise(field.plain).slice(0, 60);
+    const words = normalise(field.plain).slice(0, 60).replace(/\s+/g, '');
     if (!words) return null;
     return (
       Array.from(item.querySelectorAll('[contenteditable="true"]')).find((editor) =>
-        normalise(editor.textContent).includes(words),
+        normalise(editor.textContent).replace(/\s+/g, '').includes(words),
       ) || null
     );
   }
@@ -538,6 +544,73 @@
     await release(found.box, 'center');
     flash(found.box);
   }
+
+  /** Validation issues from the preview, mirrored onto matching form fields. */
+  let latestIssues = [];
+
+  function topLevelListItems(container) {
+    return Array.from(container.querySelectorAll('[class*="-SortableListItem"]')).filter((item) => {
+      const outer =
+        item.parentElement && item.parentElement.closest('[class*="-SortableListItem"]');
+      return !outer || !container.contains(outer);
+    });
+  }
+
+  function findFieldContainer(scope, key) {
+    const controls = Array.from(scope.querySelectorAll('[class*="-ControlContainer"]'));
+    return (
+      controls.find((ctrl) => {
+        const label = ctrl.querySelector(
+          ':scope > [class*="-ControlTopbar"] label, :scope > label',
+        );
+        const forId = label && label.getAttribute('for');
+        if (forId && forId.startsWith(key + '-field-')) return true;
+        const prefix =
+          (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(key) : key) + '-field-';
+        return Boolean(ctrl.querySelector('[id^="' + prefix + '"]'));
+      }) || null
+    );
+  }
+
+  function highlightIssues(issues) {
+    const pane = document.querySelector('[class*="-ControlPaneContainer"]');
+    if (!pane) return;
+    pane
+      .querySelectorAll('[data-rk-invalid]')
+      .forEach((el) => el.removeAttribute('data-rk-invalid'));
+    pane
+      .querySelectorAll('[data-rk-has-invalid]')
+      .forEach((el) => el.removeAttribute('data-rk-has-invalid'));
+    for (const issue of issues) {
+      const path = Array.isArray(issue.path) ? issue.path : [];
+      if (!path.length) continue;
+      let scope = pane;
+      let matched = null;
+      for (let i = 0; i < path.length; i += 1) {
+        const seg = String(path[i]);
+        if (/^\d+$/.test(seg)) {
+          const item = topLevelListItems(scope)[Number(seg)];
+          if (!item) break;
+          item.setAttribute('data-rk-has-invalid', 'true');
+          scope = item;
+          matched = item;
+        } else {
+          const fieldCtrl = findFieldContainer(scope, seg);
+          if (!fieldCtrl) break;
+          scope = fieldCtrl;
+          matched = fieldCtrl;
+        }
+      }
+      if (matched) matched.setAttribute('data-rk-invalid', 'true');
+    }
+  }
+
+  let issueRaf = 0;
+  new MutationObserver(() => {
+    if (!latestIssues.length) return;
+    if (issueRaf) cancelAnimationFrame(issueRaf);
+    issueRaf = requestAnimationFrame(() => highlightIssues(latestIssues));
+  }).observe(document.body, { childList: true, subtree: true });
 
   window.addEventListener('message', (event) => {
     const data = event.data;

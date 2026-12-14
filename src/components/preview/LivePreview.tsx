@@ -55,7 +55,7 @@ interface LivePreviewProps {
 }
 
 /** Elements an editor can point at; hover and section outlines are in `globals.css`. */
-const PICKABLE = 'h1,h2,h3,h4,h5,p,li,blockquote,img,a,button,figcaption,span';
+const PICKABLE = 'h1,h2,h3,h4,h5,p,ul,ol,blockquote,img,a,button,figcaption,span';
 
 /**
  * The CMS live preview: renders the entry being edited with the real section components (inside
@@ -121,8 +121,22 @@ export function LivePreview({
           if (dataKind === 'page') setPage(result.data as Page);
           else setDraft((previous) => ({ ...previous, [dataKind]: result.data }));
           setIssues([]);
+          window.parent.postMessage(
+            { type: 'radikal:preview-issues', issues: [] },
+            window.location.origin,
+          );
         } else {
           setIssues(describeIssues(result.error.issues).map(readablePath).map(readableMessage));
+          window.parent.postMessage(
+            {
+              type: 'radikal:preview-issues',
+              issues: result.error.issues.map((issue) => ({
+                path: issue.path.map(String),
+                message: issue.message,
+              })),
+            },
+            window.location.origin,
+          );
         }
         return;
       }
@@ -278,7 +292,7 @@ export function LivePreview({
                 onClickCapture={(event) => {
                   pick(event, section, index);
                 }}
-                className={`reader__section ${selected === index ? 'outline-4 -outline-offset-4 outline-gold' : ''}`}
+                className={`reader__section ${selected === index ? 'outline-4 -outline-offset-4 outline-preview' : ''}`}
               >
                 {rendered}
               </div>
@@ -304,7 +318,7 @@ export function LivePreview({
                 onClickCapture={(event) => {
                   pick(event, section, index);
                 }}
-                className={`group/edit cms-section-editing relative ${selected === index ? 'outline-4 -outline-offset-4 outline-gold' : ''}`}
+                className={`group/edit cms-section-editing relative ${selected === index ? 'outline-4 -outline-offset-4 outline-preview' : ''}`}
               >
                 {rendered}
                 <button
@@ -313,7 +327,7 @@ export function LivePreview({
                   onClick={() => {
                     send({ type: 'radikal:edit-section', index });
                   }}
-                  className={`absolute top-6 left-6 z-20 rounded-control bg-moss px-5 py-3 text-h3 text-cream shadow-lg transition-opacity group-hover/edit:opacity-100 focus-visible:opacity-100 ${selected === index ? 'opacity-100' : 'opacity-0'}`}
+                  className={`absolute top-6 left-6 z-20 rounded-control bg-moss px-5 py-3 text-h3 text-white shadow-lg transition-opacity group-hover/edit:opacity-100 focus-visible:opacity-100 ${selected === index ? 'opacity-100' : 'opacity-0'}`}
                 >
                   ✎ Edit section · {sectionLabel(section.type)}
                 </button>

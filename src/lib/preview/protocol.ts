@@ -57,6 +57,17 @@ export interface EditPageFieldMessage {
   field: 'title' | 'seo.title' | 'seo.description' | 'seo.image' | 'seo.noindex';
 }
 
+export interface PreviewIssue {
+  path: string[];
+  message: string;
+}
+
+/** Preview → editor: validation issues on the current draft so the editor can highlight them. */
+export interface PreviewIssuesMessage {
+  type: 'radikal:preview-issues';
+  issues: PreviewIssue[];
+}
+
 export type EditorToPreview = PreviewDataMessage | PreviewFocusMessage | PreviewModeMessage;
 
 /** Narrowing for messages the preview accepts. */

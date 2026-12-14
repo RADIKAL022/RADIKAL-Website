@@ -13,7 +13,8 @@
   --color-sage: #9db39f; /* light green bands */
   --color-mint: #eef0e1; /* soft green panels */
   --color-tan: #e1e8da; /* warm sage background */
-  --color-gold: #e9b949; /* accent: admin glow, CMS preview hover/pick outlines */
+  --color-gold: #e9b949; /* accent: admin glow */
+  --color-preview: #2563eb; /* CMS preview hover/pick outlines */
   --color-cream: #fcf8ec; /* new-look paper background */
   --color-white: #ffffff;
   --color-black: #000000;
@@ -72,15 +73,15 @@ body:has([data-preview-mode]) [data-reveal] {
 
 /* Keep edit mode visibly distinct even when the pointer is not over a section. */
 .cms-section-editing:not(.outline-4) {
-  outline: 4px dashed var(--color-gold);
+  outline: 4px dashed var(--color-preview);
   outline-offset: -4px;
 }
 
 [data-preview-section]
-  :is(h1, h2, h3, h4, h5, p, li, blockquote, a, button, figcaption):hover:not(
-    :has(:is(h1, h2, h3, h4, h5, p, li, blockquote, img, a, button, figcaption):hover)
+  :is(h1, h2, h3, h4, h5, p, ul, ol, blockquote, a, button, figcaption):hover:not(
+    :has(:is(h1, h2, h3, h4, h5, p, ul, ol, blockquote, img, a, button, figcaption):hover)
   ) {
-  outline: 6px dashed var(--color-gold);
+  outline: 6px dashed var(--color-preview);
   outline-offset: 8px;
 }
 
@@ -89,12 +90,12 @@ body:has([data-preview-mode]) [data-reveal] {
  * their frames clip anything outside.
  */
 [data-preview-section] img:hover {
-  outline: 6px dashed var(--color-gold);
+  outline: 6px dashed var(--color-preview);
   outline-offset: -6px;
 }
 
 [data-preview-picked] {
-  outline: 6px solid var(--color-gold);
+  outline: 6px solid var(--color-preview);
   outline-offset: 8px;
 }
 

@@ -5210,3 +5210,122 @@ body[data-cms-preview] .cookie:not(.cookie--in-flow) {
 .prose[style*='text-align:center'] p {
   margin-inline: auto;
 }
+
+/* ---------- Look polish (frame companions) ---------- */
+
+/* 1. Scroll progress: a thin sage line along the inside of the top frame that fills as you scroll.
+   Pure CSS (scroll-driven animation); browsers without support simply do not show it. */
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 640px) and (prefers-reduced-motion: no-preference) {
+    body::after {
+      content: '';
+      position: fixed;
+      top: var(--frame, 12px);
+      left: calc(var(--frame, 12px) + 18px);
+      right: calc(var(--frame, 12px) + 18px);
+      height: 3px;
+      border-radius: 0 0 3px 3px;
+      background: var(--sage);
+      transform-origin: left;
+      transform: scaleX(0);
+      pointer-events: none;
+      z-index: 201;
+      animation: rk-progress linear both;
+      animation-timeline: scroll(root);
+    }
+    @keyframes rk-progress {
+      to {
+        transform: scaleX(1);
+      }
+    }
+  }
+}
+
+/* 2. Soft section corners: each section's top corners are rounded and tuck over the one above,
+   so the page reads as stacked cards. */
+@media (min-width: 640px) {
+  main > section.section:not(.section--joined),
+  main > section.quicklinks {
+    border-radius: 28px 28px 0 0;
+    margin-top: -28px;
+    padding-top: calc(var(--section) + 28px);
+  }
+  main > header + section.section:not(.section--joined) {
+    margin-top: 0;
+    border-radius: 0;
+    padding-top: var(--section);
+  }
+}
+
+/* 3. Photos share the frame's rounded corners. */
+.spread__photo img,
+.fellow__photo img,
+.identity__photo img,
+.production__photos img,
+.photo-band img,
+.ig-tile img {
+  border-radius: 18px;
+}
+.ig-tile {
+  border-radius: 18px;
+  overflow: hidden;
+}
+.spread__photo,
+.fellow__photo,
+.identity__photo {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+/* 4. Narrower reading columns: long text stays at a comfortable measure on wide screens. */
+.prose {
+  max-width: 720px;
+}
+.wmu__body p,
+.intro__body p,
+.fellow > div > p,
+.spread__text p,
+.spread > div:first-child > p,
+.production__text p,
+.its-about,
+.prose p {
+  max-width: 66ch;
+}
+
+/* 5. Gentler entrance: a shorter, softer rise. */
+:root {
+  --rv-dist: 32px;
+  --rv-dur: 800ms;
+}
+
+main > section.section:not([class*='--']) {
+  background: var(--ivory);
+}
+
+/* 6. Colour rhythm: every other plain cream section gets a faint sage tint, so a long page has breaks. */
+main > section.section:not([class*='--']):nth-of-type(even) {
+  background: color-mix(in srgb, var(--sage) 14%, var(--ivory));
+}
+
+/* 7. Hover polish: buttons and cards lift a little. */
+@media (hover: hover) {
+  .btn,
+  .plan,
+  .ig-tile {
+    transition:
+      background 0.35s var(--ease-quart),
+      color 0.35s var(--ease-quart),
+      border-color 0.35s,
+      transform 0.3s var(--ease-quart),
+      box-shadow 0.3s var(--ease-quart);
+  }
+  .btn:hover,
+  .plan:hover,
+  .ig-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -16px rgba(47, 69, 53, 0.55);
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+}

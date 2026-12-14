@@ -69,25 +69,40 @@ footer {
   overflow-x: clip;
 }
 
-/* On wide screens the whole site (the body) is a centred panel on a darker backdrop (the html
-   element), so it reads as a card floating above the background instead of stretching edge to edge. */
-@media (min-width: 1360px) {
-  html {
-    background: #2b3d30;
-    scroll-padding-top: calc(var(--header-h) + 52px);
-  }
-  body {
-    max-width: 1280px;
-    margin: 28px auto;
+/* A thin forest-green frame around the window (a fixed ring with rounded inner corners) makes the
+   site feel contained, with only a small gap. It never blocks clicks and stays put while scrolling. */
+@media (min-width: 640px) {
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 12px;
     border-radius: 18px;
-    overflow-x: clip;
-    box-shadow:
-      0 0 0 1px rgba(255, 255, 255, 0.06),
-      0 30px 80px -20px rgba(0, 0, 0, 0.6),
-      0 12px 30px -12px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 0 0 100vmax #2f4535;
+    pointer-events: none;
+    z-index: 200;
+  }
+  html {
+    scroll-padding-top: calc(var(--header-h) + 36px);
+  }
+  /* Keep the content inside the frame: the header starts below it and the page ends above it. */
+  body {
+    --frame: 12px;
+    padding-block: var(--frame);
   }
   .site-header {
-    border-radius: 18px 18px 0 0;
+    top: var(--frame);
+  }
+  body .cookie {
+    left: calc(var(--frame) + 12px);
+    bottom: calc(var(--frame) + 12px);
+  }
+}
+@media (min-width: 1360px) {
+  body {
+    --frame: 16px;
+  }
+  body::before {
+    inset: 16px;
   }
 }
 img {

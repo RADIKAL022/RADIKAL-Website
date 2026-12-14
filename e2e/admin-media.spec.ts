@@ -39,14 +39,6 @@ test('image library selects a bundled hero image and publishes its exact path', 
     'base64',
   );
   try {
-    const uploaded = await request.post('/api/cms/media', {
-      headers: { origin: new URL(baseURL ?? 'http://localhost:3000').origin },
-      multipart: { file: { name: 'picker-catalog.png', mimeType: 'image/png', buffer: imageData } },
-    });
-    expect(uploaded.ok()).toBe(true);
-    const uploadedImage = (await uploaded.json()) as { path: string };
-    const uploadedName = uploadedImage.path.split('/').pop();
-
     await page.goto('/admin#/collections/pages/entries/home');
     await expect(page.getByLabel('Page name')).toHaveValue('Home', { timeout: 30_000 });
 
@@ -58,6 +50,24 @@ test('image library selects a bundled hero image and publishes its exact path', 
 
     const modal = page.getByRole('dialog', { name: 'Choose an image' });
     await expect(modal).toBeVisible({ timeout: 10_000 });
+    const uploadResponse = page.waitForResponse(
+      (response) =>
+        response.url().endsWith('/api/cms/media') && response.request().method() === 'POST',
+    );
+    await modal.locator('input[type="file"]').setInputFiles({
+      name: 'picker-upload.png',
+      mimeType: 'image/png',
+      buffer: imageData,
+    });
+    const uploaded = await uploadResponse;
+    expect(uploaded.ok()).toBe(true);
+    const uploadedImage = (await uploaded.json()) as { path: string };
+    const uploadedName = uploadedImage.path.split('/').pop();
+    await expect(modal).toBeHidden();
+    await expect(page.locator('img[src*="/images/cms/"]').first()).toBeVisible();
+
+    await page.getByRole('button', { name: 'Choose different image' }).click();
+    await expect(modal).toBeVisible();
     await expect(modal.getByRole('button', { name: `Choose ${uploadedName}` })).toBeVisible();
     await modal.getByRole('button', { name: 'Choose woven-handbag.jpg' }).click();
     await expect(modal).toBeHidden();

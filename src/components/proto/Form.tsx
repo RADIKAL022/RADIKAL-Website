@@ -75,8 +75,8 @@ interface FormProps {
 }
 
 /**
- * Validated demonstration form: shows the error under each field, focuses the first problem,
- * and shows an honest message on success. Nothing is ever sent.
+ * Validated form: shows the error under each field, focuses the first problem, and shows the
+ * message `onValid` returns. A second submit is ignored while the first is still running.
  */
 export function Form({
   children,
@@ -91,6 +91,7 @@ export function Form({
   const [status, setStatus] = useState('');
   const [problem, setProblem] = useState('');
   const ref = useRef<HTMLFormElement | null>(null);
+  const sending = useRef(false);
 
   const revalidate = (control: Control, force: boolean) => {
     const form = ref.current;
@@ -116,7 +117,14 @@ export function Form({
       setStatus('');
       return;
     }
-    const result = await onValid(form);
+    if (sending.current) return;
+    sending.current = true;
+    let result: FormResult;
+    try {
+      result = await onValid(form);
+    } finally {
+      sending.current = false;
+    }
     if (typeof result !== 'string') {
       setStatus('');
       setProblem(result.error);

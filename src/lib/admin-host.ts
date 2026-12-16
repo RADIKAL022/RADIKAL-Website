@@ -46,6 +46,7 @@ export interface AdminHostRules {
 /** Paths the admin host must keep serving itself (the CMS, its preview, assets, login). */
 const ADMIN_HOST_PATHS = [
   'admin',
+  'team-inbox',
   'api',
   'cms-preview',
   '_next',
@@ -82,6 +83,13 @@ export function adminHostRules(siteUrl: string, adminUrl: string): AdminHostRule
       {
         source: '/admin',
         destination: `${admin.origin}/admin`,
+        permanent: false,
+        missing: onAdmin,
+      },
+      // The editor's session only works on the admin host.
+      {
+        source: '/team-inbox',
+        destination: `${admin.origin}/team-inbox`,
         permanent: false,
         missing: onAdmin,
       },

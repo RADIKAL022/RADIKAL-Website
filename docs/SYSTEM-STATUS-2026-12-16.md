@@ -5,27 +5,26 @@ Nothing here was checked on the live site or on staging.
 
 ## Works
 
-| Area                                                                     | Notes                                                     |
-| ------------------------------------------------------------------------ | --------------------------------------------------------- |
-| Pages, menus, search, shop filters, articles, 404, old-address redirects |                                                           |
-| Sign-up and sign-in                                                      | By a six-digit code sent to the email. No password        |
-| My account, sign out, cart                                               | The cart is kept in the visitor's browser                 |
-| Checkout and order history                                               | Saved as **demo, unpaid**. No money is taken              |
-| Admin: edit pages, products (price, sample or real), upload images       |                                                           |
-| Donation buttons                                                         | Now open the link set in the admin (most are email links) |
+| Area                                                                     | Notes                                                                           |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| Pages, menus, search, shop filters, articles, 404, old-address redirects |                                                                                 |
+| Sign-up and sign-in                                                      | By a six-digit code sent to the email. No password                              |
+| My account, sign out, cart                                               | The cart is kept in the visitor's browser                                       |
+| Checkout and order history                                               | Saved as **demo, unpaid**. No money is taken                                    |
+| Admin: edit pages, products (price, sample or real), upload images       |                                                                                 |
+| Donation buttons                                                         | Now open the link set in the admin (most are email links)                       |
+| Contact form and newsletter box                                          | Saved in the database. Nothing is emailed                                       |
+| Team inbox at `/team-inbox`                                              | Signed-in editors see orders, messages and newsletter addresses, and can delete |
 
 ## Looks like it works, but does nothing
 
-| Area           | What happens                             |
-| -------------- | ---------------------------------------- |
-| Newsletter box | The address is not stored                |
-| Contact form   | The message is not sent                  |
-| Cookie banner  | The choice is saved, but nothing uses it |
+| Area          | What happens                             |
+| ------------- | ---------------------------------------- |
+| Cookie banner | The choice is saved, but nothing uses it |
 
 ## Not built
 
 - Payment (PayPal).
-- A screen for the team to see and manage orders. Today orders are only visible in the database.
 - Stock quantities.
 - Subscriptions ("Get the Bag" leads to disabled buttons).
 - Sign-in with Google (future).
@@ -40,10 +39,8 @@ Nothing here was checked on the live site or on staging.
 
 ## To improve
 
-- Send contact messages and newsletter sign-ups somewhere real, or hide those forms.
-- Run the automatic checks on pushes to `dev`, not only on `main`.
 - Editor sessions stay valid for up to 4 hours after access is removed.
-- Admin: check that clearing an optional field really removes the old value.
+- Admin: from reading the code (not tried in the editor), a field cleared in the site settings, shop or voice files may keep its old value. Pages are not affected.
 - Two admin browser tests are not stable: the Pages search "no results" message fails, and Terms page details passes only on retry.
 
 ## Costs

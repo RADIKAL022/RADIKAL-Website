@@ -38,7 +38,7 @@ put secret values in `wrangler.jsonc` or source files.
 
 ## Local and staging setup
 
-The local and staging Wrangler environments already define D1. Apply migrations `0002` and `0003`
+The local and staging Wrangler environments already define D1. Apply migrations `0002` to `0004`
 to the intended environment before testing. Stop the local site runtime before migrating its D1
 database, as described in [D1/R2 storage](./D1-R2-STORAGE.md). Keep production data out of local
 tests.

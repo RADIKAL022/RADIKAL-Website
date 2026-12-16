@@ -3,10 +3,11 @@
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 
-import { Check, Field, Form } from '@/components/proto/Form';
+import { Check, Field, Form, formValue } from '@/components/proto/Form';
 import { RichInline } from '@/components/proto/Rich';
 import { sectionClass, SectionTitle } from '@/components/proto/SectionTitle';
 import { SocialLinks } from '@/components/proto/SocialLinks';
+import { sendForm } from '@/lib/forms/send';
 import type { SectionOf } from '@/types/content';
 
 import type { SectionProps } from './types';
@@ -27,9 +28,19 @@ function MessageForm({
   const initial = topics.find((t) => t.value === wanted)?.value ?? topics[0]?.value;
   return (
     <Form
-      onValid={() =>
-        'Thanks for reaching out. Prototype only: the message was not sent. The form will connect to RADIKAL’s inbox at launch.'
-      }
+      onValid={(form) => {
+        const data = new FormData(form);
+        const topic = formValue(data, 'topic');
+        return sendForm({
+          kind: 'contact',
+          name: formValue(data, 'name'),
+          email: formValue(data, 'email'),
+          topic: topics.find((t) => t.value === topic)?.label ?? 'General',
+          message: formValue(data, 'message'),
+          consent: data.has('consent'),
+          website: formValue(data, 'website'),
+        });
+      }}
     >
       <div className="form-grid">
         <Field id="c-name" label="Name" name="name" required autoComplete="name" />
@@ -65,6 +76,9 @@ function MessageForm({
           full
         />
       </div>
+      <div hidden>
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+      </div>
       <Check name="consent" required>
         <RichInline source={consent} />
       </Check>
@@ -75,7 +89,7 @@ function MessageForm({
   );
 }
 
-/** "Send a Message" form beside a card with the address, phone and social links. Nothing is sent. */
+/** "Send a Message" form beside a card with the address, phone and social links. */
 export function ContactForm({
   section,
   headingLevel,

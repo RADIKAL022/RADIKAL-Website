@@ -1,15 +1,22 @@
 'use client';
 
-import { Field, Form } from './Form';
+import { sendForm } from '@/lib/forms/send';
 
-/** "Stay In The Loop" sign-up in the footer (demonstration: nothing is stored). */
+import { Field, Form, formValue } from './Form';
+
+/** "Stay In The Loop" sign-up in the footer. */
 export function NewsletterForm({ placeholder, button }: { placeholder: string; button: string }) {
   return (
     <Form
       className="loop__form"
-      onValid={() =>
-        'Thank you! This is a prototype, so your address was not stored — sign-ups will connect to RADIKAL’s email platform at launch.'
-      }
+      onValid={(form) => {
+        const data = new FormData(form);
+        return sendForm({
+          kind: 'newsletter',
+          email: formValue(data, 'email'),
+          website: formValue(data, 'website'),
+        });
+      }}
     >
       <Field
         id="loop-email"
@@ -21,6 +28,9 @@ export function NewsletterForm({ placeholder, button }: { placeholder: string; b
         placeholder={placeholder}
         srOnlyLabel
       />
+      <div hidden>
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+      </div>
       <button className="btn" type="submit">
         {button}
       </button>

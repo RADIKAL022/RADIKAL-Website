@@ -18,10 +18,11 @@ const REMEMBER_DAYS = 30;
 const CODE_MINUTES = 15;
 const MAX_CODE_ATTEMPTS = 5;
 /**
- * Actions that send email get a much tighter per-address allowance. A code is the only thing
- * needed to sign in, so the daily cap also bounds how many codes can ever be guessed at.
+ * Actions that send email or store what a visitor typed get a much tighter per-address
+ * allowance. A code is the only thing needed to sign in, so the daily cap also bounds how many
+ * codes can ever be guessed at.
  */
-const MAIL_ACTIONS = new Set(['register', 'request_code']);
+const MAIL_ACTIONS = new Set(['register', 'request_code', 'contact', 'newsletter']);
 const MAILS_PER_HOUR = 5;
 const MAILS_PER_DAY = 12;
 
@@ -222,7 +223,9 @@ export async function enforceRateLimit(
     },
   ];
   if (mail) {
-    buckets.push({ value: `mail-day:${email}`, limit: MAILS_PER_DAY, seconds: 86_400 });
+    // Forms count separately, so filling one in cannot use up someone's sign-in codes.
+    const day = action === 'contact' || action === 'newsletter' ? `${action}-day` : 'mail-day';
+    buckets.push({ value: `${day}:${email}`, limit: MAILS_PER_DAY, seconds: 86_400 });
   }
   for (const { value, limit, seconds } of buckets) {
     const key = await keyedHash(value, secret);

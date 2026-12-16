@@ -63,7 +63,7 @@ RADIKAL's public informational website, rebuilt from Wix. Public pages read publ
 
 ## Decisions and open questions
 
-- Public reads and Decap publishing share validated D1 content. R2 stores new uploads. GitHub OAuth grants editor sessions.
+- Public reads and Decap publishing share validated D1 content. R2 stores new uploads. An emailed code grants editor sessions to the addresses in `src/lib/auth/admin-email-login.ts`; GitHub OAuth login is off unless `CMS_GITHUB_LOGIN=1`.
 - Owner decisions and source-content gaps are tracked in `docs/CONTENT-INVENTORY.md` under “Needs the owner”.
 - **TODO: confirm deployment configuration:** `docs/DEPLOYMENT.md` conflicts with checked-in scripts/config and remaining Vercel assumptions. Keep deployment claims provisional until reconciled.
 

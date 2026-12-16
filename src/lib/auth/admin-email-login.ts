@@ -142,11 +142,12 @@ export async function handleAdminLogin(
       if (typeof code !== 'string' || !/^\d{6}$/.test(code)) {
         return json(400, { error: 'Enter the six-digit code.' });
       }
+      // Checked first, so a missing secret does not use up the code.
+      const cookie = cmsSessionCookie(runtime.env);
+      if (!cookie) return json(503, { error: 'The admin login is not configured.' });
       if (!isAdminEmail(email) || !(await codeIsValid(runtime.db, email, code, secret))) {
         return json(400, { error: BAD_CODE });
       }
-      const cookie = cmsSessionCookie(runtime.env);
-      if (!cookie) return json(503, { error: 'The admin login is not configured.' });
       return json(200, { message: 'You are signed in.' }, { 'Set-Cookie': cookie });
     }
 

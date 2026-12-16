@@ -4,28 +4,19 @@ A one-page guide for Nora. No coding needed: everything happens in your browser.
 
 ## What you need (once)
 
-- A GitHub account with **Write** access to the website repository (your developer sets this up;
-  you will get an email invitation from GitHub: click **Accept invitation**).
+- An email address your developer has added to the list of editors.
 
 ## Log in
 
-1. Go to the content manager's address: **https://admin.radikal.co** (bookmark it).
-   _You see the RADIKAL logo for a moment, then a white page with one dark button: "Login with
-   GitHub"._
-   - `https://radikal.co/admin` also works: it takes you to the same place.
-   - Until the admin address is set up, your developer may give you a temporary one (for
-     example `https://radikal-admin.vercel.app`); it works exactly the same.
-   - The admin address is private by design: search engines never show it, and the public site
-     does not link to it.
-2. Click **Login with GitHub**. GitHub opens in the same tab.
-   _The first time, GitHub asks "Authorize RADIKAL website CMS?" with a green **Authorize** button.
-   Click it._ GitHub returns you to the editor.
-3. You are in. _On the left you see "Collections" with two entries: **Site settings** and
+1. Go to the content manager's address: your website address followed by `/admin` (bookmark it).
+2. Type your email address and click **Email me a code**.
+3. Type the six-digit code from the email and click **Sign in**. A code works once and expires
+   after 10 minutes.
+4. You are in. _On the left you see "Collections" with two entries: **Site settings** and
    **Pages**. At the top: "Contents", "Media" and, on the right, **View Live ↗** (opens the
-   public website, https://radikal.co, in a new tab)._
+   public website in a new tab)._
 
-If you see "Your GitHub account does not have write access", ask your developer to add you as a
-collaborator.
+No email? Check the spam folder and the spelling of your address.
 
 ## Change text on a page
 

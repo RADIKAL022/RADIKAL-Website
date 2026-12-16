@@ -23,7 +23,7 @@ The Wrangler `staging` environment targets `radikal-website-staging` and binds `
 
 1. Use the RADIKAL Cloudflare account and the organization repository's `dev` branch. For a Git-connected build, target `radikal-website-staging` as a separate Worker and select `dev` as its deployment branch. Confirm the staging Worker URL. Use the staging URL for both the site and `/admin`.
 2. Set `NEXT_PUBLIC_SITE_URL` to that staging origin in the build and in the Worker. Leave `NEXT_PUBLIC_ADMIN_URL` unset for the same-origin admin. Set the Worker variable `GITHUB_REPO` to `RADIKAL022/RADIKAL-Website`.
-3. Register a staging GitHub OAuth App with homepage set to the staging origin and callback set to `<staging-origin>/api/callback`. Set `GITHUB_CLIENT_ID` on the staging Worker. Set `GITHUB_CLIENT_SECRET` and a unique `CMS_SESSION_SECRET` (at least 32 random characters) as staging Worker secrets. Keep `CMS_LOCAL_ADMIN` unset. GitHub users who test publishing need Write access to the GitHub repository.
+3. Set `CMS_SESSION_SECRET` and `CUSTOMER_AUTH_SECRET` (two different values, at least 32 random characters) and the `SMTP_*` settings from `docs/COMMERCE-AUTH.md` as staging Worker secrets. Editors sign in on `/admin` with a code emailed to an address listed in `src/lib/auth/admin-email-login.ts`, so nobody can sign in until email works. Keep `CMS_LOCAL_ADMIN` unset. No GitHub OAuth App is needed unless `CMS_GITHUB_LOGIN=1`.
 4. Run migration and import from the project checkout with Wrangler authenticated to the RADIKAL account. The seed validates the source documents and only inserts missing records, so it preserves edits made in staging.
 
 ```powershell
@@ -60,7 +60,7 @@ until the owner approves the data and backup plan.
 
 1. Set up separate staging and production D1 and R2 resources in the organization’s Cloudflare account. Bind them as `DB` and `MEDIA` on their Workers. The checked-in `local` environment is for emulation.
 2. Check which copy of the existing content is live. Export and validate the final source documents, take a backup, then apply the migration and seed the intended environment. Test the import on staging first.
-3. Configure the site/admin origins and existing GitHub OAuth app. Add `CMS_SESSION_SECRET` as a Worker secret with at least 32 random characters. GitHub repository write permission grants an editor session. The browser receives a signed, HttpOnly session cookie. Keep `CMS_LOCAL_ADMIN` unset on hosted deployments.
+3. Configure the site/admin origins. Add `CMS_SESSION_SECRET`, `CUSTOMER_AUTH_SECRET` and the `SMTP_*` settings as Worker secrets. A code emailed to a listed editor address grants an editor session. The browser receives a signed, HttpOnly session cookie. Keep `CMS_LOCAL_ADMIN` unset on hosted deployments.
 4. Verify an authorized editor can sign in, publish and upload in staging. Verify the public site reads the same D1 database, and check a newly created route, stale revisions, the preview and R2 URLs. Keep the previous Worker deployment and source snapshot available during cutover.
 
 The commerce plan tracks the decisions for orders, inventory, real customer accounts, and payments. The current D1 catalog stores the existing editable product and plan documents.

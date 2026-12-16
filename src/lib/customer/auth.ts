@@ -229,8 +229,10 @@ export async function enforceRateLimit(
     },
   ];
   if (mail) {
-    // Forms count separately, so filling one in cannot use up someone's sign-in codes.
-    const day = action === 'contact' || action === 'newsletter' ? `${action}-day` : 'mail-day';
+    // Forms and the editor login count separately, so none of them can use up someone's shop
+    // sign-in codes.
+    const shop = action === 'register' || action === 'request_code';
+    const day = shop ? 'mail-day' : `${action}-day`;
     buckets.push({ value: `${day}:${email}`, limit: MAILS_PER_DAY, seconds: 86_400 });
   }
   for (const { value, limit, seconds } of buckets) {

@@ -47,6 +47,14 @@
   const submit = document.getElementById('admin-login-submit');
   if (form && emailInput && codeRow && codeInput && submit) {
     let codeSent = false;
+    // A mistyped address gets no email, so changing it starts again.
+    emailInput.addEventListener('input', () => {
+      if (!codeSent) return;
+      codeSent = false;
+      codeRow.hidden = true;
+      codeInput.value = '';
+      submit.textContent = 'Email me a code';
+    });
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       submit.disabled = true;
@@ -70,7 +78,6 @@
         } else {
           codeSent = true;
           codeRow.hidden = false;
-          emailInput.readOnly = true;
           submit.textContent = 'Sign in';
           if (message) message.textContent = result.message || 'Check your email for the code.';
           codeInput.focus();

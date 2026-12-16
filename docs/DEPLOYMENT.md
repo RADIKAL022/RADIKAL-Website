@@ -22,6 +22,9 @@ assets binding `ASSETS`, self-reference service binding, Images binding `IMAGES`
 and `package.json` scripts (`preview` / `deploy` run `opennextjs-cloudflare build` then
 `preview` / `deploy`). No KV, R2, D1 or other bindings are needed.
 
+> **Editor login changed (16 December 2026).** Editors now sign in with an emailed code; see
+> `D1-R2-STORAGE.md`. The GitHub OAuth steps below apply only with `CMS_GITHUB_LOGIN=1`.
+
 ## Go live in 10 steps (summary)
 
 1. GitHub OAuth App: homepage `https://radikal.co`, callback `https://<admin domain>/api/callback`

@@ -47,7 +47,12 @@
           "migrations_dir": "migrations",
         },
       ],
-      // Add the MEDIA binding here after the RADIKAL account can create its staging bucket.
+      "r2_buckets": [
+        {
+          "binding": "MEDIA",
+          "bucket_name": "radikal-media-staging",
+        },
+      ],
     },
     "local": {
       "name": "radikal-website-local",

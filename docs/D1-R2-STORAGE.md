@@ -44,11 +44,7 @@ npx wrangler d1 execute radikal-staging --env staging --remote --command 'SELECT
 ```
 
 5. Build with `npx opennextjs-cloudflare build --env staging` and deploy with `npx opennextjs-cloudflare deploy --env staging -- --keep-vars`. The deploy flag preserves the variables configured on the staging Worker. Use those commands in staging Workers Builds or from a configured shell. Open staging and confirm the homepage, `/admin` sign-in, and a staging-only text edit appearing on the site after publishing.
-6. A RADIKAL account user with billing permissions needs to reactivate [R2](https://developers.cloudflare.com/r2/get-started/). Then create the private `radikal-media-staging` bucket and confirm its exact name. Add this configuration under `env.staging` in `wrangler.jsonc`, redeploy staging, and verify uploading and serving an editor image through `/images/cms/`.
-
-```json
-"r2_buckets": [{ "binding": "MEDIA", "bucket_name": "radikal-media-staging" }]
-```
+6. R2 was reactivated and the private `radikal-media-staging` bucket was created on 16 December 2026. It is bound as `MEDIA` under `env.staging`. After the first deployment, verify uploading and serving an editor image through `/images/cms/`, and check in the dashboard that public access is disabled.
 
 The owner can share the staging URL and bucket name. Worker bindings connect to D1 and R2 without separate database or bucket keys. Local emulation runs without Cloudflare credentials. Apply these steps to staging only. The live Worker is `radikal-website` and deploys from `main`.
 

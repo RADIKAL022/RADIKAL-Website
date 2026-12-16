@@ -42,6 +42,8 @@ function run(script: string): void {
   if (productionPreview) {
     for (const value of [
       'CMS_LOCAL_ADMIN:1',
+      // Without an email provider, sign-in codes are printed here instead (local only).
+      'CUSTOMER_LOG_CODES:1',
       `NEXT_PUBLIC_SITE_URL:${localOrigin}`,
       `NEXT_PUBLIC_ADMIN_URL:${localOrigin}`,
     ]) {
@@ -56,6 +58,7 @@ function run(script: string): void {
     env: {
       ...process.env,
       CMS_LOCAL_ADMIN: '1',
+      CUSTOMER_LOG_CODES: '1',
       NEXT_PUBLIC_ADMIN_URL: localOrigin,
       NEXT_PUBLIC_SITE_URL: localOrigin,
       PORT: String(port),

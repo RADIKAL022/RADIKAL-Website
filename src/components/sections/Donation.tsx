@@ -69,20 +69,27 @@ export function Donation({ section, headingLevel, headingId, context }: SectionP
                   defaultChecked={tier === firstTier}
                 />
                 <span className="amount__box">
-                  <strong>{tier.amount}</strong>
+                  <strong data-preview-pick>{tier.amount}</strong>
                   <span>{tier.description}</span>
                 </span>
               </label>
             ))}
           </div>
           <div className="invest-make__actions">
-            <button
-              className="btn btn--solid"
-              type="submit"
-              {...(context.previewing ? { title: `Opens: ${section.button.href}` } : {})}
-            >
-              {section.button.label}
-            </button>
+            {/* Donation buttons are links; an in-page anchor keeps the form's validation step. */}
+            {section.button.href.startsWith('#') ? (
+              <button
+                className="btn btn--solid"
+                type="submit"
+                {...(context.previewing ? { title: `Opens: ${section.button.href}` } : {})}
+              >
+                {section.button.label}
+              </button>
+            ) : (
+              <a className="btn btn--solid" href={section.button.href}>
+                {section.button.label}
+              </a>
+            )}
             {section.showShareLinks ? (
               <div className="invest-make__share">
                 {share.label}:

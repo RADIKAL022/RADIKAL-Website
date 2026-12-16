@@ -2,8 +2,8 @@
 
 ## Current status
 
-Customer accounts and demo order requests use Cloudflare D1. Email verification and password
-reset use six-digit, one-time codes sent through an authenticated SMTP relay. Customer sessions
+Customer accounts and demo order requests use Cloudflare D1. Sign-up and sign-in
+use six-digit, one-time codes sent through an authenticated SMTP relay. Customer sessions
 are stored server-side and delivered in an HttpOnly cookie.
 
 Checkout requires a verified account. The server reads current catalog data from D1 and calculates
@@ -38,7 +38,7 @@ put secret values in `wrangler.jsonc` or source files.
 
 ## Local and staging setup
 
-The local and staging Wrangler environments already define D1. Apply migration `0002_customer_accounts_and_orders.sql`
+The local and staging Wrangler environments already define D1. Apply migrations `0002` and `0003`
 to the intended environment before testing. Stop the local site runtime before migrating its D1
 database, as described in [D1/R2 storage](./D1-R2-STORAGE.md). Keep production data out of local
 tests.
@@ -47,8 +47,7 @@ Use the local Worker preview or staging to validate actual SMTP delivery. The re
 development process can exercise account UI and API logic, but SMTP socket connectivity must be
 verified in the Cloudflare Worker runtime. Test all of the following before inviting customers:
 
-- Register, receive a verification code, verify it, sign in, and sign out.
-- Request a password reset, use the code once, and verify existing sessions are invalidated.
+- Register, receive a code, enter it, sign out, then sign in again with a new code.
 - Confirm wrong, expired, reused and over-attempt codes are rejected.
 - Confirm unauthenticated and cross-origin requests cannot read or create orders.
 - Tamper with client prices and product IDs; server pricing and sample-product restrictions must
@@ -61,8 +60,8 @@ verified in the Cloudflare Worker runtime. Test all of the following before invi
 Production is not ready to enable until the owner has provided and reviewed:
 
 - A production D1 database and Worker `DB` binding, with backup and restore ownership.
-- SMTP service details, verified sender domain, and successful delivery tests for verification,
-  password-reset, and order emails.
+- SMTP service details, verified sender domain, and successful delivery tests for sign-in
+  code and order emails.
 - Approved products, names, descriptions, prices, availability and stock handling.
 - Shipping countries, delivery rates/times, taxes, and return/refund rules.
 - Subscription prices, cadence, renewals, pauses and cancellation terms, if subscriptions will
@@ -75,10 +74,13 @@ requests as paid orders.
 
 ## Behaviour and hosting notes
 
-- Passwords use PBKDF2-SHA256 chained to 600,000 iterations. This needs more CPU time than the
-  Workers Free plan allows (10 ms per request), so hosted customer accounts require Workers Paid.
+- Sign-in is passwordless: a six-digit code by email creates the session. No password is stored
+  (migration `0003`), which keeps requests within the CPU limit of the Workers Free plan better
+  than password hashing would. This still has to be measured on staging.
 - The Worker entry is `cloudflare-worker.js`. It passes the Cloudflare socket API to the mail code,
   because the OpenNext server bundler cannot resolve `cloudflare:sockets`.
-- Verifying an email address requires both the code and the account password.
-- Actions that send email are limited to 5 per address per hour.
+- Entering the code also verifies the email address of a new account.
+- Sign-in emails are limited to 5 per address per hour and 12 per day.
 - Email is only sent by the Worker runtime (`npm run start`), not by `npm run dev`.
+- Without SMTP settings, the local launcher (`npm start`) shows the sign-in code on the sign-in screen.
+  This flag (`CUSTOMER_LOG_CODES`) must never be set on a hosted Worker.

@@ -209,7 +209,10 @@ export function SiteHeader({ site, shop }: { site: Site; shop: ShopMenuData }) {
                     onKeyDown={
                       hasPanel
                         ? (event) => {
-                            if (event.key === 'Escape' && isOpen) setOpen(null);
+                            if (event.key !== 'Escape') return;
+                            // A pending hover timer would reopen the menu just closed.
+                            clearTimeout(closeTimer.current);
+                            setOpen(null);
                           }
                         : undefined
                     }
@@ -235,6 +238,7 @@ export function SiteHeader({ site, shop }: { site: Site; shop: ShopMenuData }) {
                         aria-expanded={isOpen}
                         aria-controls={`menu-${key.replace(/\W+/g, '-').toLowerCase()}`}
                         onClick={() => {
+                          clearTimeout(closeTimer.current);
                           setOpen(isOpen ? null : key);
                         }}
                       >

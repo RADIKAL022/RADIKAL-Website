@@ -41,8 +41,10 @@ export function createRateLimiter({
   };
 }
 
-/** Best-effort client address from proxy headers (Vercel sets x-forwarded-for). */
+/** Best-effort client address from proxy headers. Clients cannot forge Cloudflare's header. */
 export function clientKey(headers: Headers): string {
+  const cloudflare = headers.get('cf-connecting-ip');
+  if (cloudflare) return cloudflare;
   const forwarded = headers.get('x-forwarded-for')?.split(',')[0]?.trim();
   if (forwarded) return forwarded;
   return headers.get('x-real-ip') ?? 'unknown';

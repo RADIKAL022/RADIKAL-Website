@@ -22,7 +22,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         const pathname = pathForSlug(slug);
         return entry(pathname, pathname === '/' ? 1 : 0.7);
       }),
-    ...shop.products.map((product) => entry(`/product/${product.id}`, 0.5)),
-    ...voice.articles.map((article) => entry(`/article/${article.id}`, 0.5)),
+    ...shop.products
+      .filter((product) => !product.sample)
+      .map((product) => entry(`/product/${product.id}`, 0.5)),
+    ...voice.articles
+      .filter((article) => !article.sample)
+      .map((article) => entry(`/article/${article.id}`, 0.5)),
   ];
 }

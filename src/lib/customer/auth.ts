@@ -1,28 +1,29 @@
 import { type CustomerDatabase, type CustomerRuntime } from './runtime';
 import {
   constantTimeEqual,
-  hashPassword,
   keyedHash,
   normalizedEmail,
   oneTimeCode,
   randomToken,
   readJsonBody,
   validEmail,
-  validPassword,
-  verifyPassword,
 } from './security';
-import { sendCustomerEmail } from './smtp';
+import { sendCustomerEmail, smtpConfig } from './smtp';
 
+// The table's original purpose name; every code is a sign-in code now.
+const CODE_PURPOSE = 'verify_email';
 const SESSION_COOKIE = 'radikal_customer_session';
 const SESSION_HOURS = 24;
 const REMEMBER_DAYS = 30;
 const CODE_MINUTES = 15;
 const MAX_CODE_ATTEMPTS = 5;
-/** Actions that send email get a much tighter per-address allowance. */
-const MAIL_ACTIONS = new Set(['register', 'resend_verification', 'forgot_password']);
+/**
+ * Actions that send email get a much tighter per-address allowance. A code is the only thing
+ * needed to sign in, so the daily cap also bounds how many codes can ever be guessed at.
+ */
+const MAIL_ACTIONS = new Set(['register', 'request_code']);
 const MAILS_PER_HOUR = 5;
-const DUMMY_PASSWORD_HASH =
-  'pbkdf2-sha256-chain$600000$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+const MAILS_PER_DAY = 12;
 
 export interface CustomerAccountRow {
   id: string;
@@ -177,14 +178,6 @@ function stringValue(body: Record<string, unknown>, key: string, maxLength: numb
   return value.trim();
 }
 
-function rawStringValue(body: Record<string, unknown>, key: string, maxLength: number): string {
-  const value = body[key];
-  if (typeof value !== 'string' || value.length > maxLength) {
-    throw new CustomerRequestError(400, 'Check the information and try again.');
-  }
-  return value;
-}
-
 function requireName(body: Record<string, unknown>, key: string): string {
   const value = stringValue(body, key, 80);
   const hasControlCharacters = Array.from(value).some((character) => {
@@ -228,6 +221,9 @@ export async function enforceRateLimit(
       seconds: mail ? 3600 : 60,
     },
   ];
+  if (mail) {
+    buckets.push({ value: `mail-day:${email}`, limit: MAILS_PER_DAY, seconds: 86_400 });
+  }
   for (const { value, limit, seconds } of buckets) {
     const key = await keyedHash(value, secret);
     const count = await db
@@ -245,54 +241,72 @@ export async function enforceRateLimit(
 async function createChallenge(
   db: CustomerDatabase,
   email: string,
-  purpose: 'verify_email' | 'reset_password',
   secret: string,
 ): Promise<string> {
   const code = oneTimeCode();
-  const codeHash = await keyedHash(`${purpose}:${email}:${code}`, secret);
-  const now = new Date();
-  const expires = new Date(now.getTime() + CODE_MINUTES * 60_000).toISOString();
+  const codeHash = await keyedHash(`${CODE_PURPOSE}:${email}:${code}`, secret);
+  const expires = new Date(Date.now() + CODE_MINUTES * 60_000).toISOString();
   const saved = await db
     .prepare(
       "INSERT INTO customer_auth_challenges (id, email, purpose, code_hash, attempts, expires_at, created_at) VALUES (?, ?, ?, ?, 0, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) ON CONFLICT(email, purpose) DO UPDATE SET id = excluded.id, code_hash = excluded.code_hash, attempts = 0, expires_at = excluded.expires_at, created_at = excluded.created_at RETURNING id",
     )
-    .bind(randomToken(18), email, purpose, codeHash, expires)
+    .bind(randomToken(18), email, CODE_PURPOSE, codeHash, expires)
     .first<{ id: string }>();
-  if (!saved) throw new Error('D1 did not create an account verification challenge.');
+  if (!saved) throw new Error('D1 did not create a sign-in code.');
   return code;
+}
+
+const MAIL_FAILED = 'We could not send the email. Please try again later.';
+
+/** Fails the same way for every address when email is not set up. */
+function requireMail(runtime: CustomerRuntime, request: Request): boolean {
+  if (showsCodes(runtime, request)) return false;
+  try {
+    smtpConfig(runtime.env);
+  } catch {
+    console.error('[customer] Email is not configured.');
+    throw new CustomerRequestError(503, MAIL_FAILED);
+  }
+  return true;
+}
+
+/** Local development only: the launcher sets this flag, and only loopback requests qualify. */
+function showsCodes(runtime: CustomerRuntime, request: Request): boolean {
+  return (
+    runtime.env.CUSTOMER_LOG_CODES === '1' &&
+    !runtime.env.SMTP_HOST &&
+    ['localhost', '127.0.0.1', '[::1]'].includes(new URL(request.url).hostname)
+  );
 }
 
 async function sendCode(
   runtime: CustomerRuntime,
+  request: Request,
   email: string,
-  purpose: 'verify_email' | 'reset_password',
-  code: string,
-): Promise<void> {
-  const isVerification = purpose === 'verify_email';
+  secret: string,
+  send: boolean,
+): Promise<{ localCode?: string }> {
+  const code = await createChallenge(runtime.db, email, secret);
+  // Local development without email: the screen shows the code. See `logsCodes`.
+  if (!send) return { localCode: code };
   try {
     await sendCustomerEmail(runtime.env, {
       to: email,
-      subject: isVerification ? 'Verify your RADIKAL account' : 'Your RADIKAL password reset code',
+      subject: 'Your RADIKAL sign-in code',
       text: [
-        isVerification
-          ? `Your RADIKAL email verification code is ${code}.`
-          : `Your RADIKAL password reset code is ${code}.`,
+        `Your RADIKAL sign-in code is ${code}.`,
         '',
         `This code expires in ${CODE_MINUTES} minutes and can be used once.`,
-        isVerification
-          ? 'If you did not create a RADIKAL account, you can ignore this message.'
-          : 'If an account exists for this address, this code can reset its password. If you did not request it, ignore this message.',
+        'If you did not ask for it, you can ignore this message.',
         '',
         runtime.env.NEXT_PUBLIC_SITE_URL ?? '',
       ].join('\n'),
     });
   } catch {
-    console.error('[customer] Verification or password-reset email delivery failed.');
-    throw new CustomerRequestError(
-      503,
-      'We could not send that email. Check the email settings or try again later.',
-    );
+    console.error('[customer] Sign-in code email delivery failed.');
+    throw new CustomerRequestError(503, MAIL_FAILED);
   }
+  return {};
 }
 
 /** Removes expired rows while a session is being created, so the tables cannot grow forever. */
@@ -303,7 +317,7 @@ async function removeExpired(db: CustomerDatabase): Promise<void> {
     db.prepare(`DELETE FROM customer_auth_challenges WHERE expires_at <= ${now}`),
     db
       .prepare('DELETE FROM customer_auth_rate_limits WHERE window_started_at <= ?')
-      .bind(Math.floor(Date.now() / 1000) - 86_400),
+      .bind(Math.floor(Date.now() / 1000) - 2 * 86_400),
   ]);
 }
 
@@ -347,7 +361,6 @@ export async function customerFromRequest(
 async function checkChallenge(
   db: CustomerDatabase,
   email: string,
-  purpose: 'verify_email' | 'reset_password',
   code: string,
   secret: string,
 ): Promise<boolean> {
@@ -357,10 +370,10 @@ async function checkChallenge(
     .prepare(
       "UPDATE customer_auth_challenges SET attempts = attempts + 1 WHERE email = ? AND purpose = ? AND attempts < ? AND expires_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now') RETURNING id, code_hash",
     )
-    .bind(email, purpose, MAX_CODE_ATTEMPTS)
+    .bind(email, CODE_PURPOSE, MAX_CODE_ATTEMPTS)
     .first<Challenge>();
   if (!challenge) return false;
-  const supplied = await keyedHash(`${purpose}:${email}:${code}`, secret);
+  const supplied = await keyedHash(`${CODE_PURPOSE}:${email}:${code}`, secret);
   if (!constantTimeEqual(supplied, challenge.code_hash)) return false;
   const consumed = await db
     .prepare('DELETE FROM customer_auth_challenges WHERE id = ? RETURNING id')
@@ -376,17 +389,7 @@ async function handlePost(
   body: Record<string, unknown>,
 ): Promise<Response> {
   const action = stringValue(body, 'action', 32);
-  const supportedActions = [
-    'register',
-    'resend_verification',
-    'verify_email',
-    'login',
-    'update_profile',
-    'change_password',
-    'forgot_password',
-    'reset_password',
-    'logout',
-  ];
+  const supportedActions = ['register', 'request_code', 'verify_code', 'update_profile', 'logout'];
   if (!supportedActions.includes(action)) {
     throw new CustomerRequestError(400, 'Unsupported account action.');
   }
@@ -396,123 +399,49 @@ async function handlePost(
   if (action === 'register') {
     const firstName = requireName(body, 'firstName');
     const lastName = requireName(body, 'lastName');
-    const password = rawStringValue(body, 'password', 128);
-    if (!validPassword(password)) {
-      throw new CustomerRequestError(400, 'Use a password between 12 and 128 characters.');
-    }
     if (body.acceptedTerms !== true) {
       throw new CustomerRequestError(400, 'Please accept the Terms and Privacy policy.');
     }
-    const passwordHash = await hashPassword(password);
-    // A verified account is never touched. An unverified one takes the newest details, and only
-    // someone who knows that password can verify it. Both cases get the same answer, so the form
-    // does not reveal who has an account.
-    const saved = await runtime.db
+    const send = requireMail(runtime, request);
+    // A verified account is never changed here. Every case gets a code and the same answer, so
+    // the form does not reveal who already has an account.
+    await runtime.db
       .prepare(
-        "INSERT INTO customer_accounts (id, email, first_name, last_name, password_hash, marketing_opt_in, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) ON CONFLICT(email) DO UPDATE SET first_name = excluded.first_name, last_name = excluded.last_name, password_hash = excluded.password_hash, marketing_opt_in = excluded.marketing_opt_in, updated_at = excluded.updated_at WHERE customer_accounts.email_verified_at IS NULL RETURNING id",
+        "INSERT INTO customer_accounts (id, email, first_name, last_name, marketing_opt_in, created_at, updated_at) VALUES (?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) ON CONFLICT(email) DO UPDATE SET first_name = excluded.first_name, last_name = excluded.last_name, marketing_opt_in = excluded.marketing_opt_in, updated_at = excluded.updated_at WHERE customer_accounts.email_verified_at IS NULL RETURNING id",
       )
-      .bind(
-        randomToken(18),
-        email,
-        firstName,
-        lastName,
-        passwordHash,
-        body.marketingOptIn === true ? 1 : 0,
-      )
+      .bind(randomToken(18), email, firstName, lastName, body.marketingOptIn === true ? 1 : 0)
       .first<{ id: string }>();
-    const sent = {
-      message:
-        'We sent a six-digit verification code to your email address. If you already have an account, sign in or reset your password.',
-      verificationRequired: true,
-    };
-    if (!saved) return json(201, sent);
-    const code = await createChallenge(runtime.db, email, 'verify_email', secret);
-    try {
-      await sendCode(runtime, email, 'verify_email', code);
-    } catch (error) {
-      if (!(error instanceof CustomerRequestError)) throw error;
-      return json(201, {
-        message:
-          'Your account was created, but the verification email was not sent. Use the resend option to try again.',
-        verificationRequired: true,
-        emailSent: false,
-      });
-    }
-    return json(201, sent);
+    const sent = await sendCode(runtime, request, email, secret, send);
+    return json(201, { message: 'We sent a six-digit code to your email address.', ...sent });
   }
 
-  if (action === 'resend_verification') {
+  if (action === 'request_code') {
+    const send = requireMail(runtime, request);
     const account = await runtime.db
-      .prepare('SELECT id FROM customer_accounts WHERE email = ? AND email_verified_at IS NULL')
+      .prepare('SELECT id FROM customer_accounts WHERE email = ?')
       .bind(email)
       .first<{ id: string }>();
-    if (account) {
-      const code = await createChallenge(runtime.db, email, 'verify_email', secret);
-      // sendCode logs its own failure; answering differently would reveal the account.
-      await sendCode(runtime, email, 'verify_email', code).catch(() => undefined);
-    }
+    const sent = account ? await sendCode(runtime, request, email, secret, send) : {};
     return json(200, {
-      message: 'If an unverified account exists for this address, a new code has been sent.',
+      message: 'If an account exists for this address, we sent it a six-digit code.',
+      ...sent,
     });
   }
 
-  if (action === 'verify_email') {
+  if (action === 'verify_code') {
     const code = requireCode(body);
-    const password = rawStringValue(body, 'password', 128);
-    const account = await runtime.db
-      .prepare('SELECT password_hash FROM customer_accounts WHERE email = ?')
-      .bind(email)
-      .first<{ password_hash: string }>();
-    const matchesPassword = await verifyPassword(
-      password,
-      account?.password_hash ?? DUMMY_PASSWORD_HASH,
-    );
-    if (
-      !account ||
-      !matchesPassword ||
-      !(await checkChallenge(runtime.db, email, 'verify_email', code, secret))
-    ) {
-      throw new CustomerRequestError(
-        400,
-        'The code or password is not right, or the code has expired. Request a new code, or reset your password.',
-      );
+    const invalid = 'That code is not right or has expired. Request a new one.';
+    if (!(await checkChallenge(runtime.db, email, code, secret))) {
+      throw new CustomerRequestError(400, invalid);
     }
-    const verified = await runtime.db
+    // Entering an emailed code proves the address, so it also verifies a new account.
+    const account = await runtime.db
       .prepare(
-        "UPDATE customer_accounts SET email_verified_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE email = ? RETURNING id, email, first_name, last_name, email_verified_at, marketing_opt_in, created_at",
+        "UPDATE customer_accounts SET email_verified_at = COALESCE(email_verified_at, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE email = ? RETURNING id, email, first_name, last_name, email_verified_at, marketing_opt_in, created_at",
       )
       .bind(email)
       .first<CustomerAccountRow>();
-    if (!verified) throw new CustomerRequestError(400, 'That code is invalid or expired.');
-    const session = await startSession(runtime.db, verified.id, secret, false);
-    return json(
-      200,
-      { message: 'Your email is verified.', customer: profile(verified) },
-      { 'Set-Cookie': sessionCookie(session.token, session.seconds, isSecure(request)) },
-    );
-  }
-
-  if (action === 'login') {
-    const password = rawStringValue(body, 'password', 128);
-    const account = await runtime.db
-      .prepare(
-        'SELECT id, email, first_name, last_name, email_verified_at, marketing_opt_in, created_at, password_hash FROM customer_accounts WHERE email = ?',
-      )
-      .bind(email)
-      .first<CustomerAccountRow & { password_hash: string }>();
-    const matchesPassword = await verifyPassword(
-      password,
-      account?.password_hash ?? DUMMY_PASSWORD_HASH,
-    );
-    if (!account || !matchesPassword) {
-      throw new CustomerRequestError(401, 'Email or password is incorrect.');
-    }
-    if (!account.email_verified_at) {
-      throw new CustomerRequestError(
-        401,
-        'Email or password is incorrect, or the account has not been verified. Request a new code if needed.',
-      );
-    }
+    if (!account) throw new CustomerRequestError(400, invalid);
     const session = await startSession(runtime.db, account.id, secret, body.remember === true);
     return json(
       200,
@@ -534,77 +463,6 @@ async function handlePost(
       .first<CustomerAccountRow>();
     if (!updated) throw new Error('D1 did not update the customer profile.');
     return json(200, { message: 'Your account details are saved.', customer: profile(updated) });
-  }
-
-  if (action === 'change_password') {
-    const current = await customerFromRequest(runtime.db, request, secret);
-    if (!current) throw new CustomerRequestError(401, 'Sign in to change your password.');
-    const oldPassword = rawStringValue(body, 'currentPassword', 128);
-    const newPassword = rawStringValue(body, 'newPassword', 128);
-    if (!validPassword(newPassword)) {
-      throw new CustomerRequestError(400, 'Use a password between 12 and 128 characters.');
-    }
-    const account = await runtime.db
-      .prepare('SELECT password_hash FROM customer_accounts WHERE id = ?')
-      .bind(current.id)
-      .first<{ password_hash: string }>();
-    if (!account || !(await verifyPassword(oldPassword, account.password_hash))) {
-      throw new CustomerRequestError(400, 'Your current password is incorrect.');
-    }
-    const token = readCookie(request, SESSION_COOKIE);
-    if (!token) throw new CustomerRequestError(401, 'Sign in to change your password.');
-    const currentTokenHash = await keyedHash(`session:${token}`, secret);
-    const updated = await runtime.db
-      .prepare(
-        "UPDATE customer_accounts SET password_hash = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? RETURNING id",
-      )
-      .bind(await hashPassword(newPassword), current.id)
-      .first<{ id: string }>();
-    if (!updated) throw new Error('D1 did not update the customer password.');
-    await runtime.db
-      .prepare(
-        'DELETE FROM customer_sessions WHERE customer_id = ? AND token_hash != ? RETURNING token_hash',
-      )
-      .bind(current.id, currentTokenHash)
-      .all<{ token_hash: string }>();
-    return json(200, { message: 'Your password has been changed on this device.' });
-  }
-
-  if (action === 'forgot_password') {
-    const account = await runtime.db
-      .prepare('SELECT id FROM customer_accounts WHERE email = ?')
-      .bind(email)
-      .first<{ id: string }>();
-    if (account) {
-      const code = await createChallenge(runtime.db, email, 'reset_password', secret);
-      await sendCode(runtime, email, 'reset_password', code).catch(() => undefined);
-    }
-    return json(200, {
-      message: 'If an account exists for this address, a password reset code has been sent.',
-    });
-  }
-
-  if (action === 'reset_password') {
-    const code = requireCode(body);
-    const password = rawStringValue(body, 'newPassword', 128);
-    if (!validPassword(password)) {
-      throw new CustomerRequestError(400, 'Use a password between 12 and 128 characters.');
-    }
-    if (!(await checkChallenge(runtime.db, email, 'reset_password', code, secret))) {
-      throw new CustomerRequestError(400, 'That code is invalid or expired. Request a new one.');
-    }
-    const updated = await runtime.db
-      .prepare(
-        "UPDATE customer_accounts SET password_hash = ?, email_verified_at = COALESCE(email_verified_at, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE email = ? RETURNING id",
-      )
-      .bind(await hashPassword(password), email)
-      .first<{ id: string }>();
-    if (!updated) throw new CustomerRequestError(400, 'That code is invalid or expired.');
-    await runtime.db
-      .prepare('DELETE FROM customer_sessions WHERE customer_id = ? RETURNING token_hash')
-      .bind(updated.id)
-      .all<{ token_hash: string }>();
-    return json(200, { message: 'Your password has been reset. Sign in with your new password.' });
   }
 
   if (action === 'logout') {

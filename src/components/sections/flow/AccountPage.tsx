@@ -318,55 +318,6 @@ function Signed({
             </button>
           </form>
 
-          <form
-            className="panel-card"
-            onSubmit={(event) => {
-              const data = new FormData(event.currentTarget);
-              if (formValue(data, 'newPassword') !== formValue(data, 'passwordConfirmation')) {
-                setProblem('The new passwords do not match.');
-                setNotice('');
-                return;
-              }
-              void send(event, 'change_password', {
-                currentPassword: formValue(data, 'currentPassword'),
-                newPassword: formValue(data, 'newPassword'),
-              });
-            }}
-          >
-            <h3>Change password</h3>
-            <Field
-              id="old-password"
-              label="Current password"
-              name="currentPassword"
-              type="password"
-              required
-              autoComplete="current-password"
-              full
-            />
-            <Field
-              id="new-password"
-              label="New password"
-              name="newPassword"
-              type="password"
-              required
-              minLength={12}
-              autoComplete="new-password"
-              full
-            />
-            <Field
-              id="confirm-password"
-              label="Confirm new password"
-              name="passwordConfirmation"
-              type="password"
-              required
-              minLength={12}
-              autoComplete="new-password"
-              full
-            />
-            <button className="btn btn--solid" type="submit" disabled={busy}>
-              Change password
-            </button>
-          </form>
           {problem ? (
             <p className="field-error" role="alert">
               {problem}

@@ -2,17 +2,18 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { type ReactNode, type SubmitEvent, useState } from 'react';
+import { type SubmitEvent, useState } from 'react';
 
 import { Check, Field, formValue } from '@/components/proto/Form';
 import { useTabs } from '@/components/proto/Tabs';
 
-type Screen = 'login' | 'register' | 'verify' | 'forgot' | 'reset';
+type Screen = 'login' | 'register' | 'code';
 
 interface ApiResult {
   error?: string;
-  emailSent?: boolean;
   message?: string;
+  /** Returned only by a local development server that has no email provider. */
+  localCode?: string;
 }
 
 export function LoginPage() {
@@ -20,11 +21,16 @@ export function LoginPage() {
   const authTabs = useTabs(['login', 'register']);
   const [screen, setScreen] = useState<Screen>('login');
   const [email, setEmail] = useState('');
-  // Kept only in memory, so the verify step does not ask for it again straight after sign-up.
-  const [newPassword, setNewPassword] = useState('');
+  const [remember, setRemember] = useState(false);
   const [status, setStatus] = useState('');
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
+
+  function show(next: Screen) {
+    setScreen(next);
+    setProblem('');
+    setStatus('');
+  }
 
   async function send(action: string, values: Record<string, string | boolean>) {
     setBusy(true);
@@ -41,13 +47,11 @@ export function LoginPage() {
         setProblem(result.error ?? 'We could not complete that request.');
         return false;
       }
-      if (result.emailSent === false) {
-        setProblem(
-          result.message ?? 'Your account was created, but the verification email was not sent.',
-        );
-      } else {
-        setStatus(result.message ?? 'Your request was completed.');
-      }
+      setStatus(
+        result.localCode
+          ? `No email is set up on this computer. Your test code is ${result.localCode}.`
+          : (result.message ?? 'Your request was completed.'),
+      );
       return true;
     } catch {
       setProblem('We could not contact the server. Check your connection and try again.');
@@ -57,40 +61,32 @@ export function LoginPage() {
     }
   }
 
-  async function submit(
+  async function askForCode(
     event: SubmitEvent<HTMLFormElement>,
-    action: string,
-    values: Record<string, string | boolean>,
-    onSuccess?: () => void,
+    action: 'request_code' | 'register',
   ) {
-    event.preventDefault();
-    if (await send(action, values)) onSuccess?.();
-  }
-
-  async function signIn(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const address = formValue(data, 'email').trim().toLowerCase();
-    const password = formValue(data, 'password');
     setEmail(address);
-    await submit(
-      event,
-      'login',
-      {
-        email: address,
-        password,
-        remember: data.get('remember') === 'on',
-      },
-      () => {
-        router.push('/account');
-      },
-    );
+    setRemember(data.get('remember') === 'on');
+    const values: Record<string, string | boolean> =
+      action === 'register'
+        ? {
+            email: address,
+            firstName: formValue(data, 'firstName'),
+            lastName: formValue(data, 'lastName'),
+            acceptedTerms: data.get('acceptedTerms') === 'on',
+            marketingOptIn: data.get('marketingOptIn') === 'on',
+          }
+        : { email: address };
+    if (await send(action, values)) setScreen('code');
   }
 
-  const emailField = (id: string, label = 'Email address') => (
+  const emailField = (id: string) => (
     <Field
       id={id}
-      label={label}
+      label="Email address"
       name="email"
       type="email"
       required
@@ -100,7 +96,7 @@ export function LoginPage() {
     />
   );
 
-  const notice = (content?: ReactNode) => (
+  const notice = (
     <>
       {problem ? (
         <p className="field-error" role="alert">
@@ -109,67 +105,45 @@ export function LoginPage() {
       ) : null}
       {status ? (
         <p className="form-status is-success" role="status">
-          {content ?? status}
+          {status}
         </p>
       ) : null}
     </>
   );
 
-  const screenTitle: Record<Screen, string> = {
-    login: 'Sign in',
-    register: 'Create your account',
-    verify: 'Verify your email',
-    forgot: 'Reset your password',
-    reset: 'Choose a new password',
-  };
-
   return (
     <div className="auth container">
       <div>
-        {screen === 'login' || screen === 'register' ? (
-          <div className="tabs" role="tablist" aria-label="Account access">
-            <button
-              className="tab"
-              {...authTabs.tab('login')}
-              aria-controls="login-panel"
-              onClick={() => {
-                authTabs.select('login');
-                setScreen('login');
-                setProblem('');
-                setStatus('');
-              }}
-            >
-              Sign in
-            </button>
-            <button
-              className="tab"
-              {...authTabs.tab('register')}
-              aria-controls="register-panel"
-              onClick={() => {
-                authTabs.select('register');
-                setScreen('register');
-                setProblem('');
-                setStatus('');
-              }}
-            >
-              Create account
-            </button>
-          </div>
-        ) : (
+        {screen === 'code' ? (
           <div className="section-head">
-            <h2 className="section-title">{screenTitle[screen]}</h2>
+            <h2 className="section-title">Enter your code</h2>
             <button
               className="link-arrow"
               type="button"
               onClick={() => {
                 authTabs.select('login');
-                setScreen('login');
-                setProblem('');
-                setStatus('');
+                show('login');
               }}
             >
               Back to sign in
             </button>
+          </div>
+        ) : (
+          <div className="tabs" role="tablist" aria-label="Account access">
+            {(['login', 'register'] as const).map((key) => (
+              <button
+                className="tab"
+                key={key}
+                {...authTabs.tab(key)}
+                aria-controls={`${key}-panel`}
+                onClick={() => {
+                  authTabs.select(key);
+                  show(key);
+                }}
+              >
+                {key === 'login' ? 'Sign in' : 'Create account'}
+              </button>
+            ))}
           </div>
         )}
 
@@ -179,50 +153,18 @@ export function LoginPage() {
             role="tabpanel"
             aria-labelledby="tab-login"
             onSubmit={(event) => {
-              void signIn(event);
+              void askForCode(event, 'request_code');
             }}
           >
+            <p>No password needed. We email you a code to sign in.</p>
             {emailField('li-email')}
-            <Field
-              id="li-pass"
-              label="Password"
-              name="password"
-              type="password"
-              required
-              minLength={12}
-              autoComplete="current-password"
-              hint="At least 12 characters."
-              full
-            />
             <Check name="remember">Keep me signed in on this device</Check>
             <div className="btn-row" style={{ marginTop: 20 }}>
               <button className="btn btn--solid" type="submit" disabled={busy}>
-                {busy ? 'Signing in…' : 'Sign in'}
-              </button>
-              <button
-                className="link-arrow"
-                type="button"
-                onClick={() => {
-                  setScreen('forgot');
-                  setProblem('');
-                  setStatus('');
-                }}
-              >
-                Forgot password?
-              </button>
-              <button
-                className="link-arrow"
-                type="button"
-                onClick={() => {
-                  setScreen('verify');
-                  setProblem('');
-                  setStatus('Enter your email address and request a new verification code.');
-                }}
-              >
-                Resend verification code
+                {busy ? 'Sending…' : 'Email me a code'}
               </button>
             </div>
-            {notice()}
+            {notice}
           </form>
         ) : null}
 
@@ -232,30 +174,7 @@ export function LoginPage() {
             role="tabpanel"
             aria-labelledby="tab-register"
             onSubmit={(event) => {
-              const data = new FormData(event.currentTarget);
-              const address = formValue(data, 'email').trim().toLowerCase();
-              setEmail(address);
-              if (formValue(data, 'password') !== formValue(data, 'passwordConfirmation')) {
-                setProblem('The passwords do not match.');
-                setStatus('');
-                return;
-              }
-              setNewPassword(formValue(data, 'password'));
-              void submit(
-                event,
-                'register',
-                {
-                  email: address,
-                  firstName: formValue(data, 'firstName'),
-                  lastName: formValue(data, 'lastName'),
-                  password: formValue(data, 'password'),
-                  acceptedTerms: data.get('acceptedTerms') === 'on',
-                  marketingOptIn: data.get('marketingOptIn') === 'on',
-                },
-                () => {
-                  setScreen('verify');
-                },
-              );
+              void askForCode(event, 'register');
             }}
           >
             <div className="form-grid">
@@ -274,27 +193,6 @@ export function LoginPage() {
                 autoComplete="family-name"
               />
               {emailField('re-email')}
-              <Field
-                id="re-pass"
-                label="Password"
-                name="password"
-                type="password"
-                required
-                minLength={12}
-                autoComplete="new-password"
-                hint="Use at least 12 characters."
-                full
-              />
-              <Field
-                id="re-pass2"
-                label="Confirm password"
-                name="passwordConfirmation"
-                type="password"
-                required
-                minLength={12}
-                autoComplete="new-password"
-                full
-              />
             </div>
             <Check name="acceptedTerms" required>
               I agree to the <Link href="/terms-and-conditions">Terms of Use</Link> and{' '}
@@ -309,47 +207,25 @@ export function LoginPage() {
             >
               {busy ? 'Creating account…' : 'Create account'}
             </button>
-            {notice()}
+            {notice}
           </form>
         ) : null}
 
-        {screen === 'verify' ? (
+        {screen === 'code' ? (
           <form
             onSubmit={(event) => {
               event.preventDefault();
               const data = new FormData(event.currentTarget);
-              const address = formValue(data, 'email').trim().toLowerCase();
-              setEmail(address);
-              void submit(
-                event,
-                'verify_email',
-                {
-                  email: address,
-                  code: formValue(data, 'code'),
-                  password: formValue(data, 'password'),
-                },
-                () => {
-                  router.push('/account');
-                },
-              );
+              const code = formValue(data, 'code').trim();
+              void send('verify_code', { email, code, remember }).then((signedIn) => {
+                if (signedIn) router.push('/account');
+              });
             }}
           >
-            <p>Enter the six-digit code we emailed to the address below.</p>
-            {emailField('verify-email')}
+            <p>Enter the six-digit code we emailed to {email}. It works for 15 minutes.</p>
             <Field
-              id="verify-password"
-              label="Your account password"
-              name="password"
-              type="password"
-              required
-              minLength={12}
-              autoComplete="current-password"
-              defaultValue={newPassword}
-              full
-            />
-            <Field
-              id="verify-code"
-              label="Verification code"
+              id="sign-in-code"
+              label="Sign-in code"
               name="code"
               required
               minLength={6}
@@ -359,94 +235,19 @@ export function LoginPage() {
               full
             />
             <button className="btn btn--solid" type="submit" disabled={busy}>
-              {busy ? 'Verifying…' : 'Verify email'}
+              {busy ? 'Checking…' : 'Sign in'}
             </button>{' '}
             <button
               className="link-arrow"
               type="button"
               disabled={busy}
-              onClick={(event) => {
-                const data = event.currentTarget.form
-                  ? new FormData(event.currentTarget.form)
-                  : new FormData();
-                const address = formValue(data, 'email').trim().toLowerCase();
-                setEmail(address);
-                void send('resend_verification', { email: address });
+              onClick={() => {
+                void send('request_code', { email });
               }}
             >
               Send a new code
             </button>
-            {notice()}
-          </form>
-        ) : null}
-
-        {screen === 'forgot' ? (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              const data = new FormData(event.currentTarget);
-              const address = formValue(data, 'email').trim().toLowerCase();
-              setEmail(address);
-              void submit(event, 'forgot_password', { email: address }, () => {
-                setScreen('reset');
-              });
-            }}
-          >
-            <p>We’ll email you a code if an account exists for the address.</p>
-            {emailField('forgot-email')}
-            <button className="btn btn--solid" type="submit" disabled={busy}>
-              {busy ? 'Sending…' : 'Send reset code'}
-            </button>
-            {notice()}
-          </form>
-        ) : null}
-
-        {screen === 'reset' ? (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              const data = new FormData(event.currentTarget);
-              void submit(
-                event,
-                'reset_password',
-                {
-                  email,
-                  code: formValue(data, 'code'),
-                  newPassword: formValue(data, 'newPassword'),
-                },
-                () => {
-                  setScreen('login');
-                  setStatus('Password reset. Sign in with your new password.');
-                },
-              );
-            }}
-          >
-            <p>Enter the code sent to {email} and choose a new password.</p>
-            <Field
-              id="reset-code"
-              label="Reset code"
-              name="code"
-              required
-              minLength={6}
-              autoComplete="one-time-code"
-              inputMode="numeric"
-              placeholder="000000"
-              full
-            />
-            <Field
-              id="reset-password"
-              label="New password"
-              name="newPassword"
-              type="password"
-              required
-              minLength={12}
-              autoComplete="new-password"
-              full
-            />
-            <button className="btn btn--solid" type="submit" disabled={busy}>
-              {busy ? 'Saving…' : 'Reset password'}
-            </button>
-            {notice()}
+            {notice}
           </form>
         ) : null}
       </div>

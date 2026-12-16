@@ -55,7 +55,8 @@ interface LivePreviewProps {
 }
 
 /** Elements an editor can point at; hover and section outlines are in `globals.css`. */
-const PICKABLE = 'h1,h2,h3,h4,h5,p,ul,ol,blockquote,img,a,button,figcaption,span';
+const PICKABLE =
+  'h1,h2,h3,h4,h5,p,ul,ol,blockquote,img,a,button,figcaption,span,[data-preview-pick]';
 
 /**
  * The CMS live preview: renders the entry being edited with the real section components (inside
@@ -81,7 +82,7 @@ export function LivePreview({
   const [kind, setKind] = useState<PreviewKind>('page');
   // The view the editor picked in the switcher (shared-data previews only).
   const [pickedView, setPickedView] = useState<string | null>(null);
-  const [issues, setIssues] = useState<string[]>([]);
+  const [issues, setIssues] = useState<{ path: string[]; text: string }[]>([]);
   const [assets, setAssets] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<number | null>(null);
   const [mode, setMode] = useState<'editing' | 'reading'>('editing');
@@ -126,13 +127,21 @@ export function LivePreview({
             window.location.origin,
           );
         } else {
-          setIssues(describeIssues(result.error.issues).map(readablePath).map(readableMessage));
+          const formatted = describeIssues(result.error.issues)
+            .map(readablePath)
+            .map(readableMessage);
+          setIssues(
+            result.error.issues.map((issue, idx) => ({
+              path: issue.path.map(String),
+              text: formatted[idx] ?? issue.message,
+            })),
+          );
           window.parent.postMessage(
             {
               type: 'radikal:preview-issues',
               issues: result.error.issues.map((issue) => ({
                 path: issue.path.map(String),
-                message: issue.message,
+                message: readableMessage(issue.message),
               })),
             },
             window.location.origin,
@@ -390,13 +399,26 @@ function visibleText(el: Element): string {
   return text;
 }
 
-function IssueList({ issues }: { issues: string[] }) {
+function IssueList({ issues }: { issues: { path: string[]; text: string }[] }) {
   return (
     <div role="status" className="mx-auto max-w-prose text-left">
       <p className="font-semibold">Not shown yet. Please complete these fields:</p>
       <ul className="mt-2 list-disc pl-6 text-sm">
         {issues.slice(0, 5).map((issue) => (
-          <li key={issue}>{issue}</li>
+          <li key={`${issue.path.join('.')}:${issue.text}`}>
+            <button
+              type="button"
+              onClick={() => {
+                window.top?.postMessage(
+                  { type: 'radikal:edit-issue', path: issue.path },
+                  window.location.origin,
+                );
+              }}
+              className="cursor-pointer text-left underline decoration-1 underline-offset-2 hover:text-moss"
+            >
+              {issue.text}
+            </button>
+          </li>
         ))}
       </ul>
     </div>

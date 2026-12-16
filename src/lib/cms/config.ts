@@ -35,12 +35,12 @@ export function buildCmsConfig({ siteUrl }: CmsConfigInput) {
     public_folder: '/images/cms',
     slug: { encoding: 'ascii', clean_accents: true, sanitize_replacement: '-' },
     // A tuple, so each collection keeps its own shape (files vs folder) for callers and tests.
-    // The order is the order of the sidebar. public/admin/enhance.js adds the group headings
-    // (Quick, Home & shop, Stories & impact) by collection name, as in the design's dashboard.
+    // The order is the order of the sidebar. public/admin/enhance.js adds task-focused group
+    // headings by collection name.
     collections: [
-      // Quick
-      pricesCollection(),
+      // Start here
       pagesCollection(),
+      pricesCollection(),
       siteCollection(),
       // Home & shop
       pageFileCollection(
@@ -873,7 +873,14 @@ function voiceFields(): CmsField[] {
       max: 200,
       fields: [
         idField('id', 'Short name for the address', 'The article is /article/this-name.'),
-        stringField('cat', 'Category (short name)', { max: 40 }),
+        {
+          name: 'cat',
+          label: 'Category (short name)',
+          widget: 'voiceCategory',
+          required: false,
+          default: 'blog',
+          hint: 'Options come from the Article categories collection.',
+        },
         stringField('title', 'Title', { max: 160 }),
         {
           name: 'date',

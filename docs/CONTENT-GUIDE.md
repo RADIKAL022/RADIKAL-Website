@@ -12,15 +12,18 @@ A one-page guide for Nora. No coding needed: everything happens in your browser.
 2. Type your email address and click **Email me a code**.
 3. Type the six-digit code from the email and click **Sign in**. A code works once and expires
    after 10 minutes.
-4. You are in. _On the left you see "Collections" with two entries: **Site settings** and
-   **Pages**. At the top: "Contents", "Media" and, on the right, **View Live ↗** (opens the
-   public website in a new tab)._
+4. You are in. _The Pages list opens first. On the left, collections are grouped by task:
+   **Pages**, **Shop**, **Stories & help**, and **Site setup**. Open a group to see its editing
+   links; only one group stays open at a time. The first collection link sits below the group
+   heading._
+   At the top, **View Live ↗** opens the public website in a new tab._
 
 No email? Check the spam folder and the spelling of your address.
 
 ## Change text on a page
 
-1. Click **Pages**. _A list of all pages appears: Home, Invest in Saradi, Our Story, …_
+1. Under **Pages**, click **Page text & photos**. _The pages appear as cards. Use **Search pages**
+   to find one by name; use **Sort by** or the list/grid controls to change the order or layout._
 2. Click the page, e.g. **Our Story**. _The editor opens. Fields are in the order of the page,
    top to bottom._
 3. At the top: **Page name** and **Search engines and sharing** (the title and short description
@@ -33,6 +36,17 @@ No email? Check the spam folder and the spelling of your address.
    before a quote; `#word` without a space stays plain text.
 6. Click **Publish** (top right) → **Publish now**. _A green message says "Entry saved"._
 7. Wait one to two minutes, then reload the website. Your change is live.
+
+Some pages display content that is edited in a separate collection. The **Edit content shown on
+this page** box above the sections has links to the relevant editor, for example **Our Voice
+articles** and **Article categories** on Our Voice. If the page has unpublished changes, confirm
+before leaving or publish them first.
+
+## Our Voice articles and categories
+
+Edit stories in **Our Voice articles**. The **Category (short name)** dropdown uses the categories
+from **Article categories**. After adding and publishing a category there, open or reload the
+articles editor to see it in the dropdown.
 
 ## Change a picture
 
@@ -84,8 +98,8 @@ design, menu and footer), and it changes as you type, before you publish.
    link with the address (e.g. `/our-team`), publish.
 
 Pages cannot be deleted from the editor (so nothing disappears by accident); ask your developer.
-Use the **Filter** button on the Pages list to see which pages are hidden from search engines,
-and **Sort by** to sort them by name.
+Use **Search pages** to find a page by name, and **Sort by** to sort the list. To check whether a
+page is hidden from search engines, open it and review **Search engines and sharing**.
 
 ## Add, remove or reorder sections
 

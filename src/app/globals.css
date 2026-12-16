@@ -9,6 +9,7 @@
   /* Colours */
   --color-*: initial;
   --color-forest: #445d4a; /* new-look forest: primary text and dark sections */
+  --color-forest-deep: #2f4535; /* darkest forest green for forest-tone sections */
   --color-moss: #445d4a; /* new-look primary green */
   --color-sage: #9db39f; /* light green bands */
   --color-mint: #eef0e1; /* soft green panels */
@@ -71,15 +72,46 @@ body:has([data-preview-mode]) [data-reveal] {
   cursor: pointer;
 }
 
-/* Keep edit mode visibly distinct even when the pointer is not over a section. */
-.cms-section-editing:not(.outline-4) {
+/* Show the dashed section outline only when hovered (selected sections keep the solid outline). */
+.cms-section-editing:not(.outline-4):hover {
   outline: 4px dashed var(--color-preview);
   outline-offset: -4px;
 }
 
 [data-preview-section]
-  :is(h1, h2, h3, h4, h5, p, ul, ol, blockquote, a, button, figcaption):hover:not(
-    :has(:is(h1, h2, h3, h4, h5, p, ul, ol, blockquote, img, a, button, figcaption):hover)
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    p,
+    ul,
+    ol,
+    blockquote,
+    a,
+    button,
+    figcaption,
+    [data-preview-pick]
+  ):hover:not(
+    :has(
+      :is(
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        p,
+        ul,
+        ol,
+        blockquote,
+        img,
+        a,
+        button,
+        figcaption,
+        [data-preview-pick]
+      ):hover
+    )
   ) {
   outline: 6px dashed var(--color-preview);
   outline-offset: 8px;

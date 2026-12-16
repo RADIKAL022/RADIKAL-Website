@@ -117,19 +117,23 @@ function CartDrawer({ open }: { open: boolean }) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setMounted(true);
       lockScroll(true);
-      const frame = requestAnimationFrame(() => {
-        setShown(true);
-        panel.current?.focus();
+      let frame2 = 0;
+      const frame1 = requestAnimationFrame(() => {
+        frame2 = requestAnimationFrame(() => {
+          setShown(true);
+          panel.current?.focus({ preventScroll: true });
+        });
       });
       return () => {
-        cancelAnimationFrame(frame);
+        cancelAnimationFrame(frame1);
+        cancelAnimationFrame(frame2);
         lockScroll(false);
       };
     }
     setShown(false);
     const t = setTimeout(() => {
       setMounted(false);
-    }, 420);
+    }, 580);
     return () => {
       clearTimeout(t);
     };

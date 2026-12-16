@@ -242,8 +242,18 @@ blockquote p {
   background: var(--paper);
 }
 .section--cocoa {
-  background: var(--cocoa);
+  background: #445d4a;
   color: #e1e8da;
+  --cocoa: #fcf8ec;
+  --terracotta: #fcf8ec;
+  --ink: #e1e8da;
+  --text: #e1e8da;
+  --muted: rgba(252, 248, 236, 0.78);
+  --line: rgba(252, 248, 236, 0.22);
+  --line-strong: rgba(252, 248, 236, 0.38);
+}
+.section--forest {
+  background: #2f4535;
 }
 .section--cocoa h1,
 .section--cocoa h2,
@@ -356,7 +366,14 @@ blockquote p {
   object-fit: cover;
 }
 @media (prefers-reduced-motion: reduce) {
-  *,
+  *:not(
+    .cart-drawer__scrim,
+    .cart-drawer__panel,
+    .acc__panel,
+    .acc__panel > div,
+    .acc__btn .icon,
+    .carousel__track
+  ),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
@@ -1473,7 +1490,7 @@ blockquote p {
 }
 .carousel__track {
   display: flex;
-  transition: transform 0.9s var(--ease-quart);
+  transition: transform 0.42s var(--ease-quart);
   will-change: transform;
 }
 .carousel__controls {
@@ -1495,9 +1512,13 @@ blockquote p {
   background: transparent;
   color: var(--cocoa);
   transition:
-    background 0.3s,
-    color 0.3s,
-    border-color 0.3s;
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    transform 0.15s;
+}
+.ctrl:active {
+  transform: scale(0.94);
 }
 .ctrl:hover {
   background: var(--cocoa);
@@ -2363,13 +2384,22 @@ blockquote p {
 .acc__panel {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.45s var(--ease-quart);
+  transition: grid-template-rows 0.38s var(--ease-quart);
 }
 .is-open > .acc__panel {
   grid-template-rows: 1fr;
 }
 .acc__panel > div {
   overflow: hidden;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 0.32s var(--ease-quart),
+    transform 0.32s var(--ease-quart);
+}
+.is-open > .acc__panel > div {
+  opacity: 1;
+  transform: none;
 }
 .acc__panel p {
   margin: 0 0 18px;
@@ -5060,10 +5090,13 @@ li > blockquote {
 .section--sage {
   background: var(--sage);
 }
-/* A section that continues the one above it (same background): removes the doubled gap. */
+/* A section that continues the one above it (same background): removes the doubled gap without overlapping backgrounds. */
+main > section.section:has(+ section.section--joined) {
+  padding-bottom: clamp(40px, 5vw, 64px);
+}
 .section--joined {
   padding-top: 0;
-  margin-top: calc(var(--section) * -1);
+  margin-top: 0;
 }
 .site-header .icon-btn.is-active {
   color: var(--terracotta);
@@ -5342,12 +5375,15 @@ body[data-cms-preview] .cookie:not(.cookie--in-flow) {
   --rv-dur: 800ms;
 }
 
-main > section.section:not([class*='--']) {
+main > section.section:not(.section--tan, .section--sand, .section--sage, .section--cocoa) {
   background: var(--ivory);
 }
 
 /* 6. Colour rhythm: every other plain cream section gets a faint sage tint, so a long page has breaks. */
-main > section.section:not([class*='--']):nth-of-type(even) {
+main
+  > section.section:not(.section--tan, .section--sand, .section--sage, .section--cocoa):nth-of-type(
+    even
+  ) {
   background: color-mix(in srgb, var(--sage) 14%, var(--ivory));
 }
 
@@ -5424,15 +5460,39 @@ main > section.section:not([class*='--']):nth-of-type(even) {
 .section--cocoa .btn:not(.btn--solid):hover {
   background: #fcf8ec;
   border-color: #fcf8ec;
-  color: var(--cocoa);
+  color: #2f4535;
 }
 .section--cocoa .btn--solid {
   background: #fcf8ec;
   border-color: #fcf8ec;
-  color: var(--cocoa);
+  color: #2f4535;
 }
 .section--cocoa .btn--solid:hover {
   background: #e1e8da;
   border-color: #e1e8da;
-  color: var(--cocoa);
+  color: #2f4535;
+}
+.section--cocoa
+  :is(
+    .doc-intro,
+    .note-box,
+    .sample-box,
+    .contact-card,
+    .panel-card,
+    .auth__aside,
+    .plan,
+    .card,
+    .chip,
+    input:not([type='radio']):not([type='checkbox']),
+    select,
+    textarea
+  ) {
+  --cocoa: #445d4a;
+  --terracotta: #445d4a;
+  --ink: #445d4a;
+  --text: #445d4a;
+  --muted: #5b7261;
+  --line: rgba(68, 93, 74, 0.18);
+  --line-strong: rgba(68, 93, 74, 0.36);
+  color: var(--text);
 }

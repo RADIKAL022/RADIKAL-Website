@@ -36,8 +36,10 @@ export function sectionClass(tone: string, extra = ''): string {
         ? 'section section--sand'
         : tone === 'sage'
           ? 'section section--sage'
-          : tone === 'moss' || tone === 'forest'
+          : tone === 'moss'
             ? 'section section--cocoa'
-            : 'section';
+            : tone === 'forest'
+              ? 'section section--cocoa section--forest'
+              : 'section';
   return `${base} ${extra}`.trim();
 }

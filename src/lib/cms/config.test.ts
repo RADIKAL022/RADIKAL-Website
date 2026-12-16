@@ -88,6 +88,26 @@ describe('CMS fields cover the whole content model', () => {
 });
 
 describe('generated config', () => {
+  it('opens the admin on the Pages collection', () => {
+    expect(config.collections[0].name).toBe('pages');
+  });
+
+  it('uses the dynamic category widget for Our Voice articles', () => {
+    const voice = config.collections.find((collection) => collection.name === 'voice');
+    if (!voice || !('files' in voice)) throw new Error('voice collection missing');
+    const articles = voice.files[0]?.fields.find((field) => field.name === 'articles');
+    const articleFields = articles?.fields as CmsField[] | undefined;
+    const category = articleFields?.find((field) => field.name === 'cat');
+
+    expect(category).toMatchObject({
+      label: 'Category (short name)',
+      widget: 'voiceCategory',
+      default: 'blog',
+      required: false,
+      hint: 'Options come from the Article categories collection.',
+    });
+  });
+
   it('allows existing text blocks to leave defaulted layout fields unset', () => {
     const choices = SECTION_BLOCKS.textBlock.fields.filter((field) => field.widget === 'select');
     expect(choices.map(({ name, required }) => [name, required])).toEqual([

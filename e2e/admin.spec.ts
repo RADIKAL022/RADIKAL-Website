@@ -85,6 +85,88 @@ test('admin uses the new-look palette and typography', async ({ page }) => {
   await expect(addSection).toHaveCSS('border-radius', '999px');
 });
 
+test('admin provides a focused, keyboard-accessible Pages dashboard', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/admin');
+
+  await expect(page).toHaveURL(/#\/collections\/pages\/?$/, { timeout: 75_000 });
+  await expect(
+    page.getByRole('main').getByRole('heading', { name: 'Page text & photos' }),
+  ).toBeVisible();
+
+  const collections = page.getByRole('complementary');
+  const pages = collections.getByRole('button', { name: 'Pages', exact: true });
+  const shop = collections.getByRole('button', { name: 'Shop', exact: true });
+  await expect(pages).toHaveAttribute('aria-expanded', 'true');
+  await expect(shop).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('.rk-sidebar-group-heading .rk-sidebar-group-toggle')).toHaveText([
+    'Pages',
+    'Shop',
+    'Stories & help',
+    'Site setup',
+  ]);
+  await expect(collections.getByRole('link', { name: 'Home page', exact: true })).toBeVisible();
+  const pageSearch = page.getByRole('searchbox', { name: 'Search pages' });
+  await expect(pageSearch).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Filter by', exact: true })).toBeHidden();
+  await pageSearch.fill('about');
+  await expect(page.locator('a[href="#/collections/pages/entries/about"]')).toBeVisible();
+  await expect(page.locator('a[href="#/collections/pages/entries/careers"]')).toBeHidden();
+  await pageSearch.fill('no matching page');
+  await expect(page.getByRole('status', { name: 'No pages match your search.' })).toBeVisible();
+  await pageSearch.fill('');
+  await expect(page.locator('a[href="#/collections/pages/entries/careers"]')).toBeVisible();
+
+  await expect
+    .poll(async () =>
+      page.locator('main [class*="-CardsGrid"]').evaluate((cards) => {
+        const firstCard = cards.firstElementChild;
+        if (!firstCard) return false;
+        return firstCard.getBoundingClientRect().width < cards.getBoundingClientRect().width * 0.75;
+      }),
+    )
+    .toBe(true);
+
+  await page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+  });
+  const listScrollPosition = await page.evaluate(() => window.scrollY);
+  const bagPage = page.locator('a[href="#/collections/pages/entries/the-bag"]');
+  await bagPage.click();
+  await expect(page.getByLabel('Page name')).toBeVisible({ timeout: 30_000 });
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/collections\/pages\/?$/);
+  await expect(collections.getByRole('button', { name: 'Pages', exact: true })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+  await expect(collections.getByRole('button', { name: 'Shop', exact: true })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  );
+  await expect(page.locator('.rk-sidebar-group-heading .rk-sidebar-group-toggle')).toHaveText([
+    'Pages',
+    'Shop',
+    'Stories & help',
+    'Site setup',
+  ]);
+  await expect(collections.getByRole('link', { name: 'Prices', exact: true })).toBeHidden();
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY), { timeout: 10_000 })
+    .toBe(listScrollPosition);
+
+  await shop.focus();
+  await shop.press('Enter');
+  await expect(shop).toHaveAttribute('aria-expanded', 'true');
+  await expect(pages).toHaveAttribute('aria-expanded', 'false');
+  await expect(collections.getByRole('link', { name: 'Home page', exact: true })).toBeHidden();
+  const prices = collections.getByRole('link', { name: 'Prices', exact: true });
+  await expect(prices).toBeVisible();
+  await prices.click();
+  await expect(page).toHaveURL(/#\/collections\/prices\/entries\/prices$/);
+});
+
 test('admin edit panes follow the owner admin design', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/admin#/collections/pages/entries/home');
@@ -130,6 +212,140 @@ test('admin edit panes follow the owner admin design', async ({ page }) => {
   await expect(preview.locator('.rk-frame')).toHaveCSS('box-shadow', 'none');
 });
 
+test('Our Voice category issues show their message and jump to the invalid field', async ({
+  page,
+  request,
+}) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 600, 'Admin editor regression runs on desktop');
+
+  const saved = await readDocument(request, 'content/voice.json');
+  const draft = JSON.parse(saved.raw) as { articles: { cat: string }[]; [key: string]: unknown };
+  const article = draft.articles[1];
+  if (!article) throw new Error('The Our Voice fixture has no articles');
+  article.cat = 'bloggssss';
+
+  await page.goto('/admin#/collections/voice/entries/voice');
+  const category = page.getByRole('combobox', { name: /^Category \(short name\)/ }).first();
+  await page.getByRole('button', { name: 'Expand' }).first().click();
+  const firstArticle = page.locator("[class*='-SortableListItem']").first();
+  await firstArticle.locator("[class*='-StyledListItemTopBar'] button").first().click();
+  await expect(category).toBeVisible({ timeout: 30_000 });
+  await expect(category.locator('option[value="blog"]')).toHaveText('Blog (blog)');
+
+  const injected = await page.evaluate((pageDraft) => {
+    const previewPane = document.querySelector<HTMLIFrameElement>('#preview-pane');
+    const liveFrame =
+      previewPane?.contentDocument?.querySelector<HTMLIFrameElement>('iframe.rk-frame');
+    liveFrame?.contentWindow?.postMessage(
+      { type: 'radikal:preview-data', kind: 'voice', page: pageDraft, assets: {} },
+      location.origin,
+    );
+    return Boolean(liveFrame?.contentWindow);
+  }, draft);
+  expect(injected).toBe(true);
+
+  const preview = page.frameLocator('#preview-pane').frameLocator('iframe.rk-frame');
+  const issue = preview.getByRole('button', { name: /unknown category "bloggssss"/ });
+  await expect(issue).toBeVisible();
+  await expect
+    .poll(() =>
+      category.evaluate((element) => {
+        const control = element.closest('[class*="-ControlContainer"]');
+        return control?.getAttribute('data-rk-error');
+      }),
+    )
+    .toContain('unknown category "bloggssss"');
+
+  await issue.click();
+  await expect(category).toBeFocused();
+});
+
+test('Our Voice article category dropdown loads newly published categories', async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  const file = 'content/voice.json';
+  const original = await readDocument(request, file);
+  const voice = JSON.parse(original.raw) as {
+    categories: { id: string; label: string; icon: string }[];
+    [key: string]: unknown;
+  };
+  voice.categories = [
+    ...voice.categories.filter((category) => category.id !== 'testing'),
+    { id: 'testing', label: 'Testing', icon: 'pen' },
+  ];
+  try {
+    const response = await request.put('/api/cms/content', {
+      headers: { origin: new URL(baseURL ?? page.url()).origin },
+      data: { ...original, raw: JSON.stringify(voice) },
+    });
+    expect(response.ok()).toBe(true);
+
+    await page.goto('/admin#/collections/voice/entries/voice');
+    await page.getByRole('button', { name: 'Expand' }).first().click();
+    const firstArticle = page.locator("[class*='-SortableListItem']").first();
+    await firstArticle.locator("[class*='-StyledListItemTopBar'] button").first().click();
+
+    const category = page.getByRole('combobox', { name: /^Category \(short name\)/ }).first();
+    await expect(category).toBeVisible({ timeout: 30_000 });
+    await expect(category.locator('option[value="testing"]')).toHaveText('Testing (testing)');
+    await category.selectOption('testing');
+    await expect(category).toHaveValue('testing');
+  } finally {
+    await restoreDocument(request, original, new URL(baseURL ?? page.url()).origin);
+  }
+});
+
+test('Our Voice page links directly to its shared article editors', async ({ page }) => {
+  const pageLinks = [
+    {
+      slug: 'home',
+      links: [['Edit testimonials', '#/collections/testimonials/entries/home']],
+    },
+    {
+      slug: 'shop',
+      links: [
+        ['Edit products', '#/collections/products/entries/products'],
+        ['Edit shop categories', '#/collections/shopCategories/entries/shopCategories'],
+        ['Edit partner brands', '#/collections/brands/entries/brands'],
+      ],
+    },
+    {
+      slug: 'the-bag',
+      links: [
+        ['Edit subscription bags', '#/collections/bags/entries/bags'],
+        ['Edit products', '#/collections/products/entries/products'],
+      ],
+    },
+    {
+      slug: 'lookbook',
+      links: [['Edit lookbooks', '#/collections/lookbooks/entries/lookbooks']],
+    },
+    {
+      slug: 'our-voice',
+      links: [
+        ['Edit Our Voice articles', '#/collections/voice/entries/voice'],
+        ['Edit article categories', '#/collections/voiceCategories/entries/voiceCategories'],
+      ],
+    },
+  ] as const;
+
+  for (const { slug, links } of pageLinks) {
+    await page.goto(`/admin#/collections/pages/entries/${slug}`);
+    for (const [label, href] of links) {
+      await expect(page.getByRole('link', { name: label })).toHaveAttribute('href', href, {
+        timeout: 30_000,
+      });
+    }
+  }
+
+  await page.goto('/admin#/collections/pages/entries/our-voice');
+  await page.getByRole('link', { name: 'Edit Our Voice articles' }).click();
+  await expect(page).toHaveURL(/#\/collections\/voice\/entries\/voice$/);
+  await expect(page.getByText('9 articles')).toBeVisible({ timeout: 30_000 });
+});
+
 test('editor can open every collection and a page with its sections', async ({ page }) => {
   const problems: string[] = [];
   page.on('console', (message) => {
@@ -145,6 +361,9 @@ test('editor can open every collection and a page with its sections', async ({ p
   await expect(collections.getByRole('link', { name: 'Page text & photos' })).toBeVisible({
     timeout: 30_000,
   });
+  for (const group of ['Home & shop', 'Stories & impact', 'Help & legal', 'Structure']) {
+    await collections.getByRole('button', { name: group, exact: true }).click();
+  }
   // Every section of the design's dashboard is in the sidebar, under its group heading.
   for (const name of [
     'Prices',

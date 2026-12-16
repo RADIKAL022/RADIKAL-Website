@@ -44,7 +44,7 @@ export const TONES: Readonly<Record<Tone, ToneClasses>> = {
     link: 'text-cream underline decoration-1 underline-offset-4',
   },
   forest: {
-    section: 'bg-forest text-cream',
+    section: 'bg-forest-deep text-cream',
     button: 'bg-cream text-forest hover:bg-mint',
     muted: 'text-mint',
     link: 'text-cream underline decoration-1 underline-offset-4',

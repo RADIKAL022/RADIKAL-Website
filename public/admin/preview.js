@@ -578,9 +578,11 @@
     pane
       .querySelectorAll('[data-rk-invalid]')
       .forEach((el) => el.removeAttribute('data-rk-invalid'));
+    pane.querySelectorAll('[data-rk-error]').forEach((el) => el.removeAttribute('data-rk-error'));
     pane
       .querySelectorAll('[data-rk-has-invalid]')
       .forEach((el) => el.removeAttribute('data-rk-has-invalid'));
+    const messages = new Map();
     for (const issue of issues) {
       const path = Array.isArray(issue.path) ? issue.path : [];
       if (!path.length) continue;
@@ -601,8 +603,63 @@
           matched = fieldCtrl;
         }
       }
-      if (matched) matched.setAttribute('data-rk-invalid', 'true');
+      if (matched) {
+        const message = String(issue.message || '').trim();
+        messages.set(matched, [...(messages.get(matched) || []), message].filter(Boolean));
+      }
     }
+    for (const [matched, errors] of messages) {
+      matched.setAttribute('data-rk-invalid', 'true');
+      if (errors.length) matched.setAttribute('data-rk-error', [...new Set(errors)].join('; '));
+    }
+  }
+
+  async function editIssue(path) {
+    const pane = document.querySelector('[class*="-ControlPaneContainer"]');
+    if (!pane || !Array.isArray(path) || path.length === 0) return;
+    const release = pinScroll();
+    let scope = pane;
+    let matched = null;
+    for (let i = 0; i < path.length; i += 1) {
+      const segment = String(path[i]);
+      if (/^\d+$/.test(segment)) {
+        let item = topLevelListItems(scope)[Number(segment)];
+        if (!item) {
+          const expand = Array.from(scope.querySelectorAll('button[aria-label="Expand"]')).find(
+            visible,
+          );
+          if (expand) /** @type {HTMLElement} */ (expand).click();
+          await wait(100);
+          item = topLevelListItems(scope)[Number(segment)];
+        }
+        if (!item) break;
+        scope = item;
+        matched = item;
+      } else {
+        let field = findFieldContainer(scope, segment);
+        if (!field && scope.matches('[class*="-SortableListItem"]') && !isOpen(scope)) {
+          const toggle = scope.querySelector('[class*="-StyledListItemTopBar"] button');
+          if (toggle) /** @type {HTMLElement} */ (toggle).click();
+          await wait(100);
+          field = findFieldContainer(scope, segment);
+        }
+        if (!field) break;
+        scope = field;
+        matched = field;
+      }
+    }
+    if (!matched) return void release(document.body);
+    await reveal(matched);
+    const control = matched.matches('input, select, textarea, [contenteditable="true"]')
+      ? matched
+      : matched.querySelector(
+          'input:not([type="file"]), select, textarea, [contenteditable="true"]',
+        );
+    if (control && !control.hasAttribute('disabled')) {
+      /** @type {HTMLElement} */ (control).focus({ preventScroll: true });
+    }
+    await release(matched, 'center');
+    flash(matched);
   }
 
   let issueRaf = 0;
@@ -614,6 +671,15 @@
 
   window.addEventListener('message', (event) => {
     const data = event.data;
+    if (
+      event.origin === ORIGIN &&
+      data &&
+      data.type === 'radikal:edit-issue' &&
+      Array.isArray(data.path)
+    ) {
+      void editIssue(data.path);
+      return;
+    }
     if (event.origin === ORIGIN && data && data.type === 'radikal:edit-page-field') {
       void editPageField(String(data.field));
       return;

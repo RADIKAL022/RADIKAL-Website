@@ -211,6 +211,79 @@ button[aria-label='Sync scrolling'] {
   padding: 24px clamp(20px, 3vw, 36px) 48px !important;
 }
 
+.rk-related-content {
+  margin-bottom: 24px;
+  padding: 14px 16px;
+  border: 1px solid var(--rk-line);
+  border-left: 3px solid var(--rk-forest);
+  background: #fff;
+}
+
+.rk-related-content__title {
+  margin: 0 0 10px;
+  color: var(--rk-forest);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rk-related-content__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rk-related-content__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid var(--rk-line);
+  border-radius: 999px;
+  background: var(--rk-mint);
+  color: var(--rk-forest);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.rk-related-content__link:hover {
+  background: var(--rk-wash);
+  color: var(--rk-moss);
+}
+
+.rk-related-content__link:focus-visible {
+  outline: 2px solid var(--rk-accent);
+  outline-offset: 2px;
+}
+
+.rk-voice-category-widget__select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--rk-sage);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--rk-forest);
+  font: inherit;
+}
+
+.rk-voice-category-widget__message,
+.rk-voice-category-widget__error {
+  margin: 8px 0 0;
+  color: var(--rk-muted);
+  font-size: 12px;
+}
+
+.rk-voice-category-widget__error {
+  color: var(--rk-error-dark);
+}
+
+.rk-voice-category-widget__error button {
+  margin-top: 6px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 [class*='-PreviewPaneContainer']:not([class*='-ControlPaneContainer']) {
   box-sizing: border-box !important;
   background-color: var(--rk-cream) !important;
@@ -394,6 +467,15 @@ button[aria-label='Sync scrolling'] {
   border-color: var(--rk-error) !important;
   background-color: var(--rk-error-bg) !important;
   box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.14) !important;
+}
+
+[class*='-ControlContainer'][data-rk-invalid='true']::after {
+  content: attr(data-rk-error);
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--rk-error-dark);
 }
 
 [class*='-SortableListItem'][data-rk-has-invalid='true'] {
@@ -785,45 +867,91 @@ button[aria-label='Sync scrolling'] {
 }
 
 /*
- * Sidebar groups, as in the design's dashboard (Quick / Home & shop / Stories & impact / Help &
- * legal / Structure). Decap has no groups: public/admin/enhance.js tags each sidebar item with its
- * group, the heading is drawn above the group's first item, and clicking it folds the group.
+ * Sidebar groups keep common tasks prominent without putting the group control on top of its
+ * first collection link.
  */
-li[data-rk-first='true'] {
-  position: relative;
-  margin-top: 40px;
+.rk-sidebar-group-heading {
+  margin-top: 12px;
 }
 
-li[data-rk-first='true']::before {
-  content: attr(data-rk-group) '  ▾';
-  position: absolute;
-  top: -28px;
-  right: 0;
-  left: 0;
-  padding: 4px 12px;
+.rk-sidebar-group-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 34px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 0;
+  background: transparent;
   color: var(--rk-muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   cursor: pointer;
+  font: 600 11px/1.3 var(--rk-font-sans);
+  letter-spacing: 0.12em;
+  text-align: left;
+  text-transform: uppercase;
 }
 
-li[data-rk-first='true'][data-rk-folded='true']::before {
-  content: attr(data-rk-group) '  ▸';
+.rk-sidebar-group-toggle:hover {
+  color: var(--rk-forest);
 }
 
-li[data-rk-group][data-rk-folded='true'] > a {
+.rk-sidebar-group-toggle:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--rk-moss);
+  outline-offset: -2px;
+}
+
+.rk-sidebar-group-toggle::after {
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  content: '';
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+}
+
+.rk-sidebar-group-toggle[aria-expanded='false']::after {
+  transform: rotate(-45deg);
+}
+
+li[data-rk-group][data-rk-folded='true'] {
   display: none;
 }
 
-li[data-rk-group][data-rk-folded='true']:not([data-rk-first='true']) {
-  display: none;
+/* A simple title search replaces the Pages collection's advanced "Filter by" menu. */
+.rk-pages-search {
+  box-sizing: border-box;
+  flex: 1 1 220px;
+  width: min(100%, 360px);
+  min-width: 180px;
+  padding: 8px 12px;
+  border: 1px solid var(--rk-line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--rk-forest);
+  font: 400 14px/1.4 var(--rk-font-sans);
 }
 
-li[data-rk-first='true'][data-rk-folded='true'] {
-  margin-top: 40px;
-  min-height: 4px;
+.rk-pages-search::placeholder {
+  color: var(--rk-muted);
+}
+
+.rk-pages-search:focus-visible {
+  border-color: var(--rk-moss);
+  outline: 2px solid var(--rk-moss);
+  outline-offset: 1px;
+}
+
+.rk-pages-filter-control {
+  display: none !important;
+}
+
+.rk-pages-empty {
+  margin: 20px 0;
+  color: var(--rk-muted);
+  text-align: center;
 }
 
 /* ---------- Prices screen (public/admin/prices.js) ---------- */

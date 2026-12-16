@@ -50,7 +50,8 @@ describe('buildCmsConfig', () => {
   });
 
   it('treats every JSON file in content/pages as a page editors can add to', () => {
-    const pages = config.collections[1];
+    const pages = config.collections.find((collection) => collection.name === 'pages');
+    if (!pages || !('fields' in pages)) throw new Error('pages collection missing');
     expect(pages).toMatchObject({
       folder: 'content/pages',
       format: 'json',

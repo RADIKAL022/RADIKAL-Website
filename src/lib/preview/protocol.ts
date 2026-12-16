@@ -68,6 +68,12 @@ export interface PreviewIssuesMessage {
   issues: PreviewIssue[];
 }
 
+/** Preview → editor: jump to and focus the field for a clicked validation issue. */
+export interface EditIssueMessage {
+  type: 'radikal:edit-issue';
+  path: string[];
+}
+
 export type EditorToPreview = PreviewDataMessage | PreviewFocusMessage | PreviewModeMessage;
 
 /** Narrowing for messages the preview accepts. */

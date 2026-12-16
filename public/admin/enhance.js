@@ -40,49 +40,376 @@
     footer: 'footer',
   };
 
+  const PAGE_DATA_LINKS = {
+    home: [{ label: 'Edit testimonials', collection: 'testimonials', entry: 'home' }],
+    shop: [
+      { label: 'Edit products', collection: 'products', entry: 'products' },
+      { label: 'Edit shop categories', collection: 'shopCategories', entry: 'shopCategories' },
+      { label: 'Edit partner brands', collection: 'brands', entry: 'brands' },
+    ],
+    'the-bag': [
+      { label: 'Edit subscription bags', collection: 'bags', entry: 'bags' },
+      { label: 'Edit products', collection: 'products', entry: 'products' },
+    ],
+    lookbook: [{ label: 'Edit lookbooks', collection: 'lookbooks', entry: 'lookbooks' }],
+    'our-voice': [
+      { label: 'Edit Our Voice articles', collection: 'voice', entry: 'voice' },
+      { label: 'Edit article categories', collection: 'voiceCategories', entry: 'voiceCategories' },
+    ],
+  };
+
+  function renderPageDataLinks() {
+    const slug = /^#\/collections\/pages\/entries\/([^/]+)/.exec(window.location.hash)?.[1];
+    const links =
+      slug && Object.prototype.hasOwnProperty.call(PAGE_DATA_LINKS, slug)
+        ? PAGE_DATA_LINKS[slug]
+        : null;
+    const existing = document.getElementById('rk-related-content');
+    if (!links) {
+      existing?.remove();
+      return;
+    }
+
+    const pane = document.querySelector(
+      '[class*="-ControlPaneContainer"]:not([class*="-PreviewPaneContainer"])',
+    );
+    if (!pane) return;
+    const sectionLabel = Array.from(pane.querySelectorAll('[class*="-FieldLabel"]')).find(
+      (element) => element.textContent?.includes('Page sections'),
+    );
+    const sectionControl = sectionLabel?.closest('[class*="-ControlContainer"]') ?? null;
+    if (!sectionControl?.parentElement || existing?.dataset.rkPage === slug) return;
+    existing?.remove();
+
+    const panel = document.createElement('section');
+    panel.id = 'rk-related-content';
+    panel.dataset.rkPage = slug;
+    panel.className = 'rk-related-content';
+    panel.setAttribute('aria-label', 'Edit content shown on this page');
+
+    const heading = document.createElement('p');
+    heading.className = 'rk-related-content__title';
+    heading.textContent = 'Edit content shown on this page';
+    panel.append(heading);
+
+    const actions = document.createElement('div');
+    actions.className = 'rk-related-content__actions';
+    for (const link of links) {
+      const anchor = document.createElement('a');
+      anchor.className = 'rk-related-content__link';
+      anchor.href = `#/collections/${link.collection}/entries/${link.entry}`;
+      anchor.textContent = link.label;
+      actions.append(anchor);
+    }
+    panel.append(actions);
+    sectionControl.parentElement.insertBefore(panel, sectionControl);
+  }
+
+  new MutationObserver(renderPageDataLinks).observe(document.body, {
+    childList: true,
+    subtree: true,
+  });
+  window.addEventListener('hashchange', renderPageDataLinks);
+
+  document.addEventListener(
+    'click',
+    (event) => {
+      const target = event.target;
+      if (!(target instanceof Element) || !target.closest('#rk-related-content a')) return;
+      const unsaved = document.querySelector('[class*="-BackStatusChanged"]');
+      if (
+        unsaved &&
+        !window.confirm('This page has unpublished changes. Leave without publishing them?')
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    },
+    true,
+  );
+
   /**
-   * Sidebar groups, as in the design's dashboard: collapsible headings over the collections. Each
-   * sidebar item is tagged with its group; the heading is drawn by the CSS on the group's first
-   * item, and clicking it folds the group.
+   * Sidebar groups keep the common editing tasks visible and the rest out of the way. Each group
+   * gets a real button so it can be expanded with a mouse or keyboard.
    */
   const GROUPS = [
-    ['Quick', ['prices', 'pages', 'settings']],
-    ['Home & shop', ['home', 'bags', 'products', 'productDefaults', 'shopCategories', 'brands']],
-    ['Stories & impact', ['lookbooks', 'testimonials', 'impact', 'voice', 'voiceCategories']],
-    ['Help & legal', ['faqs', 'shipping', 'legal', 'careers', 'contactTopics']],
-    ['Structure', ['nav', 'footer']],
+    ['Pages', ['pages', 'home', 'impact']],
+    ['Shop', ['prices', 'bags', 'products', 'productDefaults', 'shopCategories', 'brands']],
+    [
+      'Stories & help',
+      [
+        'lookbooks',
+        'testimonials',
+        'voice',
+        'voiceCategories',
+        'faqs',
+        'shipping',
+        'legal',
+        'careers',
+        'contactTopics',
+      ],
+    ],
+    ['Site setup', ['settings', 'nav', 'footer']],
   ];
-  const folded = new Set();
+  const folded = new Set(GROUPS.slice(1).map(([label]) => label));
+  function openGroup(label) {
+    folded.clear();
+    GROUPS.forEach(([group]) => {
+      if (group !== label) folded.add(group);
+    });
+  }
+
   function tagSidebar() {
+    let ready = true;
+    let sidebarList = null;
+    const orderedItems = [];
     for (const [label, names] of GROUPS) {
-      names.forEach((name, index) => {
+      const groupItems = [];
+      let groupHeading = null;
+      names.forEach((name) => {
         const link = document.querySelector(
           `[class*="-SidebarNavLink"][href$="/collections/${name}"]`,
         );
         const item = link?.closest('li');
-        if (!item) return;
-        const first = index === 0;
-        if (item.dataset.rkGroup !== label) item.dataset.rkGroup = label;
-        if (first && item.dataset.rkFirst !== 'true') item.dataset.rkFirst = 'true';
+        const list = item?.parentElement;
+        if (!link || !item || !list) {
+          ready = false;
+          return;
+        }
+        if (sidebarList && sidebarList !== list) {
+          ready = false;
+          return;
+        }
+        sidebarList = list;
+        item.dataset.rkGroup = label;
+        let heading = Array.from(list.children).find(
+          (child) => child instanceof HTMLLIElement && child.dataset.rkGroupHeading === label,
+        );
+        if (!heading) {
+          heading = document.createElement('li');
+          heading.className = 'rk-sidebar-group-heading';
+          heading.dataset.rkGroupHeading = label;
+          const toggle = document.createElement('button');
+          toggle.type = 'button';
+          toggle.className = 'rk-sidebar-group-toggle';
+          toggle.addEventListener('click', () => {
+            if (folded.has(label)) openGroup(label);
+            else folded.add(label);
+            tagSidebar();
+          });
+          heading.append(toggle);
+          list.insertBefore(heading, item);
+        }
+        groupHeading = heading;
+        const toggle = heading.querySelector('.rk-sidebar-group-toggle');
+        if (toggle) {
+          if (toggle.textContent !== label) toggle.textContent = label;
+          toggle.setAttribute('aria-expanded', String(!folded.has(label)));
+        }
         const hide = folded.has(label) ? 'true' : 'false';
         if (item.dataset.rkFolded !== hide) item.dataset.rkFolded = hide;
+        groupItems.push(item);
       });
+      if (groupHeading) orderedItems.push(groupHeading, ...groupItems);
     }
+
+    if (ready && sidebarList) {
+      const currentItems = Array.from(sidebarList.children);
+      if (
+        currentItems.length !== orderedItems.length ||
+        currentItems.some((item, index) => item !== orderedItems[index])
+      ) {
+        sidebarList.append(...orderedItems);
+      }
+    }
+    return ready;
   }
-  new MutationObserver(tagSidebar).observe(document.body, { childList: true, subtree: true });
+
+  let lastCollection = '';
+  let pagesGridApplied = false;
+  let pagesGridTimer = 0;
+  let pagesListObserver;
+  let pagesSearchQuery = '';
+  let sidebarObserver;
+  let bootstrapObserver;
+  function isPagesList() {
+    return /^#\/collections\/pages\/?$/.test(window.location.hash);
+  }
+  function applyPagesGrid() {
+    if (pagesGridApplied || !isPagesList()) return false;
+    const gridButton = document.querySelector('button[aria-label="Grid view option"]');
+    const cards = document.querySelector('[class*="-CardsGrid"]');
+    const firstCard = Array.from(cards?.children ?? []).find(
+      (card) => card instanceof HTMLElement && !card.hidden,
+    );
+    if (!(gridButton instanceof HTMLButtonElement) || !cards || !firstCard) return false;
+
+    const listWidth = cards.getBoundingClientRect().width;
+    const cardWidth = firstCard.getBoundingClientRect().width;
+    if (listWidth <= 0 || cardWidth <= 0) return false;
+    if (cardWidth >= listWidth - 24) gridButton.click();
+    pagesGridApplied = true;
+    return true;
+  }
+  function applyPagesSearch() {
+    if (!isPagesList()) return false;
+    const main = document.querySelector('main');
+    const controls = main?.querySelector('[class*="-CollectionControlsContainer"]');
+    const cards = main?.querySelector('[class*="-CardsGrid"]');
+    if (!controls || !cards) return false;
+
+    let search = controls.querySelector('.rk-pages-search');
+    if (!search) {
+      search = document.createElement('input');
+      search.className = 'rk-pages-search';
+      search.type = 'search';
+      search.placeholder = 'Search pages';
+      search.setAttribute('aria-label', 'Search pages');
+      search.value = pagesSearchQuery;
+      search.addEventListener('input', () => {
+        pagesSearchQuery = search.value.trim().toLocaleLowerCase();
+        applyPagesSearch();
+      });
+      controls.insertBefore(search, controls.firstChild);
+    }
+
+    const filterButton = Array.from(controls.querySelectorAll('[role="button"]')).find(
+      (button) => button.textContent?.trim() === 'Filter by',
+    );
+    filterButton?.closest('[class*="-StyledWrapper"]')?.classList.add('rk-pages-filter-control');
+
+    let visibleCards = 0;
+    for (const card of cards.children) {
+      if (!(card instanceof HTMLElement) || !card.matches('li')) continue;
+      const matches =
+        !pagesSearchQuery || card.textContent?.toLocaleLowerCase().includes(pagesSearchQuery);
+      card.hidden = !matches;
+      if (matches) visibleCards += 1;
+    }
+
+    let emptyMessage = main.querySelector('.rk-pages-empty');
+    if (!emptyMessage) {
+      emptyMessage = document.createElement('p');
+      emptyMessage.className = 'rk-pages-empty';
+      emptyMessage.setAttribute('role', 'status');
+      emptyMessage.textContent = 'No pages match your search.';
+      cards.insertAdjacentElement('afterend', emptyMessage);
+    }
+    emptyMessage.hidden = !pagesSearchQuery || visibleCards > 0;
+
+    applyPagesGrid();
+    if (!pagesListObserver) {
+      pagesListObserver = new MutationObserver(applyPagesSearch);
+      pagesListObserver.observe(main, { childList: true, subtree: true });
+    }
+    return true;
+  }
+  function schedulePagesListTools() {
+    if (!isPagesList()) {
+      if (pagesGridTimer) {
+        window.clearInterval(pagesGridTimer);
+        pagesGridTimer = 0;
+      }
+      pagesListObserver?.disconnect();
+      pagesListObserver = undefined;
+      document.querySelectorAll('.rk-pages-search, .rk-pages-empty').forEach((element) => {
+        element.remove();
+      });
+      document.querySelectorAll('.rk-pages-filter-control').forEach((element) => {
+        element.classList.remove('rk-pages-filter-control');
+      });
+      document.querySelectorAll('main [class*="-CardsGrid"] > li[hidden]').forEach((card) => {
+        card.hidden = false;
+      });
+      pagesSearchQuery = '';
+      return;
+    }
+    if (applyPagesSearch() || pagesGridTimer) return;
+    let attempts = 0;
+    pagesGridTimer = window.setInterval(() => {
+      if (applyPagesSearch() || ++attempts >= 40 || !isPagesList()) {
+        window.clearInterval(pagesGridTimer);
+        pagesGridTimer = 0;
+      }
+    }, 250);
+  }
+  function updateAdminNavigation() {
+    const collection = /^#\/collections\/([^/]+)/.exec(window.location.hash)?.[1] ?? '';
+    if (collection !== lastCollection) {
+      lastCollection = collection;
+      const activeGroup = GROUPS.find(([, names]) => names.includes(collection))?.[0];
+      if (activeGroup) openGroup(activeGroup);
+    }
+
+    tagSidebar();
+    const root = document.getElementById('nc-root');
+    if (root && !sidebarObserver) {
+      sidebarObserver = new MutationObserver((records) => {
+        const sidebarChanged = records.some((record) => {
+          const target =
+            record.target instanceof Element ? record.target : record.target.parentElement;
+          if (target?.closest('[class*="-SidebarContainer"]')) return true;
+          return Array.from(record.addedNodes).some(
+            (node) =>
+              node instanceof Element &&
+              (node.matches('[class*="-SidebarContainer"]') ||
+                node.querySelector('[class*="-SidebarContainer"]')),
+          );
+        });
+        if (sidebarChanged) updateAdminNavigation();
+      });
+      sidebarObserver.observe(root, { childList: true, subtree: true });
+      bootstrapObserver?.disconnect();
+    }
+    schedulePagesListTools();
+  }
+
+  bootstrapObserver = new MutationObserver(updateAdminNavigation);
+  bootstrapObserver.observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('hashchange', updateAdminNavigation);
+  updateAdminNavigation();
+  renderPageDataLinks();
+
+  let pagesListScrollPosition = null;
   document.addEventListener(
     'click',
     (event) => {
-      const item = event.target;
-      // A click on the heading (drawn on the li itself) lands on the li, not on its link.
-      if (!(item instanceof HTMLElement) || item.tagName !== 'LI' || !item.dataset.rkFirst) return;
-      const label = item.dataset.rkGroup ?? '';
-      if (folded.has(label)) folded.delete(label);
-      else folded.add(label);
-      tagSidebar();
+      const target = event.target;
+      if (!(target instanceof Element) || !isPagesList()) return;
+      const entryLink = target.closest('a[href^="#/collections/pages/entries/"]');
+      if (entryLink) pagesListScrollPosition = window.scrollY;
     },
     true,
   );
+  window.addEventListener('hashchange', (event) => {
+    const before = new URL(event.oldURL).hash;
+    const after = new URL(event.newURL).hash;
+    if (
+      pagesListScrollPosition === null ||
+      !/^#\/collections\/pages\/entries\//.test(before) ||
+      !/^#\/collections\/pages\/?$/.test(after)
+    ) {
+      return;
+    }
+
+    let attempts = 0;
+    const timer = window.setInterval(() => {
+      const cards = document.querySelector('main [class*="-CardsGrid"]');
+      if (cards?.firstElementChild) {
+        window.scrollTo(0, pagesListScrollPosition);
+        if (
+          Math.abs(window.scrollY - pagesListScrollPosition) < 2 ||
+          window.scrollY + window.innerHeight >= document.documentElement.scrollHeight
+        ) {
+          pagesListScrollPosition = null;
+          window.clearInterval(timer);
+          return;
+        }
+      }
+      if (++attempts >= 40) window.clearInterval(timer);
+    }, 100);
+  });
+
   document.addEventListener(
     'click',
     (event) => {

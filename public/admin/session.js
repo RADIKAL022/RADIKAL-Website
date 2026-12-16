@@ -33,11 +33,55 @@
       } else if (/^(?:log ?in|sign ?in)$/.test(label)) {
         event.preventDefault();
         event.stopImmediatePropagation();
-        window.location.assign('/api/auth?mode=storage');
+        window.location.assign('/admin');
       }
     },
     true,
   );
+
+  // Email-code login: first ask for a code, then swap it for the editor session cookie.
+  const form = document.getElementById('admin-login-form');
+  const emailInput = document.getElementById('admin-login-email');
+  const codeRow = document.getElementById('admin-login-code-row');
+  const codeInput = document.getElementById('admin-login-code');
+  const submit = document.getElementById('admin-login-submit');
+  if (form && emailInput && codeRow && codeInput && submit) {
+    let codeSent = false;
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      submit.disabled = true;
+      try {
+        const response = await fetch('/api/admin-login', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(
+            codeSent
+              ? { action: 'verify_code', email: emailInput.value, code: codeInput.value.trim() }
+              : { action: 'request_code', email: emailInput.value },
+          ),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          if (message) message.textContent = result.error || 'Something went wrong. Try again.';
+        } else if (codeSent) {
+          window.location.assign('/admin');
+          return;
+        } else {
+          codeSent = true;
+          codeRow.hidden = false;
+          emailInput.readOnly = true;
+          submit.textContent = 'Sign in';
+          if (message) message.textContent = result.message || 'Check your email for the code.';
+          codeInput.focus();
+        }
+      } catch {
+        if (message) message.textContent = 'Could not reach the server. Try again.';
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
 
   fetch('/api/cms/session', { credentials: 'same-origin', cache: 'no-store' })
     .then(async (response) => {
@@ -56,7 +100,7 @@
         window.CMS.init();
         return;
       }
-      showLogin('Sign in with an authorised GitHub account to continue.');
+      showLogin('Enter your editor email and we will send you a sign-in code.');
     })
     .catch(() => showLogin('The editor session could not be checked. Try again or sign in.'));
 })();

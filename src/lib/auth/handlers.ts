@@ -114,6 +114,10 @@ export function handleAuthRequest(request: Request, deps: AuthDeps): Response {
     );
   }
   const storage = new URL(request.url).searchParams.get('mode') === 'storage';
+  // Editors normally sign in by emailed code (/api/admin-login); GitHub is opt-in.
+  if (storage && deps.env.CMS_GITHUB_LOGIN !== '1') {
+    return textResponse(404, 'GitHub editor login is turned off. Use the email code on /admin.');
+  }
   if (
     storage &&
     (new URL(request.url).origin !== config.adminOrigin || !cmsSessionCookie(deps.env))
@@ -154,6 +158,9 @@ export async function handleCallbackRequest(request: Request, deps: AuthDeps): P
   const params = new URL(request.url).searchParams;
   const outcome = await resolveOutcome(request, params, config, deps.fetch);
   if (outcome.status === 'success' && params.get('state')?.startsWith('storage.')) {
+    if (deps.env.CMS_GITHUB_LOGIN !== '1') {
+      return textResponse(404, 'GitHub editor login is turned off. Use the email code on /admin.');
+    }
     const session = cmsSessionCookie(deps.env);
     if (!session || new URL(request.url).origin !== config.adminOrigin) {
       return textResponse(503, 'CMS storage login is not configured for this origin.');

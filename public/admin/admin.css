@@ -931,6 +931,50 @@ li[data-rk-first='true'][data-rk-folded='true'] {
   text-decoration: none;
 }
 
+#admin-login form {
+  display: grid;
+  gap: 8px;
+  width: min(320px, 100%);
+  text-align: left;
+}
+
+#admin-login label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#admin-login input {
+  padding: 12px 14px;
+  border: 1px solid #829a7f;
+  border-radius: 12px;
+  background: #fff;
+  color: #052812;
+  font: inherit;
+}
+
+#admin-login button {
+  margin-top: 8px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: #052812;
+  color: #fffaf1;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#admin-login button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+#admin-login input:focus-visible,
+#admin-login button:focus-visible {
+  outline: 3px solid #829a7f;
+  outline-offset: 3px;
+}
+
 #admin-login a:focus-visible {
   outline: 3px solid #829a7f;
   outline-offset: 3px;

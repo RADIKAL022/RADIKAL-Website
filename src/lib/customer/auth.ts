@@ -22,7 +22,13 @@ const MAX_CODE_ATTEMPTS = 5;
  * allowance. A code is the only thing needed to sign in, so the daily cap also bounds how many
  * codes can ever be guessed at.
  */
-const MAIL_ACTIONS = new Set(['register', 'request_code', 'contact', 'newsletter']);
+const MAIL_ACTIONS = new Set([
+  'register',
+  'request_code',
+  'contact',
+  'newsletter',
+  'admin_request_code',
+]);
 const MAILS_PER_HOUR = 5;
 const MAILS_PER_DAY = 12;
 

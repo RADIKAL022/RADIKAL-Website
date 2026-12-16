@@ -76,7 +76,22 @@
     <section id="admin-login" hidden aria-labelledby="admin-login-title">
       <h1 id="admin-login-title">Log in to edit the website</h1>
       <p id="admin-login-message">Checking your editor session…</p>
-      <a href="/api/auth?mode=storage">Continue with GitHub</a>
+      <form id="admin-login-form" novalidate>
+        <label for="admin-login-email">Email address</label>
+        <input id="admin-login-email" type="email" autocomplete="email" required />
+        <div id="admin-login-code-row" hidden>
+          <label for="admin-login-code">Six-digit code from your email</label>
+          <input
+            id="admin-login-code"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="6"
+            pattern="[0-9]{6}"
+          />
+        </div>
+        <button id="admin-login-submit" type="submit">Email me a code</button>
+      </form>
     </section>
     <script src="/admin/session-bootstrap.js"></script>
     <!-- Decap CMS, pinned to an exact version and verified with Subresource Integrity. -->

@@ -259,7 +259,11 @@ describe('GET /api/callback', () => {
 describe('D1/R2 editor login', () => {
   it('sets an HttpOnly editor session and redirects without exposing the GitHub token', async () => {
     const d = deps({
-      env: { ...env, CMS_SESSION_SECRET: 'test-secret-for-the-editor-session-123456' },
+      env: {
+        ...env,
+        CMS_GITHUB_LOGIN: '1',
+        CMS_SESSION_SECRET: 'test-secret-for-the-editor-session-123456',
+      },
     });
     const start = handleAuthRequest(new Request(`${SITE}/api/auth?mode=storage`), d);
     expect(start.status).toBe(302);
@@ -274,5 +278,12 @@ describe('D1/R2 editor login', () => {
       ),
     ]);
     expect(await response.text()).not.toContain(TOKEN);
+  });
+
+  it('keeps the GitHub editor session off unless it is switched on', () => {
+    const d = deps({
+      env: { ...env, CMS_SESSION_SECRET: 'test-secret-for-the-editor-session-123456' },
+    });
+    expect(handleAuthRequest(new Request(`${SITE}/api/auth?mode=storage`), d).status).toBe(404);
   });
 });

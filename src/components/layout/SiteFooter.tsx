@@ -2,7 +2,6 @@ import Link from 'next/link';
 
 import { Icon, type IconName } from '@/components/proto/Icon';
 import { NewsletterForm } from '@/components/proto/NewsletterForm';
-import { PendingLink } from '@/components/proto/PendingLink';
 import { SocialLinks } from '@/components/proto/SocialLinks';
 import type { Site } from '@/types/content';
 
@@ -70,9 +69,8 @@ export function SiteFooter({ site }: { site: Site }) {
                 {footer.designedBy.name}
               </a>
             ) : (
-              <PendingLink note={footer.designedBy.pending ?? ''}>
-                {footer.designedBy.name}
-              </PendingLink>
+              // No address yet: plain text rather than a link that goes nowhere.
+              footer.designedBy.name
             )}{' '}
             <span className="sep">|</span>{' '}
             <Link href={footer.photoCredits.href}>{footer.photoCredits.label}</Link>

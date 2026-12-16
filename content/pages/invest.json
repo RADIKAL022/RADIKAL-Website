@@ -51,7 +51,7 @@
         "src": "/images/bird.png",
         "alt": "A small yellow bird in flight"
       },
-      "note": "Design prototype: there are deliberately no card fields here. Payment is handled securely by the payment platform at launch, and nothing is charged or stored."
+      "note": "There are no card fields here. Online payment is not available yet, so nothing is charged."
     }
   ]
 }

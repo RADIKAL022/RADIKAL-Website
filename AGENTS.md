@@ -57,7 +57,7 @@ RADIKAL's public informational website, rebuilt from Wix. Public pages read publ
 ## Environments and deploy
 
 - Local editing uses `npm run admin` on port 3000 with emulated D1/R2 and a loopback editor session.
-- Wrangler `--env staging` targets `radikal-website-staging` and its own D1. Staging R2 activation and the `MEDIA` binding are pending. See `docs/D1-R2-STORAGE.md` for migration, seed and deployment steps.
+- Wrangler `--env staging` targets `radikal-website-staging` and its own D1. It also binds the `radikal-media-staging` R2 bucket as `MEDIA`. See `docs/D1-R2-STORAGE.md` for migration, seed and deployment steps.
 - The deployment guide says `main` deploys to the `radikal-website` Cloudflare Worker, with `radikal.co` public and `admin.radikal.co` optional. **TODO: confirm the actual provider/build setup against repository and dashboard configuration before changing or reporting deployment behavior.**
 - Local environment values are documented in `.env.example`; never commit `.env` or secrets.
 

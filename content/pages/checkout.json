@@ -2,7 +2,7 @@
   "title": "Checkout",
   "seo": {
     "title": "Checkout",
-    "description": "Checkout (design demonstration).",
+    "description": "Checkout: place an order request. No payment is taken.",
     "noindex": true
   },
   "sections": [

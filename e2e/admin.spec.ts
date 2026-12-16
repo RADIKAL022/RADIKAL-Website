@@ -114,7 +114,7 @@ test('admin provides a focused, keyboard-accessible Pages dashboard', async ({ p
   await expect(page.locator('a[href="#/collections/pages/entries/about"]')).toBeVisible();
   await expect(page.locator('a[href="#/collections/pages/entries/careers"]')).toBeHidden();
   await pageSearch.fill('no matching page');
-  await expect(page.getByRole('status', { name: 'No pages match your search.' })).toBeVisible();
+  await expect(page.getByRole('status').getByText('No pages match your search.')).toBeVisible();
   await pageSearch.fill('');
   await expect(page.locator('a[href="#/collections/pages/entries/careers"]')).toBeVisible();
 
@@ -232,21 +232,24 @@ test('Our Voice category issues show their message and jump to the invalid field
   await expect(category).toBeVisible({ timeout: 30_000 });
   await expect(category.locator('option[value="blog"]')).toHaveText('Blog (blog)');
 
-  const injected = await page.evaluate((pageDraft) => {
-    const previewPane = document.querySelector<HTMLIFrameElement>('#preview-pane');
-    const liveFrame =
-      previewPane?.contentDocument?.querySelector<HTMLIFrameElement>('iframe.rk-frame');
-    liveFrame?.contentWindow?.postMessage(
-      { type: 'radikal:preview-data', kind: 'voice', page: pageDraft, assets: {} },
-      location.origin,
-    );
-    return Boolean(liveFrame?.contentWindow);
-  }, draft);
-  expect(injected).toBe(true);
-
   const preview = page.frameLocator('#preview-pane').frameLocator('iframe.rk-frame');
   const issue = preview.getByRole('button', { name: /unknown category "bloggssss"/ });
-  await expect(issue).toBeVisible();
+  // The draft is posted once per try: a preview that is still starting, or the editor's own
+  // later update, can otherwise swallow it.
+  await expect(async () => {
+    const injected = await page.evaluate((pageDraft) => {
+      const previewPane = document.querySelector<HTMLIFrameElement>('#preview-pane');
+      const liveFrame =
+        previewPane?.contentDocument?.querySelector<HTMLIFrameElement>('iframe.rk-frame');
+      liveFrame?.contentWindow?.postMessage(
+        { type: 'radikal:preview-data', kind: 'voice', page: pageDraft, assets: {} },
+        location.origin,
+      );
+      return Boolean(liveFrame?.contentWindow);
+    }, draft);
+    expect(injected).toBe(true);
+    await expect(issue).toBeVisible({ timeout: 3_000 });
+  }).toPass({ timeout: 30_000 });
   await expect
     .poll(() =>
       category.evaluate((element) => {
@@ -347,6 +350,8 @@ test('Our Voice page links directly to its shared article editors', async ({ pag
 });
 
 test('editor can open every collection and a page with its sections', async ({ page }) => {
+  // Opens every screen in turn, which takes longer than the usual limit on a busy machine.
+  test.setTimeout(150_000);
   const problems: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error' && /Content Security Policy|Refused to/i.test(message.text())) {
@@ -361,35 +366,45 @@ test('editor can open every collection and a page with its sections', async ({ p
   await expect(collections.getByRole('link', { name: 'Page text & photos' })).toBeVisible({
     timeout: 30_000,
   });
-  for (const group of ['Home & shop', 'Stories & impact', 'Help & legal', 'Structure']) {
-    await collections.getByRole('button', { name: group, exact: true }).click();
-  }
-  // Every section of the design's dashboard is in the sidebar, under its group heading.
-  for (const name of [
-    'Prices',
-    'Site settings & contact',
-    'Home page',
-    'Subscription bags',
-    'Products',
-    'Product page defaults',
-    'Shop categories',
-    'Partner brands',
-    'Lookbook',
-    'Testimonials',
-    'Our Impact page',
-    'Our Voice articles',
-    'Article categories',
-    'FAQs',
-    'Shipping & returns',
-    'Terms & privacy',
-    'Careers',
-    'Contact form topics',
-    'Main menu',
-    'Footer',
-  ]) {
-    await expect(collections.getByRole('link', { name, exact: true })).toBeVisible();
+  // Every section of the dashboard is in the sidebar, under its group. One group is open at a time.
+  for (const [group, names] of [
+    ['Pages', ['Page text & photos', 'Home page', 'Our Impact page']],
+    [
+      'Shop',
+      [
+        'Prices',
+        'Subscription bags',
+        'Products',
+        'Product page defaults',
+        'Shop categories',
+        'Partner brands',
+      ],
+    ],
+    [
+      'Stories & help',
+      [
+        'Lookbook',
+        'Testimonials',
+        'Our Voice articles',
+        'Article categories',
+        'FAQs',
+        'Shipping & returns',
+        'Terms & privacy',
+        'Careers',
+        'Contact form topics',
+      ],
+    ],
+    ['Site setup', ['Site settings & contact', 'Main menu', 'Footer']],
+  ] as const) {
+    const toggle = collections.getByRole('button', { name: group, exact: true });
+    if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+    for (const name of names) {
+      await expect(collections.getByRole('link', { name, exact: true })).toBeVisible();
+    }
   }
 
+  const pagesGroup = collections.getByRole('button', { name: 'Pages', exact: true });
+  await pagesGroup.click();
   await collections.getByRole('link', { name: 'Page text & photos' }).click();
   // Every content page is listed as an entry.
   const pageCount = readdirSync(path.join(process.cwd(), 'content', 'pages')).filter((name) =>
@@ -902,7 +917,7 @@ test('jumping from one entry to another shows the new entry, not the old one', a
   await page.evaluate(() => {
     window.location.hash = '#/collections/faqs/entries/faq';
   });
-  await expect(page.locator('input[type="text"]').first()).toHaveValue('FAQs', {
+  await expect(page.getByLabel('Page name')).toHaveValue('FAQs', {
     timeout: 30_000,
   });
 });

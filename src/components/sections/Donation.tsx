@@ -14,7 +14,7 @@ const slug = (text: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-/** "Make a difference": pick a frequency and an amount. Demonstration only: nothing is charged. */
+/** "Make a difference": pick a frequency and an amount. Online payment is not connected yet. */
 export function Donation({ section, headingLevel, headingId, context }: SectionProps<'donation'>) {
   const links = shareUrls(context.pageUrl);
   const share = context.site.share;
@@ -51,7 +51,7 @@ export function Donation({ section, headingLevel, headingId, context }: SectionP
         <Form
           id={formId}
           onValid={() =>
-            'Thank you. This is a design prototype, so nothing was charged or stored. Secure payments will connect to the payment platform at launch.'
+            'Online giving is not available yet, so nothing was charged. Please contact us to give.'
           }
         >
           <div className="invest-make__label" id={`${formId}-amount`}>

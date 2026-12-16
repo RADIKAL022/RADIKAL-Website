@@ -141,9 +141,8 @@
       ],
       "button": {
         "label": "Follow on Instagram",
-        "href": "#instagram"
-      },
-      "pendingNote": "Instagram link pending: once RADIKAL confirms the account, this button opens it in a new window."
+        "href": "https://www.instagram.com/radikal.coop"
+      }
     },
     {
       "type": "textBlock",

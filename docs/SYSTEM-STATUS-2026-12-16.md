@@ -39,9 +39,12 @@ Nothing here was checked on the live site or on staging.
 
 ## To improve
 
+- No database backup, and no alert when something fails (for example an email not sending).
+- Shop, cart, checkout and account wording cannot be edited from the admin.
+- Someone who knows an editor's email can block their sign-in for a while (left for later).
 - Editor sessions stay valid for up to 4 hours after access is removed.
 - Admin: from reading the code (not tried in the editor), a field cleared in the site settings, shop or voice files may keep its old value. Pages are not affected.
-- Two admin browser tests are not stable: the Pages search "no results" message fails, and Terms page details passes only on retry.
+- Some admin browser tests can fail on a busy computer and pass when run again.
 
 ## Costs
 

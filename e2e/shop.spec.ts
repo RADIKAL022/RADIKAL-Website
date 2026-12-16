@@ -1,0 +1,86 @@
+import { expect, type Page, test } from '@playwright/test';
+
+/**
+ * Accounts, checkout, the two forms and the team inbox, against the local Worker. It has no email
+ * provider, so the sign-in screen shows the code, and the editor session is the local one.
+ */
+
+const address = (label: string, project: string) =>
+  `${label}-${project}-${String(Date.now())}@example.com`;
+
+/** Fills the code the local server shows and signs in. */
+async function enterCode(page: Page) {
+  const status = page.getByRole('status').filter({ hasText: 'Your test code is' });
+  await expect(status).toBeVisible();
+  const code = /(\d{6})/.exec((await status.textContent()) ?? '')?.[1] ?? '';
+  await page.getByLabel('Sign-in code').fill(code);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page).toHaveURL(/\/account$/);
+}
+
+test('a new customer signs up and records a demo order', async ({ page }, testInfo) => {
+  const email = address('shopper', testInfo.project.name);
+  await page.goto('/login');
+  await page.getByRole('tab', { name: 'Create account' }).click();
+  await page.getByLabel('First name').fill('Test');
+  await page.getByLabel('Last name').fill('Shopper');
+  await page.getByLabel('Email address').first().fill(email);
+  await page.getByRole('checkbox', { name: /I agree to the/ }).check();
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  await enterCode(page);
+
+  await page.goto('/product/rapadou-scrub');
+  await page.getByRole('button', { name: 'Add to Cart', exact: true }).click();
+  await page.goto('/checkout');
+  await page.getByLabel('Street address').fill('1 Test Street');
+  await page.getByLabel('City').fill('Testville');
+  await page.getByLabel('Country').fill('Jordan');
+  await page.getByRole('checkbox', { name: /demo order request/ }).check();
+  await page.getByRole('button', { name: 'Create demo order request' }).click();
+  await expect(page.getByRole('heading', { name: 'Demo Order Confirmation' })).toBeVisible();
+});
+
+test('a wrong sign-in code is refused', async ({ page }, testInfo) => {
+  await page.goto('/login');
+  await page.getByRole('tab', { name: 'Create account' }).click();
+  await page.getByLabel('First name').fill('Wrong');
+  await page.getByLabel('Last name').fill('Code');
+  await page.getByLabel('Email address').first().fill(address('wrong', testInfo.project.name));
+  await page.getByRole('checkbox', { name: /I agree to the/ }).check();
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  const status = page.getByRole('status').filter({ hasText: 'Your test code is' });
+  await expect(status).toBeVisible();
+  const code = /(\d{6})/.exec((await status.textContent()) ?? '')?.[1] ?? '';
+  await page.getByLabel('Sign-in code').fill(code === '000000' ? '000001' : '000000');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('alert').filter({ hasText: /code/i })).toBeVisible();
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test('contact and newsletter entries reach the team inbox', async ({ page }, testInfo) => {
+  const sender = address('sender', testInfo.project.name);
+  const subscriber = address('reader', testInfo.project.name);
+  await page.goto('/contact');
+  await page.getByLabel('Name', { exact: true }).fill('Test Sender');
+  await page.locator('#c-email').fill(sender);
+  await page.locator('#c-msg').fill('A message from the browser test.');
+  await page.locator('input[name="consent"]').check();
+  await page
+    .locator('form', { has: page.locator('#c-msg') })
+    .locator('[type="submit"]')
+    .click();
+  await expect(page.getByText('Your message has reached the RADIKAL team.')).toBeVisible();
+
+  await page.locator('#loop-email').fill(subscriber);
+  await page.locator('#loop-email').press('Enter');
+  await expect(page.getByText('Your address is on the list.')).toBeVisible();
+
+  await page.goto('/team-inbox');
+  await expect(page.getByRole('heading', { name: 'Team inbox' })).toBeVisible();
+  await expect(page.getByRole('link', { name: sender })).toBeVisible();
+  await expect(page.getByText(subscriber)).toBeVisible();
+
+  page.on('dialog', (dialog) => void dialog.accept());
+  await page.getByRole('button', { name: `Remove ${subscriber}` }).click();
+  await expect(page.getByText(subscriber)).toHaveCount(0);
+});

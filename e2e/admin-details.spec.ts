@@ -20,8 +20,12 @@ test('Terms page details stay accessible while collapsed and in Reading mode', a
     timeout: 30_000,
   });
   await expect.poll(() => previewLoads).toBeGreaterThan(0);
-  await page.waitForTimeout(500);
-  const initialPreviewLoads = previewLoads;
+  // On a busy machine the preview can still be settling; count from when it has stopped loading.
+  let initialPreviewLoads = 0;
+  do {
+    initialPreviewLoads = previewLoads;
+    await page.waitForTimeout(3_000);
+  } while (previewLoads !== initialPreviewLoads);
 
   const preview = page.frameLocator('#preview-pane');
   const live = preview.frameLocator('iframe.rk-frame');

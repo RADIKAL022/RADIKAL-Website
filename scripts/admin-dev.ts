@@ -51,6 +51,10 @@ function run(script: string): void {
     }
     if (process.env.E2E_LOCAL_STATE) {
       args.push('--persist-to', process.env.E2E_LOCAL_STATE);
+      // The tests sign customers in without any local settings file (CI has none). An empty
+      // email host keeps them from ever sending real mail.
+      args.push('--var', 'CUSTOMER_AUTH_SECRET:e2e-only-secret-not-used-anywhere-else');
+      args.push('--var', 'SMTP_HOST:');
     }
   }
   const child = spawn(process.execPath, [npmCli, ...args], {

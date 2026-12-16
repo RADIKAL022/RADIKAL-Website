@@ -9,6 +9,20 @@ The teammate’s four commits on `origin/dev` replicated the `radikal-site/` pro
 
 The commerce decision is now made: use D1 for operational product, stock, and order data, with R2 for product photos. Keep this as a direction for the next implementation phase; it is not yet a production integration.
 
+## Implementation update (15 December 2026)
+
+The customer-facing site now has D1-backed email/password accounts, email verification and reset
+codes, server-side sessions, profile/password updates, and idempotent demo order requests. SMTP is
+configured through Worker settings and Cloudflare TCP sockets. Migration
+`0002_customer_accounts_and_orders.sql` creates the customer, challenge, session, rate-limit, order
+and order-item tables.
+
+The current checkout is deliberately non-live: it records `demo_unpaid` requests only, uses the
+server catalog for USD subtotals, rejects sample products and subscription plans, and leaves
+shipping, tax and total fields unset. It does not reserve stock or process a payment. Production
+has not been configured or deployed; the production D1 binding, SMTP credentials and owner
+decisions listed in [Customer accounts and demo orders](COMMERCE-AUTH.md) remain required.
+
 ## Baseline before implementation
 
 - Page copy and shared page/site content are JSON files in `content/`. `src/lib/content/loader.ts` reads and validates these files for the site.

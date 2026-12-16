@@ -178,60 +178,60 @@ export function ProductDetail({ product, shop }: { product: Product; shop: Shop 
           <small>Sample price</small>
         </p>
         <p className="lead">{short}</p>
-        {product.sample ? (
-          <p className="sample-box">
-            This is a sample listing used to show how the shop behaves with a full catalogue.
-          </p>
+        {product.sample || !product.named ? (
+          <p className="sample-box">This listing is for preview only and cannot be ordered.</p>
         ) : null}
-        <div className="pdp__buy">
-          <div className="qty" role="group" aria-label="Quantity">
+        {product.sample || !product.named ? null : (
+          <div className="pdp__buy">
+            <div className="qty" role="group" aria-label="Quantity">
+              <button
+                className="qty__btn"
+                type="button"
+                aria-label="Decrease quantity"
+                onClick={() => {
+                  step(-1);
+                }}
+              >
+                <Icon name="minus" />
+              </button>
+              <input
+                className="qty__input"
+                id="pdp-qty"
+                type="number"
+                min={1}
+                max={99}
+                value={qty}
+                inputMode="numeric"
+                aria-label="Quantity"
+                onChange={(event) => {
+                  setQty(event.target.value);
+                }}
+                onBlur={() => {
+                  setQty(String(clamp(parseInt(qty, 10) || 1)));
+                }}
+              />
+              <button
+                className="qty__btn"
+                type="button"
+                aria-label="Increase quantity"
+                onClick={() => {
+                  step(1);
+                }}
+              >
+                <Icon name="plus" />
+              </button>
+            </div>
             <button
-              className="qty__btn"
+              className="btn btn--solid"
               type="button"
-              aria-label="Decrease quantity"
               onClick={() => {
-                step(-1);
+                add(product, clamp(parseInt(qty, 10) || 1));
               }}
             >
-              <Icon name="minus" />
-            </button>
-            <input
-              className="qty__input"
-              id="pdp-qty"
-              type="number"
-              min={1}
-              max={99}
-              value={qty}
-              inputMode="numeric"
-              aria-label="Quantity"
-              onChange={(event) => {
-                setQty(event.target.value);
-              }}
-              onBlur={() => {
-                setQty(String(clamp(parseInt(qty, 10) || 1)));
-              }}
-            />
-            <button
-              className="qty__btn"
-              type="button"
-              aria-label="Increase quantity"
-              onClick={() => {
-                step(1);
-              }}
-            >
-              <Icon name="plus" />
+              Add to Cart
             </button>
           </div>
-          <button
-            className="btn btn--solid"
-            type="button"
-            onClick={() => {
-              add(product, clamp(parseInt(qty, 10) || 1));
-            }}
-          >
-            Add to Cart
-          </button>
-        </div>
+        )}
         <p className="uproot-note">
           <Icon name="root" />
           <span>

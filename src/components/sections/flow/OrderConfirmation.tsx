@@ -2,65 +2,134 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
-import { type DemoOrder, formatDate, money2, useHydrated, useOrders } from '@/lib/demo/store';
+import type { CustomerOrder } from '@/lib/customer/types';
+import { formatDate, money2 } from '@/lib/demo/format';
 
-export function OrderLines({ order }: { order: DemoOrder }) {
+function minorUnits(amount: number): string {
+  return money2(amount / 100);
+}
+
+export function OrderLines({ order }: { order: CustomerOrder }) {
   return (
     <>
       <ul className="co-lines">
         {order.items.map((item) => (
-          <li className="co-line" key={item.key}>
+          <li className="co-line" key={item.productId}>
             <span>
               {item.name}
-              {item.qty > 1 ? ` × ${item.qty}` : ''}
+              {item.quantity > 1 ? ` × ${item.quantity}` : ''}
             </span>
-            <strong>{money2(item.price * item.qty)}</strong>
+            <strong>{minorUnits(item.lineTotalMinor)}</strong>
           </li>
         ))}
       </ul>
       <p className="co-total">
-        <span>Subtotal</span>
-        <strong>{money2(order.subtotal)}</strong>
+        <span>USD subtotal</span>
+        <strong>{minorUnits(order.subtotalMinor)}</strong>
       </p>
     </>
   );
 }
 
-/** The page after a demonstration order: shows the order saved in this browser. */
+interface ApiResult {
+  error?: string;
+  order?: CustomerOrder;
+}
+
 export function OrderConfirmation() {
-  const id = useSearchParams().get('id');
-  const orders = useOrders();
-  const hydrated = useHydrated();
-  if (!hydrated) return null;
-  const order = orders.find((o) => o.id === id);
+  const search = useSearchParams();
+  const id = search.get('id');
+  const emailSent = search.get('emailSent');
+  const [order, setOrder] = useState<CustomerOrder | null>(null);
+  const [message, setMessage] = useState(
+    id ? 'Loading your order…' : 'No order number was provided.',
+  );
+
+  useEffect(() => {
+    let active = true;
+    if (id) {
+      void fetch(`/api/orders?id=${encodeURIComponent(id)}`, { cache: 'no-store' })
+        .then(async (response) => {
+          const result = (await response.json()) as ApiResult;
+          if (!active) return;
+          if (!response.ok) {
+            setMessage(result.error ?? 'We could not load that order.');
+            return;
+          }
+          setOrder(result.order ?? null);
+          setMessage(result.order ? '' : 'We could not find that order.');
+        })
+        .catch(() => {
+          if (active) setMessage('We could not contact the server. Please try again.');
+        });
+    }
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
   if (!order) {
     return (
       <div className="empty-state">
-        <h2 className="section-title">We Can’t Find That Order</h2>
-        <p>Demo orders are saved in this browser only.</p>
-        <Link className="btn btn--solid" href="/shop">
-          Shop RADIKAL
+        <h2 className="section-title">Order confirmation</h2>
+        <p role="status">{message}</p>
+        <Link className="btn btn--solid" href="/account">
+          Go to My Account
         </Link>
       </div>
     );
   }
+
   return (
     <div className="oc">
-      <h2 className="section-title">Your Demo Order</h2>
+      <h2 className="section-title">Demo Order Confirmation</h2>
       <p>
-        <strong>{order.id}</strong> · <span>{formatDate(order.date)}</span>
+        <strong>{order.id}</strong> · <span>{formatDate(order.createdAt.slice(0, 10))}</span>
       </p>
+      <div className="panel-card">
+        <h3>Payment not connected</h3>
+        <p className="payment-note">
+          This is a demo order request only. No payment was taken and this is not a confirmed
+          purchase. Shipping and taxes are not included; delivery availability has not been
+          confirmed.
+        </p>
+        {emailSent === 'false' ? (
+          <p className="field-error" role="alert">
+            The order was saved, but we could not send its confirmation email. You can still view it
+            in your account.
+          </p>
+        ) : null}
+      </div>
       <div>
         <OrderLines order={order} />
       </div>
-      <p className="payment-note">
-        In the live site this page confirms the real order and sends a receipt by email. Shipping
-        time and cost are pending RADIKAL’s confirmation.
-      </p>
+      <dl className="order__details">
+        <div>
+          <dt>Status</dt>
+          <dd>Demo only — unpaid</dd>
+        </div>
+        <div>
+          <dt>Shipping</dt>
+          <dd>Not calculated</dd>
+        </div>
+        <div>
+          <dt>Taxes</dt>
+          <dd>Not calculated</dd>
+        </div>
+        <div>
+          <dt>Ship to</dt>
+          <dd>
+            {order.customerName}, {order.shippingAddress}, {order.shippingCity}
+            {order.shippingRegion ? `, ${order.shippingRegion}` : ''} {order.shippingPostalCode},{' '}
+            {order.shippingCountry}
+          </dd>
+        </div>
+      </dl>
       <div className="btn-row">
         <Link className="btn btn--solid" href="/account#orders">
-          View in My Account
+          View My Orders
         </Link>
         <Link className="btn" href="/shop">
           Keep shopping

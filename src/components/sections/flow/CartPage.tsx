@@ -2,10 +2,12 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 import { CartLine } from '@/components/proto/CartLine';
 import { useToast } from '@/components/proto/SiteProviders';
-import { cart, cartCount, cartSubtotal, money2, useCartItems, useHydrated } from '@/lib/demo/store';
+import { cart, cartCount, money2, useCartItems, useHydrated } from '@/lib/demo/store';
+import type { Shop } from '@/types/content';
 
 export function EmptyCart({ message, titleId }: { message: string; titleId?: string }) {
   return (
@@ -27,14 +29,25 @@ export function EmptyCart({ message, titleId }: { message: string; titleId?: str
 }
 
 /** The cart page: every line, a summary, and the way on to the demonstration checkout. */
-export function CartPage({ headingId }: { headingId: string }) {
+export function CartPage({ headingId, shop }: { headingId: string; shop: Shop }) {
   const items = useCartItems();
   const hydrated = useHydrated();
   const router = useRouter();
   const { toast } = useToast();
   const count = cartCount(items);
-  const subtotal = money2(cartSubtotal(items));
-  const hasSubscription = items.some((item) => item.type === 'subscription');
+  const subtotalMinor = items.reduce((total, item) => {
+    const product = shop.products.find((candidate) => candidate.id === item.id);
+    return total + Math.round((product?.price ?? item.price) * 100) * item.qty;
+  }, 0);
+  const subtotal = money2(subtotalMinor / 100);
+  const unavailable = items.some((item) => {
+    const product = shop.products.find((candidate) => candidate.id === item.id);
+    return item.type !== 'product' || !product || product.sample || !product.named;
+  });
+
+  useEffect(() => {
+    cart.syncPrices(shop.products);
+  }, [shop.products]);
 
   if (!hydrated) return null;
   if (items.length === 0) {
@@ -90,23 +103,25 @@ export function CartPage({ headingId }: { headingId: string }) {
             <dd>{subtotal}</dd>
           </div>
         </dl>
-        {hasSubscription ? (
+        {unavailable ? (
           <p className="summary__note">
-            Subscription shown at its first monthly payment. Example pricing pending RADIKAL’s
-            confirmation; renewal terms pending.
+            Sample products and subscription plans are not available to order. Remove them to
+            continue.
           </p>
         ) : null}
         <button
           className="btn btn--solid"
           type="button"
+          disabled={unavailable}
           onClick={() => {
             router.push('/checkout');
           }}
         >
-          Proceed to Checkout
+          Continue to checkout
         </button>
         <p className="summary__note">
-          Prototype: checkout will connect to the e-commerce platform before launch.
+          Demo-only order requests. Sign in is required; no payment is taken. Shipping and taxes are
+          not calculated.
         </p>
       </aside>
     </div>

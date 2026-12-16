@@ -182,7 +182,7 @@ function CartDrawer({ open }: { open: boolean }) {
               <strong>{money2(cartSubtotal(items))}</strong>
             </p>
             <p className="cart-drawer__note">
-              Shipping and taxes calculated at checkout. Demo cart — no order is placed.
+              Demo-only checkout. No payment is taken; shipping and taxes are not calculated.
             </p>
             <Link className="btn btn--solid" href="/cart" onClick={close}>
               View cart &amp; checkout

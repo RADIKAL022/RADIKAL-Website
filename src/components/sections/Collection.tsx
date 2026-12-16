@@ -55,7 +55,7 @@ export function Collection({
         style={flowPadding}
       >
         <div className="container">
-          <CartPage headingId="cart-title" />
+          <CartPage headingId="cart-title" shop={shop} />
         </div>
       </section>
     );
@@ -64,7 +64,7 @@ export function Collection({
     return (
       <section className={tone} id={section.anchor} aria-label="Checkout" style={flowPadding}>
         <div className="container">
-          <CheckoutPage />
+          <CheckoutPage shop={shop} />
         </div>
       </section>
     );

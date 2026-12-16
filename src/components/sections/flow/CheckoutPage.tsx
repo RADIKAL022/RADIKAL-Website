@@ -2,74 +2,217 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { type SubmitEvent, useEffect, useMemo, useRef, useState } from 'react';
 
-import { Check, Field, Form, formValue } from '@/components/proto/Form';
-import {
-  cart,
-  cartSubtotal,
-  type DemoOrder,
-  money2,
-  store,
-  useCartItems,
-  useHydrated,
-} from '@/lib/demo/store';
+import { Check, Field, formValue } from '@/components/proto/Form';
+import { money2 } from '@/lib/demo/format';
+import { cart, useCartItems, useHydrated } from '@/lib/demo/store';
+import type { Shop } from '@/types/content';
 
 import { EmptyCart } from './CartPage';
 
-/** Demonstration checkout: records a sample order in this browser only. No payment, nothing is sent. */
-export function CheckoutPage() {
+interface CustomerResult {
+  customer?: {
+    email: string;
+    firstName: string;
+    lastName: string;
+  };
+  error?: string;
+}
+
+interface OrderResult {
+  order?: { id: string };
+  error?: string;
+  message?: string;
+  emailSent?: boolean;
+}
+
+export function CheckoutPage({ shop }: { shop: Shop }) {
   const items = useCartItems();
   const hydrated = useHydrated();
   const router = useRouter();
-  const subtotal = money2(cartSubtotal(items));
+  const idempotencyKey = useRef('');
+  const [customer, setCustomer] = useState<CustomerResult['customer'] | null>(null);
+  const [accountState, setAccountState] = useState<
+    'loading' | 'signed-in' | 'signed-out' | 'error'
+  >('loading');
+  const [problem, setProblem] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void fetch('/api/customer', { cache: 'no-store' })
+      .then(async (response) => {
+        const result = (await response.json()) as CustomerResult;
+        if (!active) return;
+        if (response.ok && !result.customer) {
+          setAccountState('signed-out');
+          return;
+        }
+        if (!response.ok || !result.customer) {
+          setAccountState('error');
+          setProblem(result.error ?? 'We could not verify your account.');
+          return;
+        }
+        setCustomer(result.customer);
+        setAccountState('signed-in');
+      })
+      .catch(() => {
+        if (active) {
+          setAccountState('error');
+          setProblem('We could not contact the server. Please try again.');
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    cart.syncPrices(shop.products);
+  }, [shop.products]);
+
+  const pricedItems = useMemo(
+    () =>
+      items.map((item) => {
+        const product = shop.products.find((candidate) => candidate.id === item.id);
+        return { item, product, price: product?.price ?? item.price };
+      }),
+    [items, shop.products],
+  );
+  const subtotal = pricedItems.reduce(
+    (total, entry) => total + Math.round(entry.price * 100) * entry.item.qty,
+    0,
+  );
+  const unavailable = pricedItems.some(
+    ({ item, product }) => item.type !== 'product' || !product || product.sample || !product.named,
+  );
+
+  async function placeOrder(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setProblem('');
+    if (accountState !== 'signed-in' || !customer) {
+      setProblem('Sign in to your account before creating an order request.');
+      return;
+    }
+    if (unavailable) {
+      setProblem('Remove sample or unavailable items before continuing.');
+      return;
+    }
+    const data = new FormData(event.currentTarget);
+    setBusy(true);
+    if (!idempotencyKey.current) idempotencyKey.current = crypto.randomUUID();
+    try {
+      const response = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          idempotencyKey: idempotencyKey.current,
+          items: items.map((item) => ({ id: item.id, quantity: item.qty })),
+          shipping: {
+            name: formValue(data, 'name'),
+            address: formValue(data, 'address'),
+            city: formValue(data, 'city'),
+            region: formValue(data, 'region'),
+            postalCode: formValue(data, 'postalCode'),
+            country: formValue(data, 'country'),
+          },
+          confirmedDemo: data.get('demoConsent') === 'on',
+        }),
+      });
+      const result = (await response.json()) as OrderResult;
+      if (response.status === 401) {
+        setAccountState('signed-out');
+        setProblem('Your session ended. Sign in again to place the order.');
+        return;
+      }
+      // An earlier attempt was saved with different details; a new submit is a new order.
+      if (response.status === 409) idempotencyKey.current = '';
+      if (!response.ok || !result.order) {
+        setProblem(result.error ?? 'We could not record your order request.');
+        return;
+      }
+      idempotencyKey.current = '';
+      cart.clear();
+      const emailStatus = result.emailSent === false ? '&emailSent=false' : '';
+      router.push(`/order-confirmation?id=${encodeURIComponent(result.order.id)}${emailStatus}`);
+    } catch {
+      setProblem(
+        'We could not contact the server. Your order was not confirmed. Please try again.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
 
   if (!hydrated) return null;
   if (items.length === 0) return <EmptyCart message="Add something to your cart to check out." />;
+  if (accountState === 'loading') {
+    return (
+      <div className="empty-state">
+        <p role="status">Checking your account…</p>
+      </div>
+    );
+  }
+  if (accountState === 'signed-out') {
+    return (
+      <div className="empty-state">
+        <h2 className="section-title">Sign in to continue</h2>
+        <p>You need a verified RADIKAL account to create an order request.</p>
+        <div className="btn-row" style={{ justifyContent: 'center' }}>
+          <Link className="btn btn--solid" href="/login">
+            Sign in or create an account
+          </Link>
+          <Link className="btn" href="/cart">
+            Back to cart
+          </Link>
+        </div>
+      </div>
+    );
+  }
+  if (accountState === 'error') {
+    return (
+      <div className="empty-state">
+        <h2 className="section-title">Checkout unavailable</h2>
+        <p role="alert">{problem}</p>
+        <Link className="btn" href="/cart">
+          Back to cart
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="cart-page">
-      <Form
+      <form
         id="checkout-form"
-        ariaLabel="Checkout details"
-        onValid={(form) => {
-          const current = cart.items();
-          if (!current.length) return 'Your cart is empty, so there is nothing to order.';
-          const id = `DEMO-${String(Date.now()).slice(-6)}`;
-          const data = new FormData(form);
-          const order: DemoOrder = {
-            id,
-            date: new Date().toISOString().slice(0, 10),
-            items: current,
-            subtotal: cartSubtotal(current),
-            email: formValue(data, 'email'),
-            name: formValue(data, 'name'),
-          };
-          store.set('orders', [order, ...store.get<DemoOrder[]>('orders', [])]);
-          cart.clear();
-          setTimeout(() => {
-            router.push(`/order-confirmation?id=${id}`);
-          }, 800);
-          return `Demo order ${id} created. No payment was taken. Opening your confirmation…`;
+        onSubmit={(event) => {
+          void placeOrder(event);
         }}
       >
         <h2 className="section-title">Contact</h2>
-        <Field
-          id="co-email"
-          label="Email address"
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-        />
+        <p>{customer?.email}</p>
 
         <h2 className="section-title" style={{ marginTop: 36 }}>
-          Shipping Address
+          Shipping details
         </h2>
+        <p className="muted">
+          Saved with this demo order only. Shipping destinations and delivery have not been
+          confirmed.
+        </p>
         <div className="form-grid">
-          <Field id="co-name" label="Full name" name="name" required autoComplete="name" full />
+          <Field
+            id="co-name"
+            label="Full name"
+            name="name"
+            required
+            autoComplete="name"
+            defaultValue={`${customer?.firstName ?? ''} ${customer?.lastName ?? ''}`.trim()}
+            full
+          />
           <Field
             id="co-addr"
-            label="Address"
+            label="Street address"
             name="address"
             required
             autoComplete="street-address"
@@ -78,84 +221,93 @@ export function CheckoutPage() {
           <Field id="co-city" label="City" name="city" required autoComplete="address-level2" />
           <Field
             id="co-region"
-            label="State / region"
+            label="State / region (if applicable)"
             name="region"
             autoComplete="address-level1"
           />
-          <Field id="co-zip" label="Postal code" name="zip" required autoComplete="postal-code" />
+          <Field
+            id="co-zip"
+            label="Postal code (if applicable)"
+            name="postalCode"
+            autoComplete="postal-code"
+          />
           <Field
             id="co-country"
             label="Country"
             name="country"
-            as="select"
+            required
             autoComplete="country-name"
-          >
-            <option>United States</option>
-            <option>Canada</option>
-            <option>Haiti</option>
-            <option>Other (shipping regions pending)</option>
-          </Field>
+          />
         </div>
-
-        <h2 className="section-title" style={{ marginTop: 36 }}>
-          Delivery
-        </h2>
-        <Check name="delivery" type="radio" value="standard" defaultChecked>
-          Standard delivery{' '}
-          <span className="muted">(rate and time pending: RADIKAL to supply)</span>
-        </Check>
 
         <h2 className="section-title" style={{ marginTop: 36 }}>
           Payment
         </h2>
         <p className="payment-note">
-          Payment is handled by the e-commerce platform at launch. This design does not ask for card
-          details, and no payment is taken.
+          Payment is not connected yet. This creates a demo-only order request; no payment is taken,
+          no shipping or tax is calculated, and this is not a confirmed purchase.
         </p>
-
         <div style={{ marginTop: 20 }}>
-          <Check name="terms" required>
-            I understand this is a design demonstration (no real order). Policies:{' '}
-            <Link href="/terms-and-conditions">Terms of Use</Link>,{' '}
-            <Link href="/privacy-policy">Privacy &amp; Cookies</Link>.
+          <Check name="demoConsent" required>
+            I understand this is a demo order request, not a purchase or shipping confirmation.
           </Check>
         </div>
-        <button className="btn btn--solid" type="submit" style={{ marginTop: 22 }}>
-          Place demo order
+        {unavailable ? (
+          <p className="field-error" role="alert">
+            Sample listings and subscription plans cannot be ordered. Remove them from your cart to
+            continue.
+          </p>
+        ) : null}
+        {problem ? (
+          <p className="field-error" role="alert">
+            {problem}
+          </p>
+        ) : null}
+        <button
+          className="btn btn--solid"
+          type="submit"
+          style={{ marginTop: 22 }}
+          disabled={busy || unavailable}
+        >
+          {busy ? 'Saving…' : 'Create demo order request'}
         </button>
-      </Form>
+      </form>
 
       <aside className="summary" aria-labelledby="co-sum-title">
-        <h2 id="co-sum-title">Order Summary</h2>
+        <h2 id="co-sum-title">Order summary</h2>
         <ul className="co-lines">
-          {items.map((item) => (
+          {pricedItems.map(({ item, price }) => (
             <li className="co-line" key={item.key}>
               <span>
                 {item.name}
                 {item.qty > 1 ? ` × ${item.qty}` : ''}
                 {item.meta ? <small>{item.meta}</small> : null}
               </span>
-              <strong>{money2(item.price * item.qty)}</strong>
+              <strong>{money2((Math.round(price * 100) * item.qty) / 100)}</strong>
             </li>
           ))}
         </ul>
         <dl>
           <div>
-            <dt>Subtotal</dt>
-            <dd>{subtotal}</dd>
+            <dt>Preview subtotal (USD)</dt>
+            <dd>{money2(subtotal / 100)}</dd>
           </div>
           <div>
             <dt>Shipping</dt>
-            <dd>Pending</dd>
+            <dd>Not calculated</dd>
+          </div>
+          <div>
+            <dt>Taxes</dt>
+            <dd>Not calculated</dd>
           </div>
           <div className="total">
-            <dt>Estimated total</dt>
-            <dd>{subtotal}</dd>
+            <dt>Final total</dt>
+            <dd>Not available</dd>
           </div>
         </dl>
         <p className="summary__note">
-          Subscriptions show the first monthly payment. Example pricing and renewal terms are
-          pending RADIKAL’s confirmation.
+          The server rechecks catalog prices when saving. Shipping and taxes remain unknown until
+          RADIKAL confirms its policies.
         </p>
         <Link className="link-arrow" href="/cart">
           Edit cart

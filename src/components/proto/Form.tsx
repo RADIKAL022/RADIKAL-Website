@@ -184,6 +184,7 @@ interface FieldProps {
   full?: boolean;
   srOnlyLabel?: boolean;
   placeholder?: string;
+  inputMode?: 'none' | 'text' | 'tel' | 'url' | 'email' | 'numeric' | 'decimal' | 'search';
   readOnly?: boolean;
   defaultValue?: string;
   children?: ReactNode;
@@ -204,6 +205,7 @@ export function Field({
   full = false,
   srOnlyLabel = false,
   placeholder,
+  inputMode,
   readOnly,
   defaultValue,
   children,
@@ -245,6 +247,7 @@ export function Field({
         <input
           {...common}
           type={type}
+          inputMode={inputMode}
           minLength={minLength}
           placeholder={placeholder}
           readOnly={readOnly}

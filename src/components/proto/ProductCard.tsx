@@ -18,6 +18,10 @@ export const brandLabel = (shop: Shop, id: string) =>
 export function useAddToCart(shop: Shop) {
   const { toast, openCart } = useToast();
   return (product: Product, qty = 1) => {
+    if (product.sample || !product.named) {
+      toast(`${product.name} is a sample listing and cannot be ordered.`);
+      return;
+    }
     cart.add({
       type: 'product',
       id: product.id,
@@ -60,12 +64,23 @@ export function ProductCard({ product, shop }: { product: Product; shop: Shop })
           <button
             className="p-card__add"
             type="button"
-            aria-label={`Add ${product.name} to cart`}
+            aria-label={
+              product.sample || !product.named
+                ? `${product.name} is not available to order`
+                : `Add ${product.name} to cart`
+            }
+            disabled={product.sample || !product.named}
             onClick={() => {
               add(product);
             }}
           >
-            Add <Icon name="plus" />
+            {product.sample || !product.named ? (
+              'Preview only'
+            ) : (
+              <>
+                Add <Icon name="plus" />
+              </>
+            )}
           </button>
         </div>
       </div>

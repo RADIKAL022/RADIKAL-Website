@@ -54,6 +54,14 @@ The owner can share the staging URL and bucket name. Worker bindings connect to 
 
 ## Production cutover
 
+Customer accounts, verification challenges, sessions and demo order requests are added by
+`0002_customer_accounts_and_orders.sql`. Their runtime settings and non-live checkout limitations
+are documented in [Customer accounts and demo orders](./COMMERCE-AUTH.md). The checked-in Wrangler
+configuration currently binds D1 only for `local` and `staging`; the default production Worker
+does not yet have a `DB` binding. Create and confirm a separate production database before adding
+that binding or deploying customer features. Do not apply customer-data migrations to production
+until the owner approves the data and backup plan.
+
 1. Set up separate staging and production D1 and R2 resources in the organization’s Cloudflare account. Bind them as `DB` and `MEDIA` on their Workers. The checked-in `local` environment is for emulation.
 2. Check which copy of the existing content is live. Export and validate the final source documents, take a backup, then apply the migration and seed the intended environment. Test the import on staging first.
 3. Configure the site/admin origins and existing GitHub OAuth app. Add `CMS_SESSION_SECRET` as a Worker secret with at least 32 random characters. GitHub repository write permission grants an editor session. The browser receives a signed, HttpOnly session cookie. Keep `CMS_LOCAL_ADMIN` unset on hosted deployments.

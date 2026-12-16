@@ -154,6 +154,16 @@ export const cart = {
   clear(): void {
     write('cart', []);
   },
+  /** Refreshes stored product prices, so every view shows what the server will charge. */
+  syncPrices(products: readonly { id: string; price: number }[]): void {
+    const stored = cart.items();
+    const items = stored.map((item) => {
+      const current = products.find((product) => product.id === item.id);
+      if (item.type !== 'product' || !current || current.price === item.price) return item;
+      return { ...item, price: current.price };
+    });
+    if (items.some((item, index) => item !== stored[index])) write('cart', items);
+  },
 };
 
 export function useCartItems(): CartItem[] {

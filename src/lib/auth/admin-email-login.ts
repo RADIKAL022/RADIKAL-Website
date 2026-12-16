@@ -16,7 +16,11 @@ import { sendCustomerEmail, smtpConfig } from '@/lib/customer/smtp';
  * Editor login by emailed one-time code. Only the addresses below can open the admin; the list
  * lives in the code on purpose, so adding an editor is a reviewed change.
  */
-export const ADMIN_EMAILS: readonly string[] = ['nora@radikal.co', 'omarnabelsi12@gmail.com'];
+export const ADMIN_EMAILS: readonly string[] = [
+  'nora@radikal.co',
+  'omarnabelsi12@gmail.com',
+  'hadidiab33@gmail.com',
+];
 
 // The challenge table only accepts two purposes. `reset_password` is unused (sign-in is
 // passwordless), so admin codes live there and can never be mixed up with shop codes.

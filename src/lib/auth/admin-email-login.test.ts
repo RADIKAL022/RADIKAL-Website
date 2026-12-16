@@ -85,9 +85,10 @@ beforeEach(() => {
 });
 
 describe('admin email login', () => {
-  it('only lists the two editor addresses, ignoring case and spaces', () => {
+  it('only lists the editor addresses, ignoring case and spaces', () => {
     expect(isAdminEmail(' Nora@Radikal.co ')).toBe(true);
     expect(isAdminEmail('omarnabelsi12@gmail.com')).toBe(true);
+    expect(isAdminEmail('hadidiab33@gmail.com')).toBe(true);
     expect(isAdminEmail('someone@else.com')).toBe(false);
   });
 

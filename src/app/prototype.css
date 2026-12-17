@@ -853,6 +853,14 @@ blockquote p {
   text-decoration: none;
   color: var(--ink);
 }
+/* The button is a link too, so the rule above would turn its white text dark on the dark pill. */
+.mobile-menu__foot a.btn {
+  justify-content: center;
+  color: #fff;
+}
+.mobile-menu__foot a.btn:hover {
+  color: #fff;
+}
 
 /* ---------- 8. Buttons & links ---------- */
 .btn {

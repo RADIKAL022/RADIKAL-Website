@@ -419,7 +419,7 @@ test('editor can open every collection and a page with its sections', async ({ p
   await expect(page.getByText('Page sections (top to bottom)').first()).toBeVisible({
     timeout: 30_000,
   });
-  await expect(page.getByText('Luxury products, RADIKAL-Y Produced').first()).toBeVisible();
+  await expect(page.getByText('Welcome to RADIKAL').first()).toBeVisible();
 
   await page.goto('/admin#/collections/nav/entries/nav');
   await expect(page.getByText('Main menu').first()).toBeVisible({ timeout: 30_000 });
@@ -849,7 +849,7 @@ test('every dashboard section has a working live preview', async ({ page }) => {
     { entry: 'settings/entries/settings', own: true },
     { entry: 'nav/entries/nav', own: true },
     { entry: 'footer/entries/footer', own: true },
-    { entry: 'home/entries/home', heading: 'Luxury products, RADIKAL-Y Produced' },
+    { entry: 'home/entries/home', heading: 'Welcome to RADIKAL' },
     { entry: 'impact/entries/our-impact', heading: 'Our Impact' },
     { entry: 'faqs/entries/faq', heading: 'FAQs' },
     { entry: 'shipping/entries/shipping', heading: 'Shipping' },

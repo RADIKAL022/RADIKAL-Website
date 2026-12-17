@@ -120,7 +120,7 @@ test('menu opens as a dialog, traps focus and closes with Escape', async ({ page
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('link', { name: 'The Bag', exact: true })).toHaveAttribute(
     'href',
-    '/#get-the-bag',
+    '/the-bag',
   );
   for (const group of ['Shop', 'Our Impact', 'Our Voice']) {
     await expect(dialog.getByRole('button', { name: group, exact: true })).toBeVisible();
@@ -139,7 +139,7 @@ test('menu links navigate and close the menu', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Open menu' }).click();
   await page.getByRole('dialog').getByRole('link', { name: 'The Bag', exact: true }).click();
-  await expect(page).toHaveURL(/#get-the-bag$/);
+  await expect(page).toHaveURL(/the-bag$/);
   await expect(page.getByRole('dialog')).toBeHidden();
 });
 

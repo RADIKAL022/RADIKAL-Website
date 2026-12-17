@@ -1,4 +1,5 @@
 import { getShop } from '@/lib/content/runtime-loader';
+import { recordProblem } from '@/lib/problems';
 
 import {
   type CustomerAccountRow,
@@ -380,7 +381,7 @@ async function createOrder(
     });
   } catch {
     emailSent = false;
-    console.error('[customer] Demo order confirmation email delivery failed.');
+    await recordProblem(db, 'order_email');
   }
   return json(201, {
     order,
@@ -392,8 +393,10 @@ async function createOrder(
 }
 
 export async function handleOrderRequest(request: Request): Promise<Response> {
+  let database: CustomerDatabase | null = null;
   try {
     const runtime = await customerRuntime();
+    database = runtime.db;
     const secret = customerAuthSecret(runtime.env);
     const customer = await customerFromRequest(runtime.db, request, secret);
     if (!customer) return json(401, { error: 'Sign in to view or place orders.' });
@@ -427,7 +430,8 @@ export async function handleOrderRequest(request: Request): Promise<Response> {
     if (error instanceof Error && error.message.includes('UNIQUE constraint failed')) {
       return json(409, { error: 'This demo order has already been submitted.' });
     }
-    console.error('[customer] Order service failed.');
+    if (database) await recordProblem(database, 'order_failed');
+    else console.error('[customer] Order service failed.');
     return json(500, { error: 'We could not load or save your order. Please try again.' });
   }
 }

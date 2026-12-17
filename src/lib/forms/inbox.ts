@@ -1,8 +1,9 @@
-/** What signed-in editors see on /team-inbox: orders, contact messages and newsletter addresses. */
+/** What signed-in editors see on /team-inbox: problems, orders, contact messages and newsletter addresses. */
 import { z } from 'zod';
 
 import type { CustomerDatabase } from '@/lib/customer/runtime';
 import { readJsonBody } from '@/lib/customer/security';
+import { type ProblemCode, PROBLEMS } from '@/lib/problems';
 
 const LIMIT = 200;
 
@@ -30,7 +31,15 @@ export interface InboxOrder {
   items: string;
 }
 
+export interface InboxProblem {
+  code: ProblemCode;
+  message: string;
+  occurrences: number;
+  lastAt: string;
+}
+
 export interface Inbox {
+  problems: InboxProblem[];
   orders: InboxOrder[];
   messages: InboxMessage[];
   subscribers: InboxSubscriber[];
@@ -38,6 +47,7 @@ export interface Inbox {
 
 const removal = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('message'), id: z.string().min(1).max(64) }),
+  z.object({ kind: z.literal('problem'), id: z.string().min(1).max(64) }),
   z.object({ kind: z.literal('subscriber'), id: z.string().min(1).max(254) }),
 ]);
 
@@ -46,7 +56,11 @@ async function rows<T>(db: CustomerDatabase, query: string): Promise<T[]> {
 }
 
 export async function readInbox(db: CustomerDatabase): Promise<Inbox> {
-  const [orders, messages, subscribers] = await Promise.all([
+  const [problems, orders, messages, subscribers] = await Promise.all([
+    rows<Omit<InboxProblem, 'message'>>(
+      db,
+      'SELECT code, occurrences, last_at AS lastAt FROM system_problems ORDER BY last_at DESC',
+    ),
     rows<InboxOrder>(
       db,
       `SELECT o.id, o.created_at AS createdAt, o.customer_name AS customerName,
@@ -75,7 +89,15 @@ export async function readInbox(db: CustomerDatabase): Promise<Inbox> {
        ) GROUP BY email ORDER BY createdAt DESC`,
     ),
   ]);
-  return { orders, messages, subscribers };
+  return {
+    problems: problems.map((problem) => ({
+      ...problem,
+      message: PROBLEMS[problem.code],
+    })),
+    orders,
+    messages,
+    subscribers,
+  };
 }
 
 export async function handleInboxRequest(
@@ -91,7 +113,9 @@ export async function handleInboxRequest(
     return Response.json({ error: 'Nothing was removed.' }, { status: 400, headers });
   }
   const { kind, id } = parsed.data;
-  if (kind === 'message') {
+  if (kind === 'problem') {
+    await db.batch([db.prepare('DELETE FROM system_problems WHERE code = ?').bind(id)]);
+  } else if (kind === 'message') {
     await db.batch([db.prepare('DELETE FROM contact_messages WHERE id = ?').bind(id)]);
   } else {
     await db.batch([

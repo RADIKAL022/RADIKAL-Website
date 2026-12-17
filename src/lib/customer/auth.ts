@@ -1,3 +1,5 @@
+import { recordProblem } from '@/lib/problems';
+
 import { type CustomerDatabase, type CustomerRuntime } from './runtime';
 import {
   constantTimeEqual,
@@ -270,12 +272,12 @@ async function createChallenge(
 const MAIL_FAILED = 'We could not send the email. Please try again later.';
 
 /** Fails the same way for every address when email is not set up. */
-function requireMail(runtime: CustomerRuntime, request: Request): boolean {
+async function requireMail(runtime: CustomerRuntime, request: Request): Promise<boolean> {
   if (showsCodes(runtime, request)) return false;
   try {
     smtpConfig(runtime.env);
   } catch {
-    console.error('[customer] Email is not configured.');
+    await recordProblem(runtime.db, 'email_not_set');
     throw new CustomerRequestError(503, MAIL_FAILED);
   }
   return true;
@@ -314,7 +316,7 @@ async function sendCode(
       ].join('\n'),
     });
   } catch {
-    console.error('[customer] Sign-in code email delivery failed.');
+    await recordProblem(runtime.db, 'sign_in_email');
     throw new CustomerRequestError(503, MAIL_FAILED);
   }
   return {};
@@ -413,7 +415,7 @@ async function handlePost(
     if (body.acceptedTerms !== true) {
       throw new CustomerRequestError(400, 'Please accept the Terms and Privacy policy.');
     }
-    const send = requireMail(runtime, request);
+    const send = await requireMail(runtime, request);
     // A verified account is never changed here. Every case gets a code and the same answer, so
     // the form does not reveal who already has an account.
     await runtime.db
@@ -427,7 +429,7 @@ async function handlePost(
   }
 
   if (action === 'request_code') {
-    const send = requireMail(runtime, request);
+    const send = await requireMail(runtime, request);
     const account = await runtime.db
       .prepare('SELECT id FROM customer_accounts WHERE email = ?')
       .bind(email)
@@ -518,7 +520,7 @@ export async function handleCustomerRequest(
     if (error instanceof CustomerRequestError) {
       return json(error.status, { error: error.message });
     }
-    console.error('[customer] Account request failed.');
+    await recordProblem(runtime.db, 'account_failed');
     return json(500, { error: 'We could not complete that request. Please try again.' });
   }
 }

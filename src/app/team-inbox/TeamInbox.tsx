@@ -27,8 +27,8 @@ export function TeamInbox() {
     void load().then(setState);
   }, []);
 
-  const remove = useCallback(async (kind: 'message' | 'subscriber', id: string) => {
-    if (!window.confirm('Delete this permanently?')) return;
+  const remove = useCallback(async (kind: 'message' | 'subscriber' | 'problem', id: string) => {
+    if (kind !== 'problem' && !window.confirm('Delete this permanently?')) return;
     const response = await fetch('/api/cms/inbox', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
@@ -58,6 +58,33 @@ export function TeamInbox() {
         ) : null}
         {state.status === 'ready' ? (
           <div className="flex flex-col gap-10">
+            {state.inbox.problems.length > 0 ? (
+              <section aria-labelledby="inbox-problems">
+                <h2 id="inbox-problems">Problems ({state.inbox.problems.length})</h2>
+                <ul className="mt-4 flex flex-col gap-2">
+                  {state.inbox.problems.map((problem) => (
+                    <li key={problem.code} className="rounded-lg border p-4 wrap-anywhere">
+                      <p>
+                        <strong>{problem.message}</strong>
+                      </p>
+                      <p>
+                        {problem.occurrences} times, last on {when(problem.lastAt)}
+                      </p>
+                      <button
+                        type="button"
+                        className="underline"
+                        aria-label={`Clear: ${problem.message}`}
+                        onClick={() => {
+                          void remove('problem', problem.code);
+                        }}
+                      >
+                        Clear
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
             <section aria-labelledby="inbox-orders">
               <h2 id="inbox-orders">Orders ({state.inbox.orders.length})</h2>
               <p>Demo orders only: no payment was taken. The newest 200 are shown.</p>

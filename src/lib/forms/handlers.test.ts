@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 
 import type { CustomerDatabase, CustomerRuntime, CustomerStatement } from '@/lib/customer/runtime';
+import { recordProblem } from '@/lib/problems';
 
 import { handleFormRequest } from './handlers';
 import { handleInboxRequest, type Inbox, readInbox } from './inbox';
@@ -101,6 +102,23 @@ describe('contact form and newsletter', () => {
       last = (await handleFormRequest(post(message), env)).status;
     }
     expect(last).toBe(429);
+  });
+
+  it('counts a failure once per kind and lets an editor clear it', async () => {
+    const env = runtime();
+    await recordProblem(env.db, 'order_email');
+    await recordProblem(env.db, 'order_email');
+    expect((await readInbox(env.db)).problems).toMatchObject([
+      { code: 'order_email', occurrences: 2 },
+    ]);
+    await handleInboxRequest(
+      new Request(`${ORIGIN}/api/cms/inbox`, {
+        method: 'DELETE',
+        body: JSON.stringify({ kind: 'problem', id: 'order_email' }),
+      }),
+      env.db,
+    );
+    expect((await readInbox(env.db)).problems).toHaveLength(0);
   });
 
   it('lets an editor delete a message', async () => {

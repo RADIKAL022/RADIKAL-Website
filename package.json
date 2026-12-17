@@ -21,6 +21,7 @@
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview --env local",
     "cf-typegen": "wrangler types .wrangler/cloudflare-env.d.ts --env local --env-interface CloudflareEnv --no-include-runtime --env-file .env.example",
     "db:migrate:local": "wrangler d1 migrations apply radikal-local --env local --local",
+    "db:backup": "node scripts/d1-backup.ts",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",

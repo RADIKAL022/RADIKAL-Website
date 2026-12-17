@@ -52,3 +52,6 @@ radikal-site/**/*.before-*
 .open-next/
 .dev.vars
 .dev.vars.*
+
+# D1 backup exports (backups/*.sql) contain customer personal data. Never commit them.
+/backups/

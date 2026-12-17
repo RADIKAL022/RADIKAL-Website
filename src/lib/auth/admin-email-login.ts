@@ -11,6 +11,7 @@ import {
   validEmail,
 } from '@/lib/customer/security';
 import { sendCustomerEmail, smtpConfig } from '@/lib/customer/smtp';
+import { recordProblem } from '@/lib/problems';
 
 /**
  * Editor login by emailed one-time code. Only the addresses below can open the admin; the list
@@ -118,7 +119,7 @@ export async function handleAdminLogin(
       try {
         smtpConfig(runtime.env);
       } catch {
-        console.error('[admin-login] Email is not configured.');
+        await recordProblem(runtime.db, 'email_not_set');
         return json(503, { error: MAIL_FAILED });
       }
       const code = await saveCode(runtime.db, email, secret);
@@ -134,7 +135,7 @@ export async function handleAdminLogin(
           ].join('\n'),
         });
       } catch {
-        console.error('[admin-login] Sign-in code email delivery failed.');
+        await recordProblem(runtime.db, 'editor_email');
         return json(503, { error: MAIL_FAILED });
       }
       return json(200, { message: SENT });
@@ -158,7 +159,7 @@ export async function handleAdminLogin(
     return json(400, { error: 'Unsupported login action.' });
   } catch (error) {
     if (error instanceof CustomerRequestError) return json(error.status, { error: error.message });
-    console.error('[admin-login] Request failed.');
+    await recordProblem(runtime.db, 'account_failed');
     return json(500, { error: 'We could not complete that request. Please try again.' });
   }
 }

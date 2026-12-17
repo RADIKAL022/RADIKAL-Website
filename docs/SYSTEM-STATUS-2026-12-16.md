@@ -39,7 +39,7 @@ Nothing here was checked on the live site or on staging.
 
 ## To improve
 
-- No database backup, and no alert when something fails (for example an email not sending).
+- Updated 17 December: database backup is manual (`docs/BACKUPS.md`), and failures are listed on `/team-inbox` but not sent to anyone.
 - Shop, cart, checkout and account wording cannot be edited from the admin.
 - Someone who knows an editor's email can block their sign-in for a while (left for later).
 - Editor sessions stay valid for up to 4 hours after access is removed.

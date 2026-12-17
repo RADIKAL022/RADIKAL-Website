@@ -47,6 +47,8 @@ export interface InboxDonation {
   amountMinor: number;
   status: string;
   test: number;
+  monthly: number;
+  cancelledAt: string | null;
 }
 
 export interface Inbox {
@@ -73,7 +75,7 @@ export async function readInbox(db: CustomerDatabase): Promise<Inbox> {
     rows<InboxDonation>(
       db,
       `SELECT id, created_at AS createdAt, program, amount_minor AS amountMinor, status,
-         environment = 'sandbox' AS test
+         environment = 'sandbox' AS test, monthly, cancelled_at AS cancelledAt
        FROM donations WHERE status <> 'created' ORDER BY created_at DESC LIMIT ${LIMIT}`,
     ),
     rows<Omit<InboxProblem, 'message'>>(

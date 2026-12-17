@@ -1,5 +1,8 @@
 /** Starts a donation on PayPal, in the shape `Form`'s `onValid` returns. */
-export async function sendDonation(amount: string): Promise<string | { error: string }> {
+export async function sendDonation(
+  amount: string,
+  monthly: boolean,
+): Promise<string | { error: string }> {
   const failed = { error: 'We could not reach PayPal. Please try again.' };
   try {
     const response = await fetch('/api/donations', {
@@ -9,6 +12,7 @@ export async function sendDonation(amount: string): Promise<string | { error: st
         // The page the donor is on, so PayPal can send them back to it.
         program: window.location.pathname.split('/')[1] ?? '',
         amountMinor: Math.round(Number(amount) * 100),
+        monthly,
       }),
     });
     const result = (await response.json()) as { approveUrl?: string; error?: string };

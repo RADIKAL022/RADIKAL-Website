@@ -12,11 +12,10 @@ import { cart } from '@/lib/demo/store';
 import { OrderLines } from './OrderConfirmation';
 import { canPay, PayButton, paymentText, usePayPal } from './PayPal';
 
-const KEYS = ['dashboard', 'orders', 'subscription', 'details'] as const;
+const KEYS = ['dashboard', 'orders', 'details'] as const;
 const LABELS: Record<(typeof KEYS)[number], string> = {
   dashboard: 'Dashboard',
   orders: 'Orders',
-  subscription: 'The Bag',
   details: 'Account details',
 };
 
@@ -201,16 +200,6 @@ function Signed({
               </>
             )}
           </div>
-          <div className="panel-card">
-            <h3>The Bag</h3>
-            <p>
-              Subscription ordering and account controls are paused until RADIKAL confirms pricing
-              and renewal terms.
-            </p>
-            <Link className="link-arrow" href="/the-bag">
-              Explore The Bag
-            </Link>
-          </div>
           <button
             className="btn btn--ghost btn--small"
             type="button"
@@ -250,23 +239,6 @@ function Signed({
               </Link>
             </div>
           )}
-        </div>
-
-        <div {...tabs.panel('subscription')}>
-          <h2 className="section-title">The Bag</h2>
-          <div className="panel-card">
-            <p>
-              Subscription purchases, renewals, pauses and cancellations are not available yet. No
-              subscription is active on this account.
-            </p>
-            <p className="muted">
-              RADIKAL needs to confirm billing cadence, prices, renewal notices and cancellation
-              rules before this can be enabled.
-            </p>
-            <Link className="btn" href="/the-bag">
-              View The Bag
-            </Link>
-          </div>
         </div>
 
         <div {...tabs.panel('details')}>

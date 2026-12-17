@@ -33,6 +33,11 @@ const OUTCOMES: Record<string, { tone: Tone; title: string; text: string }> = {
     title: 'Thank you, almost done',
     text: 'PayPal is still confirming your donation. There is no need to give again.',
   },
+  monthly: {
+    tone: 'success',
+    title: 'Thank you for giving every month',
+    text: 'Your monthly gift is set up. You can stop it at any time in your PayPal account.',
+  },
   cancelled: {
     tone: 'info',
     title: 'Your donation was not completed',
@@ -82,8 +87,7 @@ export function Donation({ section, headingLevel, headingId, context }: SectionP
             {section.heading}
           </SectionTitle>
           {section.body ? <Rich source={section.body} /> : null}
-          {/* PayPal takes one-time gifts only, so no monthly choice is offered with it. */}
-          {section.frequencies.length && !payOnline ? (
+          {section.frequencies.length ? (
             <fieldset className="invest-make__freq">
               <legend className="sr-only">{section.frequencyLabel ?? 'Frequency'}</legend>
               <span className="invest-make__label">{section.frequencyLabel ?? 'Frequency'}:</span>
@@ -107,7 +111,10 @@ export function Donation({ section, headingLevel, headingId, context }: SectionP
           id={formId}
           onValid={(form) =>
             payOnline
-              ? sendDonation(formValue(new FormData(form), 'amount'))
+              ? sendDonation(
+                  formValue(new FormData(form), 'amount'),
+                  formValue(new FormData(form), 'frequency') === 'monthly',
+                )
               : 'Online giving is not available yet, so nothing was charged. Please contact us to give.'
           }
         >
@@ -190,7 +197,7 @@ export function Donation({ section, headingLevel, headingId, context }: SectionP
           </div>
           {payOnline ? (
             <p className="plan-note">
-              A one-time gift, paid on PayPal’s page.
+              Paid on PayPal’s page. A monthly gift repeats until you cancel it in PayPal.
               {paypal?.test ? ' PayPal test mode: no real money moves.' : ''}
             </p>
           ) : null}

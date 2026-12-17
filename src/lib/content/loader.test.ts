@@ -63,7 +63,6 @@ describe('content loader (real content files)', () => {
         'shipping',
         'shop',
         'terms-and-conditions',
-        'the-bag',
       ].sort(),
     );
   });

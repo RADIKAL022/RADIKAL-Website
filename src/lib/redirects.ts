@@ -14,6 +14,8 @@ export const LEGACY_SLUGS: Readonly<Record<string, string>> = {
   'blank-2': '/terms-and-conditions',
   'blank-3': '/refund-policy',
   home: '/',
+  // The subscription bag is retired; its page now leads to the shop.
+  'the-bag': '/shop',
 };
 
 interface Redirect {

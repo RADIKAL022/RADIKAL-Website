@@ -34,7 +34,8 @@ test('a new customer signs up and records a demo order', async ({ page }, testIn
   await page.goto('/checkout');
   await page.getByLabel('Street address').fill('1 Test Street');
   await page.getByLabel('City').fill('Testville');
-  await page.getByLabel('Country').fill('Jordan');
+  await page.getByLabel('State').selectOption('NY');
+  await page.getByLabel('ZIP code').fill('10001');
   await page.getByRole('checkbox', { name: /demo order request/ }).check();
   await page.getByRole('button', { name: 'Create demo order request' }).click();
   await expect(page.getByRole('heading', { name: 'Demo Order Confirmation' })).toBeVisible();
@@ -114,7 +115,8 @@ test('with PayPal on, checkout shows the total and sends the buyer to pay', asyn
   await expect(page.getByText('$27.00')).toBeVisible();
   await page.getByLabel('Street address').fill('1 Test Street');
   await page.getByLabel('City').fill('Testville');
-  await page.getByLabel('Country').fill('Jordan');
+  await page.getByLabel('State').selectOption('NY');
+  await page.getByLabel('ZIP code').fill('10001');
   await page.getByRole('checkbox', { name: /Terms of Use/ }).check();
   await page.getByRole('button', { name: 'Continue to PayPal' }).click();
   await expect(page).toHaveURL(/sent-to-paypal$/);
@@ -131,9 +133,9 @@ test('with PayPal on, the invest button sends the chosen amount to PayPal', asyn
     await route.fulfill({ json: { approveUrl: '/shop?sent-to-paypal' } });
   });
   await page.goto('/invest-in-saradi');
-  await expect(page.getByText('A one-time gift, paid on PayPal’s page.')).toBeVisible();
+  await expect(page.getByText('Paid on PayPal’s page.')).toBeVisible();
   await page.getByText('$875', { exact: true }).click();
   await page.getByRole('button', { name: 'Invest', exact: true }).click();
   await expect(page).toHaveURL(/sent-to-paypal$/);
-  expect(sent).toEqual({ program: 'invest-in-saradi', amountMinor: 87_500 });
+  expect(sent).toEqual({ program: 'invest-in-saradi', amountMinor: 87_500, monthly: false });
 });

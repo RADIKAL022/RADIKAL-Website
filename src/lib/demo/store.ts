@@ -122,17 +122,13 @@ export function cartCount(items: readonly CartItem[]): number {
 export const cart = {
   items: (): CartItem[] => read<CartItem[]>('cart', EMPTY_CART),
   add(item: Omit<CartItem, 'key' | 'qty'> & { qty?: number }): void {
-    let items = cart.items();
+    // Subscriptions are retired: the cart takes products only.
+    if (item.type === 'subscription') return;
+    const items = cart.items();
     const key = `${item.type}:${item.id}`;
-    if (item.type === 'subscription') {
-      // One subscription per order.
-      items = items.filter((i) => i.type !== 'subscription');
-      items.push({ ...item, key, qty: 1 });
-    } else {
-      const existing = items.find((i) => i.key === key);
-      if (existing) existing.qty = Math.min(99, existing.qty + (item.qty ?? 1));
-      else items.push({ ...item, key, qty: Math.max(1, Math.min(99, item.qty ?? 1)) });
-    }
+    const existing = items.find((i) => i.key === key);
+    if (existing) existing.qty = Math.min(99, existing.qty + (item.qty ?? 1));
+    else items.push({ ...item, key, qty: Math.max(1, Math.min(99, item.qty ?? 1)) });
     write('cart', items);
   },
   setQty(key: string, qty: number): void {
@@ -157,12 +153,16 @@ export const cart = {
   /** Refreshes stored product prices, so every view shows what the server will charge. */
   syncPrices(products: readonly { id: string; price: number }[]): void {
     const stored = cart.items();
-    const items = stored.map((item) => {
-      const current = products.find((product) => product.id === item.id);
-      if (item.type !== 'product' || !current || current.price === item.price) return item;
-      return { ...item, price: current.price };
-    });
-    if (items.some((item, index) => item !== stored[index])) write('cart', items);
+    // Drops subscription lines saved before the bag was retired.
+    const items = stored
+      .filter((item) => item.type === 'product')
+      .map((item) => {
+        const current = products.find((product) => product.id === item.id);
+        if (!current || current.price === item.price) return item;
+        return { ...item, price: current.price };
+      });
+    if (items.length !== stored.length || items.some((item, index) => item !== stored[index]))
+      write('cart', items);
   },
 };
 

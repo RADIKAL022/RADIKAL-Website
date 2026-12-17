@@ -7,6 +7,7 @@ import { type SubmitEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Field, formValue } from '@/components/proto/Form';
 import { money2 } from '@/lib/demo/format';
 import { cart, useCartItems, useHydrated } from '@/lib/demo/store';
+import { taxMinor, US_COUNTRY, US_STATES } from '@/lib/shop/us';
 import type { Shop } from '@/types/content';
 
 import { EmptyCart } from './CartPage';
@@ -34,6 +35,7 @@ export function CheckoutPage({ shop }: { shop: Shop }) {
   const router = useRouter();
   const idempotencyKey = useRef('');
   const paypal = usePayPal();
+  const [state, setState] = useState('');
   const [customer, setCustomer] = useState<CustomerResult['customer'] | null>(null);
   const [accountState, setAccountState] = useState<
     'loading' | 'signed-in' | 'signed-out' | 'error'
@@ -90,6 +92,9 @@ export function CheckoutPage({ shop }: { shop: Shop }) {
     ({ item, product }) => item.type !== 'product' || !product || product.sample || !product.named,
   );
 
+  // The server works this out again from the saved order; this is what the buyer sees.
+  const tax = taxMinor(subtotal, state, paypal?.taxRates ?? {});
+
   async function placeOrder(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setProblem('');
@@ -117,7 +122,7 @@ export function CheckoutPage({ shop }: { shop: Shop }) {
             city: formValue(data, 'city'),
             region: formValue(data, 'region'),
             postalCode: formValue(data, 'postalCode'),
-            country: formValue(data, 'country'),
+            country: US_COUNTRY,
           },
           confirmedDemo: data.get('demoConsent') === 'on',
         }),
@@ -226,25 +231,36 @@ export function CheckoutPage({ shop }: { shop: Shop }) {
             full
           />
           <Field id="co-city" label="City" name="city" required autoComplete="address-level2" />
-          <Field
-            id="co-region"
-            label="State / region (if applicable)"
-            name="region"
-            autoComplete="address-level1"
-          />
+          <div className="field">
+            <label htmlFor="co-region">State</label>
+            <select
+              id="co-region"
+              name="region"
+              required
+              autoComplete="address-level1"
+              data-label="State"
+              value={state}
+              onChange={(event) => {
+                setState(event.target.value);
+              }}
+            >
+              <option value="">Choose your state</option>
+              {US_STATES.map(([code, name]) => (
+                <option key={code} value={code}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </div>
           <Field
             id="co-zip"
-            label="Postal code (if applicable)"
+            label="ZIP code"
             name="postalCode"
-            autoComplete="postal-code"
-          />
-          <Field
-            id="co-country"
-            label="Country"
-            name="country"
             required
-            autoComplete="country-name"
+            autoComplete="postal-code"
+            inputMode="numeric"
           />
+          <p className="field-hint full">We ship within the United States only.</p>
         </div>
 
         <h2 className="section-title" style={{ marginTop: 36 }}>
@@ -311,17 +327,19 @@ export function CheckoutPage({ shop }: { shop: Shop }) {
             <dd>{paypal ? money2(paypal.shippingMinor / 100) : 'Not calculated'}</dd>
           </div>
           <div>
-            <dt>Taxes</dt>
-            <dd>Not calculated</dd>
+            <dt>Sales tax</dt>
+            <dd>{paypal ? (state ? money2(tax / 100) : 'Choose a state') : 'Not calculated'}</dd>
           </div>
           <div className="total">
             <dt>{paypal ? 'Total to pay' : 'Final total'}</dt>
-            <dd>{paypal ? money2((subtotal + paypal.shippingMinor) / 100) : 'Not available'}</dd>
+            <dd>
+              {paypal ? money2((subtotal + paypal.shippingMinor + tax) / 100) : 'Not available'}
+            </dd>
           </div>
         </dl>
         <p className="summary__note">
           {paypal
-            ? 'The server rechecks catalog prices before payment. No tax is added.'
+            ? 'Prices and tax are checked again before payment.'
             : 'The server rechecks catalog prices when saving. Shipping and taxes remain unknown until RADIKAL confirms its policies.'}
         </p>
         <Link className="link-arrow" href="/cart">

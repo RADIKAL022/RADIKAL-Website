@@ -17,10 +17,7 @@ export function EmptyCart({ message, titleId }: { message: string; titleId?: str
       </h2>
       <p>{message}</p>
       <div className="btn-row" style={{ justifyContent: 'center' }}>
-        <Link className="btn btn--solid" href="/the-bag#subscribe">
-          Get the Bag
-        </Link>
-        <Link className="btn" href="/shop">
+        <Link className="btn btn--solid" href="/shop">
           Shop RADIKAL
         </Link>
       </div>
@@ -52,7 +49,7 @@ export function CartPage({ headingId, shop }: { headingId: string; shop: Shop })
   if (!hydrated) return null;
   if (items.length === 0) {
     return (
-      <EmptyCart message="Start with the bag, or browse the shop." titleId="cart-empty-title" />
+      <EmptyCart message="Browse the shop to find something you love." titleId="cart-empty-title" />
     );
   }
   return (

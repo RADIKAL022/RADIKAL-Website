@@ -91,7 +91,12 @@ export function TeamInbox() {
                 {state.inbox.donations.map((donation) => (
                   <li key={donation.id} className="wrap-anywhere">
                     ${(donation.amountMinor / 100).toFixed(2)} · {donation.program} ·{' '}
-                    {donation.status}
+                    {donation.monthly ? 'every month, ' : ''}
+                    {donation.cancelledAt
+                      ? 'stopped'
+                      : donation.monthly && donation.status === 'paid'
+                        ? 'active'
+                        : donation.status}
                     {donation.test ? ' (test)' : ''} · {when(donation.createdAt)}
                   </li>
                 ))}

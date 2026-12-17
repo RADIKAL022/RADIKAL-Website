@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 
+import { visibleSections } from '@/lib/content/subscription-visibility';
 import type { Section, SectionType } from '@/types/content';
 
 import { SECTION_REGISTRY } from './registry';
@@ -17,7 +18,7 @@ interface SectionRendererProps {
  * single h1; all others start at h2.
  */
 export function SectionRenderer({ sections, context, wrap }: SectionRendererProps) {
-  return sections.map((section, index) => {
+  return visibleSections(sections).map((section, index) => {
     const Component = getSectionComponent(section.type);
     const rendered = (
       <Component

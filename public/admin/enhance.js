@@ -134,7 +134,7 @@
    */
   const GROUPS = [
     ['Pages', ['pages', 'home', 'impact']],
-    ['Shop', ['prices', 'bags', 'products', 'productDefaults', 'shopCategories', 'brands']],
+    ['Shop', ['prices', 'products', 'productDefaults', 'shopCategories', 'brands']],
     [
       'Stories & help',
       [

@@ -16,6 +16,39 @@ const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
 const MIN_MINOR = 100;
 const MAX_MINOR = 2_500_000;
 
+/** PayPal wants a product and a plan per amount; each is made once and remembered. */
+async function monthlyPlan(
+  runtime: CustomerRuntime,
+  config: PayPalConfig,
+  amountMinor: number,
+  fetcher?: typeof fetch,
+): Promise<string> {
+  const client = payPalClient(config, fetcher);
+  const account = `${config.environment}:${config.clientId.slice(-12)}`;
+  const remembered = async (key: string, create: () => Promise<string>) => {
+    const find = () =>
+      runtime.db
+        .prepare('SELECT paypal_id FROM paypal_plans WHERE key = ?')
+        .bind(key)
+        .first<{ paypal_id: string }>();
+    const existing = await find();
+    if (existing) return existing.paypal_id;
+    const id = await create();
+    await runtime.db.batch([
+      runtime.db
+        .prepare('INSERT OR IGNORE INTO paypal_plans (key, paypal_id) VALUES (?, ?)')
+        .bind(key, id),
+    ]);
+    return (await find())?.paypal_id ?? id;
+  };
+  const product = await remembered(`${account}:product`, () =>
+    client.createProduct('Monthly gift to RADIKAL'),
+  );
+  return remembered(`${account}:${String(amountMinor)}`, () =>
+    client.createMonthlyPlan(product, amountMinor),
+  );
+}
+
 export interface Donation {
   id: string;
   paypal_order_id: string;
@@ -54,7 +87,8 @@ export async function handleDonationRequest(
       return json(403, { error: 'This request is not allowed.' });
     }
     const body = await readJsonBody(request);
-    const { program, amountMinor } = typeof body === 'string' ? {} : body;
+    const { program, amountMinor, monthly } =
+      typeof body === 'string' ? ({} as Record<string, unknown>) : body;
     if (
       typeof program !== 'string' ||
       !/^[a-z0-9][a-z0-9-]{0,59}$/.test(program) ||
@@ -76,20 +110,30 @@ export async function handleDonationRequest(
     const site = runtime.env.NEXT_PUBLIC_SITE_URL?.trim() ?? '';
     const origin = new URL(site === '' ? request.url : site).origin;
     const id = randomToken(18);
-    const created = await payPalClient(config, fetcher).createOrder({
-      orderId: id,
-      items: [{ name: 'Donation to RADIKAL', unitPriceMinor: amountMinor, quantity: 1 }],
-      shippingMinor: 0,
-      returnUrl: `${origin}/api/payments/paypal/return`,
-      // No #anchor here: PayPal appends its own query after it. The page scrolls to the message.
-      cancelUrl: `${origin}/${program}?donation=cancelled`,
-    });
+    const returnUrl = `${origin}/api/payments/paypal/return`;
+    // No #anchor here: PayPal appends its own query after it. The page scrolls to the message.
+    const cancelUrl = `${origin}/${program}?donation=cancelled`;
+    const created =
+      monthly === true
+        ? await payPalClient(config, fetcher).createSubscription(
+            await monthlyPlan(runtime, config, amountMinor, fetcher),
+            id,
+            returnUrl,
+            cancelUrl,
+          )
+        : await payPalClient(config, fetcher).createOrder({
+            orderId: id,
+            items: [{ name: 'Donation to RADIKAL', unitPriceMinor: amountMinor, quantity: 1 }],
+            shippingMinor: 0,
+            returnUrl,
+            cancelUrl,
+          });
     await runtime.db.batch([
       runtime.db
         .prepare(
-          'INSERT INTO donations (id, paypal_order_id, program, amount_minor, environment) VALUES (?, ?, ?, ?, ?)',
+          'INSERT INTO donations (id, paypal_order_id, program, amount_minor, environment, monthly) VALUES (?, ?, ?, ?, ?, ?)',
         )
-        .bind(id, created.id, program, amountMinor, config.environment),
+        .bind(id, created.id, program, amountMinor, config.environment, monthly === true ? 1 : 0),
     ]);
     return json(200, { approveUrl: created.approveUrl });
   } catch (error) {
@@ -133,4 +177,29 @@ export async function captureDonation(
   const result = await payPalClient(config, fetcher).capture(donation.paypal_order_id);
   if ('declined' in result) return 'declined';
   return applyDonationCapture(runtime, donation, result.capture);
+}
+
+/** Records what became of a monthly gift. PayPal collects it every month until cancelled. */
+export async function setMonthlyStatus(
+  runtime: CustomerRuntime,
+  subscriptionId: string,
+  status: string,
+): Promise<void> {
+  if (status === 'ACTIVE') {
+    await runtime.db.batch([
+      runtime.db
+        .prepare(
+          `UPDATE donations SET status = 'paid', cancelled_at = NULL, updated_at = ${NOW} WHERE paypal_order_id = ? AND monthly = 1`,
+        )
+        .bind(subscriptionId),
+    ]);
+  } else if (['CANCELLED', 'SUSPENDED', 'EXPIRED'].includes(status)) {
+    await runtime.db.batch([
+      runtime.db
+        .prepare(
+          `UPDATE donations SET cancelled_at = ${NOW}, updated_at = ${NOW} WHERE paypal_order_id = ? AND monthly = 1`,
+        )
+        .bind(subscriptionId),
+    ]);
+  }
 }

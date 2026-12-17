@@ -88,7 +88,7 @@ interface View {
 
 function Gallery({ product, shop }: { product: Product; shop: Shop }) {
   const [index, setIndex] = useState(0);
-  const category = categoryLabel(shop, product.category) || 'THE BAG';
+  const category = categoryLabel(shop, product.category) || 'RADIKAL';
   const views: View[] = [
     {
       key: 'photo',

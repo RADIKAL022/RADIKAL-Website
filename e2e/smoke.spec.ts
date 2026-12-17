@@ -100,7 +100,8 @@ test('wide screens show inline links with dropdowns', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Main menu' }).first();
-  await expect(nav.getByRole('link', { name: 'The Bag' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Shop', exact: true })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'The Bag' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Open menu' })).toBeHidden();
   const toggle = page.getByRole('button', { name: 'Our Impact menu' });
   await toggle.click();
@@ -118,10 +119,7 @@ test('menu opens as a dialog, traps focus and closes with Escape', async ({ page
   await button.click();
   const dialog = page.getByRole('dialog', { name: 'Menu' });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('link', { name: 'The Bag', exact: true })).toHaveAttribute(
-    'href',
-    '/the-bag',
-  );
+  await expect(dialog.getByRole('link', { name: 'The Bag' })).toHaveCount(0);
   for (const group of ['Shop', 'Our Impact', 'Our Voice']) {
     await expect(dialog.getByRole('button', { name: group, exact: true })).toBeVisible();
   }
@@ -136,11 +134,16 @@ test('menu opens as a dialog, traps focus and closes with Escape', async ({ page
 
 test('menu links navigate and close the menu', async ({ page }) => {
   await page.setViewportSize(PHONE);
-  await page.goto('/');
+  await page.goto('/shop');
   await page.getByRole('button', { name: 'Open menu' }).click();
-  await page.getByRole('dialog').getByRole('link', { name: 'The Bag', exact: true }).click();
-  await expect(page).toHaveURL(/the-bag$/);
+  await page.getByRole('dialog').getByRole('link', { name: 'Home', exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('dialog')).toBeHidden();
+});
+
+test('the retired bag page redirects to the shop', async ({ page }) => {
+  await page.goto('/the-bag');
+  await expect(page).toHaveURL(/\/shop$/);
 });
 
 test('Our Impact follows the new-look organization structure', async ({ page }) => {

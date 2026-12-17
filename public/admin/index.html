@@ -10,7 +10,10 @@
     <link rel="stylesheet" href="/admin/media-library.css" />
     <!-- Absolute path: the page is served at /admin (no trailing slash) via a rewrite. -->
     <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
+    <link rel="stylesheet" href="/admin/fonts/poppins.css" />
     <link rel="stylesheet" href="/admin/admin.css" />
+    <!-- The calmer, roomier layer on top of the brand colours (login, lists, section cards). -->
+    <link rel="stylesheet" href="/admin/redesign.css" />
     <style>
       /* Shown while the CMS bundle (about 5 MB) downloads; hidden once Decap mounts #nc-root. */
       .admin-loading {
@@ -74,24 +77,51 @@
       <noscript>JavaScript must be turned on to edit the website.</noscript>
     </div>
     <section id="admin-login" hidden aria-labelledby="admin-login-title">
-      <h1 id="admin-login-title">Log in to edit the website</h1>
-      <p id="admin-login-message">Checking your editor session…</p>
-      <form id="admin-login-form" novalidate>
-        <label for="admin-login-email">Email address</label>
-        <input id="admin-login-email" type="email" autocomplete="email" required />
-        <div id="admin-login-code-row" hidden>
-          <label for="admin-login-code">Six-digit code from your email</label>
-          <input
-            id="admin-login-code"
-            type="text"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            maxlength="6"
-            pattern="[0-9]{6}"
-          />
+      <div class="login-brand">
+        <img src="/images/radikal-logo.png" alt="RADIKAL" width="96" height="96" />
+        <p class="login-brand__lead">Edit your website, calmly.</p>
+        <p class="login-brand__text">
+          Change words, photos and prices in one place. What you publish goes live on the site.
+        </p>
+      </div>
+      <div class="login-panel">
+        <div class="login-card">
+          <p id="admin-login-step" class="login-step">Step 1 of 2 · Your email</p>
+          <h1 id="admin-login-title">Log in to edit the website</h1>
+          <p id="admin-login-message" class="login-message" role="status" aria-live="polite">
+            Checking your editor session…
+          </p>
+          <form id="admin-login-form" novalidate>
+            <div class="login-field">
+              <label for="admin-login-email">Email address</label>
+              <input
+                id="admin-login-email"
+                type="email"
+                autocomplete="email"
+                placeholder="you@radikal.co"
+                required
+              />
+            </div>
+            <div id="admin-login-code-row" class="login-field" hidden>
+              <label for="admin-login-code">Six-digit code from your email</label>
+              <input
+                id="admin-login-code"
+                type="text"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                maxlength="6"
+                pattern="[0-9]{6}"
+                placeholder="000000"
+              />
+            </div>
+            <button id="admin-login-submit" type="submit">Email me a code</button>
+            <button id="admin-login-back" class="login-link" type="button" hidden>
+              Use a different email
+            </button>
+          </form>
+          <p class="login-help">Only approved editors can sign in. Codes last 10 minutes.</p>
         </div>
-        <button id="admin-login-submit" type="submit">Email me a code</button>
-      </form>
+      </div>
     </section>
     <script src="/admin/session-bootstrap.js"></script>
     <!-- Decap CMS, pinned to an exact version and verified with Subresource Integrity. -->

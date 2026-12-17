@@ -123,7 +123,8 @@ test('admin provides a focused, keyboard-accessible Pages dashboard', async ({ p
       page.locator('main [class*="-CardsGrid"]').evaluate((cards) => {
         const firstCard = cards.firstElementChild;
         if (!firstCard) return false;
-        return firstCard.getBoundingClientRect().width < cards.getBoundingClientRect().width * 0.75;
+        // Pages are listed as compact single-line rows, not tall cards.
+        return firstCard.getBoundingClientRect().height <= 96;
       }),
     )
     .toBe(true);
@@ -190,7 +191,7 @@ test('admin edit panes follow the owner admin design', async ({ page }) => {
   await expect(page.getByLabel('Page name')).toHaveCSS('border-radius', '4px');
   await expect(controlPane.locator("[class*='-SortableListItem']").first()).toHaveCSS(
     'border-radius',
-    '0px',
+    '14px',
   );
   await expect(controlPane.locator("[class*='-TopBarContainer']").first()).toHaveCSS(
     'background-color',

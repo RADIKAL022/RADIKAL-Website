@@ -1,4 +1,5 @@
-// The default Worker has no storage bindings. Deploy this storage change only with --env staging.
+// The default (production) Worker is bound to the radikal-production D1 database and the
+// radikal-media-production R2 bucket. Use --env staging for the staging copy.
 // Use `--env local` for local storage. Wrangler emulates those bindings locally by default.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -22,6 +23,20 @@
   "images": {
     "binding": "IMAGES",
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "radikal-production",
+      "database_id": "3c2f0f0d-41b9-4968-a1a5-1155b8bbef05",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "radikal-media-production",
+    },
+  ],
   "observability": {
     "enabled": true,
   },

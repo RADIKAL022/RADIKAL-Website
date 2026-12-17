@@ -90,6 +90,31 @@
     });
   }
 
+  // Only the development server says yes to this; hosted sites never show the button.
+  function offerLocalSignIn() {
+    if (!form || document.getElementById('admin-login-local')) return;
+    fetch('/api/admin-login/local', { cache: 'no-store' })
+      .then((response) => response.json())
+      .then((result) => {
+        if (!result.available) return;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.id = 'admin-login-local';
+        button.textContent = 'Sign in on this computer (no email)';
+        button.addEventListener('click', async () => {
+          button.disabled = true;
+          const response = await fetch('/api/admin-login/local', {
+            method: 'POST',
+            credentials: 'same-origin',
+          });
+          if (response.ok) window.location.assign('/admin');
+          else button.disabled = false;
+        });
+        form.append(button);
+      })
+      .catch(() => {});
+  }
+
   fetch('/api/cms/session', { credentials: 'same-origin', cache: 'no-store' })
     .then(async (response) => {
       if (!response.ok) return false;
@@ -108,6 +133,7 @@
         return;
       }
       showLogin('Enter your editor email and we will send you a sign-in code.');
+      offerLocalSignIn();
     })
     .catch(() => showLogin('The editor session could not be checked. Try again or sign in.'));
 })();

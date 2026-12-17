@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cmsSessionCookie, hasCmsSession } from './cms-session';
+import { cmsSessionCookie, hasCmsSession, localSignInAvailable } from './cms-session';
 
 const origin = 'https://editor.example';
 const secret = 'a-test-only-session-secret-of-at-least-32-characters';
@@ -38,4 +38,31 @@ it('accepts the Worker loopback alias on the configured local editor port', () =
   expect(hasCmsSession(localRequest(8787, 'http://localhost:8787'))).toBe(true);
   expect(hasCmsSession(localRequest(8787, 'http://localhost:8788'))).toBe(false);
   expect(hasCmsSession(localRequest(8787, 'http://other.example:8787'))).toBe(false);
+});
+
+it('offers sign-in without email only on a development server on this computer', () => {
+  vi.stubEnv('CMS_LOCAL_ADMIN', '');
+  vi.stubEnv('NEXT_PUBLIC_ADMIN_URL', 'http://localhost:3000');
+  const request = (url: string, host: string) =>
+    new Request(`${url}/api/cms/content`, {
+      headers: { host, cookie: 'radikal_cms_local=1' },
+    });
+  const local = () => request('http://localhost:3000', 'localhost:3000');
+
+  vi.stubEnv('NODE_ENV', 'production');
+  expect(localSignInAvailable(local())).toBe(false);
+  expect(hasCmsSession(local())).toBe(false);
+
+  vi.stubEnv('NODE_ENV', 'development');
+  expect(hasCmsSession(local())).toBe(true);
+  const publish = (origin: string) =>
+    new Request('http://localhost:3000/api/cms/content', {
+      method: 'PUT',
+      headers: { host: '127.0.0.1:3000', origin, cookie: 'radikal_cms_local=1' },
+    });
+  expect(hasCmsSession(publish('http://127.0.0.1:3000'))).toBe(true);
+  expect(hasCmsSession(publish('https://evil.example'))).toBe(false);
+  expect(hasCmsSession(publish('http://127.0.0.1:4000'))).toBe(false);
+  expect(localSignInAvailable(request('http://localhost:3000', '192.168.1.5:3000'))).toBe(false);
+  expect(localSignInAvailable(request('https://radikal.co', 'radikal.co'))).toBe(false);
 });

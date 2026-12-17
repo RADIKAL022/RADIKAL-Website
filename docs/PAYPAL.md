@@ -54,3 +54,7 @@ On a local computer: a cancelled payment stayed unpaid; two $27.00 test payments
 the first one, the automatic step after PayPal failed once for a reason that was not logged; pressing
 **Pay with PayPal** found the payment and marked the order paid without charging again. The server now
 logs PayPal's reason when this happens. Webhooks and refunds are not tried yet: they need staging.
+
+A sandbox refund was also made, and PayPal's real refund notification moved a test order to
+refunded when run through the site's code. Delivery of notifications from PayPal to the site, and
+their signature check, are still untried: they need a public address (staging).

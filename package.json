@@ -14,7 +14,7 @@
     "admin": "node scripts/admin-dev.ts",
     "admin:start": "node scripts/admin-dev.ts --start",
     "predev": "npm run cms:config",
-    "dev": "next dev",
+    "dev": "next dev --hostname 127.0.0.1",
     "prebuild": "npm run cms:config",
     "build": "next build",
     "start": "node scripts/admin-dev.ts --start",

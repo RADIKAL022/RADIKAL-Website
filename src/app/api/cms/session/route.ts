@@ -1,4 +1,9 @@
-import { cmsRequestAllowed, cmsSessionCookie, hasCmsSession } from '@/lib/auth/cms-session';
+import {
+  cmsRequestAllowed,
+  cmsSessionCookie,
+  hasCmsSession,
+  localSignInCookie,
+} from '@/lib/auth/cms-session';
 
 export function GET(request: Request): Response {
   const authenticated = hasCmsSession(request);
@@ -8,5 +13,8 @@ export function GET(request: Request): Response {
 export function DELETE(request: Request): Response {
   if (!cmsRequestAllowed(request)) return new Response(null, { status: 403 });
   const cookie = cmsSessionCookie(process.env, true);
-  return new Response(null, { status: 204, headers: cookie ? { 'Set-Cookie': cookie } : {} });
+  const headers = new Headers();
+  if (cookie) headers.append('Set-Cookie', cookie);
+  headers.append('Set-Cookie', localSignInCookie(true));
+  return new Response(null, { status: 204, headers });
 }

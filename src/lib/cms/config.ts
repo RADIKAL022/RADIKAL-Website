@@ -183,6 +183,22 @@ function pagesCollection() {
   };
 }
 
+/** Editor hint for the donation block's Give button. */
+const DONATION_BUTTON_HINT =
+  'When PayPal is set up, this button takes the donor to PayPal. An email or # link here is used only while PayPal is off. A full web address (https://…) is always opened as written.';
+
+/** Section types for Decap: the donation block's Give button gets the PayPal hint. */
+const SECTION_TYPES = Object.values(SECTION_BLOCKS).map((block) =>
+  block.name === 'donation'
+    ? {
+        ...block,
+        fields: block.fields.map((field) =>
+          field.name === 'button' ? { ...field, hint: DONATION_BUTTON_HINT } : field,
+        ),
+      }
+    : block,
+);
+
 function pageFields(): CmsField[] {
   return [
     stringField('title', 'Page name', {
@@ -227,7 +243,7 @@ function pageFields(): CmsField[] {
       hint: 'Drag sections to reorder them. Use "Add section" to add one.',
       // A new page starts with a Hero, whose required heading becomes the page title (h1).
       default: [{ type: 'hero', tone: 'cream' }],
-      types: Object.values(SECTION_BLOCKS),
+      types: SECTION_TYPES,
     },
   ];
 }

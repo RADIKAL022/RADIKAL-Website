@@ -1007,6 +1007,59 @@ blockquote p {
   margin: 16px 0 0;
   font-size: 15px;
 }
+/* What PayPal's return means, shown just above the give button. */
+.donate-status {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin: 24px 0 0;
+  padding: 18px 20px;
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--forest);
+  border-radius: 14px;
+  background: var(--cream);
+  font-size: 15px;
+}
+.donate-status p {
+  margin: 0;
+}
+.donate-status p + p {
+  margin-top: 4px;
+}
+.donate-status__title {
+  font-weight: 600;
+}
+.donate-status__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--forest);
+  color: #fcf8ec;
+  font-weight: 700;
+}
+.donate-status__mark svg {
+  width: 16px;
+  height: 16px;
+}
+.donate-status--error {
+  border-left-color: #a3271b;
+}
+.donate-status--error .donate-status__mark {
+  background: #a3271b;
+}
+.donate-status__close {
+  margin-left: auto;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
 .form-status.is-success {
   display: flex;
   gap: 10px;

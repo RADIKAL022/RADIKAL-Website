@@ -1,9 +1,10 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 
 import { sendDonation } from '@/components/proto/donate';
 import { Form, formValue } from '@/components/proto/Form';
+import { Icon } from '@/components/proto/Icon';
 import { Photo } from '@/components/proto/Photo';
 import { Rich } from '@/components/proto/Rich';
 import { sectionClass, SectionTitle } from '@/components/proto/SectionTitle';
@@ -18,15 +19,41 @@ const slug = (text: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
+type Tone = 'success' | 'info' | 'error';
+
 /** What the donor is told after PayPal sends them back. */
-const OUTCOMES: Record<string, string> = {
-  thanks: 'Thank you. Your donation was received.',
-  pending: 'Thank you. PayPal is still confirming your donation.',
-  cancelled: 'You left PayPal before giving. Nothing was charged.',
-  declined: 'PayPal declined that payment method. Nothing was charged.',
-  error:
-    'We could not confirm your donation. Please check your PayPal account before trying again.',
+const OUTCOMES: Record<string, { tone: Tone; title: string; text: string }> = {
+  thanks: {
+    tone: 'success',
+    title: 'Thank you for your gift',
+    text: 'Your donation was received. PayPal emails you the receipt.',
+  },
+  pending: {
+    tone: 'success',
+    title: 'Thank you, almost done',
+    text: 'PayPal is still confirming your donation. There is no need to give again.',
+  },
+  cancelled: {
+    tone: 'info',
+    title: 'Your donation was not completed',
+    text: 'You left PayPal before giving, so nothing was charged. You can try again below.',
+  },
+  declined: {
+    tone: 'error',
+    title: 'That payment method was declined',
+    text: 'Nothing was charged. Please try again with another card or account.',
+  },
+  error: {
+    tone: 'error',
+    title: 'We could not confirm your donation',
+    text: 'Please check your PayPal account before trying again.',
+  },
 };
+
+/** Removes PayPal's return details, so reloading does not show the message again. */
+function forgetOutcome() {
+  window.history.replaceState(null, '', window.location.pathname);
+}
 
 const noChanges = () => () => undefined;
 const readOutcome = () => new URLSearchParams(window.location.search).get('donation') ?? '';
@@ -42,7 +69,8 @@ export function Donation({ section, headingLevel, headingId, context }: SectionP
   const [firstTier] = section.tiers;
   const paypal = usePayPal();
   const returned = useSyncExternalStore(noChanges, readOutcome, () => '');
-  const outcome = OUTCOMES[returned];
+  const [dismissed, setDismissed] = useState(false);
+  const outcome = dismissed ? undefined : OUTCOMES[returned];
   const { href } = section.button;
   const payOnline =
     !context.previewing && Boolean(paypal) && (href.startsWith('#') || href.startsWith('mailto:'));
@@ -104,6 +132,32 @@ export function Donation({ section, headingLevel, headingId, context }: SectionP
               </label>
             ))}
           </div>
+          {outcome ? (
+            <div
+              className={`donate-status donate-status--${outcome.tone}`}
+              role="status"
+              ref={(element) => element?.scrollIntoView({ block: 'center' })}
+            >
+              <span className="donate-status__mark" aria-hidden="true">
+                {outcome.tone === 'success' ? <Icon name="check" /> : '!'}
+              </span>
+              <div>
+                <p className="donate-status__title">{outcome.title}</p>
+                <p>{outcome.text}</p>
+              </div>
+              <button
+                className="donate-status__close"
+                type="button"
+                aria-label="Dismiss this message"
+                onClick={() => {
+                  setDismissed(true);
+                  forgetOutcome();
+                }}
+              >
+                ×
+              </button>
+            </div>
+          ) : null}
           <div className="invest-make__actions">
             {/* Donation buttons are links; an in-page anchor keeps the form's validation step. */}
             {href.startsWith('#') || payOnline ? (
@@ -138,19 +192,6 @@ export function Donation({ section, headingLevel, headingId, context }: SectionP
             <p className="plan-note">
               A one-time gift, paid on PayPal’s page.
               {paypal?.test ? ' PayPal test mode: no real money moves.' : ''}
-            </p>
-          ) : null}
-          {outcome ? (
-            <p
-              className={
-                returned === 'thanks' || returned === 'pending'
-                  ? 'form-status is-success'
-                  : 'field-error'
-              }
-              role="status"
-              ref={(element) => element?.scrollIntoView({ block: 'center' })}
-            >
-              {outcome}
             </p>
           ) : null}
           {section.note && !payOnline ? <p className="plan-note">{section.note}</p> : null}

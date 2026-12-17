@@ -40,3 +40,10 @@ orders as before.
 - Send an order only when it says **paid** without "test".
 - Refunds are made in the PayPal account; the site updates from the webhook.
 - **Problems** on `/team-inbox` lists failed payment steps and amounts that do not match.
+
+## Sandbox set up on 17 December 2026
+
+The sandbox app **RADIKAL Website** exists, with its webhook pointing at staging (webhook ID
+`733071248H558491U`). Do not use or edit the other app, **Saradi Staging**: it serves another system.
+Still to do on staging: deploy the latest `dev`, apply the database changes, and set the client ID,
+secret and webhook ID.

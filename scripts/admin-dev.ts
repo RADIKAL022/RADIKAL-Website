@@ -55,6 +55,8 @@ function run(script: string): void {
       // email host keeps them from ever sending real mail.
       args.push('--var', 'CUSTOMER_AUTH_SECRET:e2e-only-secret-not-used-anywhere-else');
       args.push('--var', 'SMTP_HOST:');
+      // PayPal stays off in tests even when a developer has sandbox keys locally.
+      args.push('--var', 'PAYPAL_CLIENT_ID:');
     }
   }
   const child = spawn(process.execPath, [npmCli, ...args], {

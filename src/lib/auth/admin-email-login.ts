@@ -11,6 +11,7 @@ import {
   validEmail,
 } from '@/lib/customer/security';
 import { sendCustomerEmail, smtpConfig } from '@/lib/customer/smtp';
+import { emailHtml } from '@/lib/email/template';
 import { recordProblem } from '@/lib/problems';
 
 /**
@@ -133,6 +134,17 @@ export async function handleAdminLogin(
             `This code expires in ${CODE_MINUTES} minutes and can be used once.`,
             'If you did not ask for it, you can ignore this message.',
           ].join('\n'),
+          html: emailHtml({
+            preheader: `Your editor sign-in code is ${code}.`,
+            title: 'Editor sign-in code',
+            paragraphs: ['Enter this code on the admin page to edit the website.'],
+            code,
+            notes: [
+              `The code expires in ${String(CODE_MINUTES)} minutes and can be used once.`,
+              'If you did not ask for it, you can ignore this message.',
+            ],
+            siteUrl: runtime.env.NEXT_PUBLIC_SITE_URL,
+          }),
         });
       } catch {
         await recordProblem(runtime.db, 'editor_email');

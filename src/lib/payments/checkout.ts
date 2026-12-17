@@ -9,6 +9,7 @@ import {
 import type { CustomerDatabase, CustomerRuntime } from '@/lib/customer/runtime';
 import { readJsonBody } from '@/lib/customer/security';
 import { sendCustomerEmail } from '@/lib/customer/smtp';
+import { emailHtml } from '@/lib/email/template';
 import { recordProblem } from '@/lib/problems';
 
 import { applyDonationCapture, captureDonation, donationPage, findDonation } from './donations';
@@ -184,6 +185,32 @@ async function applyCapture(
             ? ['', 'This was a PayPal test payment. No real money moved.']
             : []),
         ].join('\n'),
+        html: emailHtml({
+          preheader: 'We received your payment.',
+          title: 'Payment received',
+          paragraphs: ['Thank you. Your PayPal payment went through and your order is paid.'],
+          lines: [
+            { label: 'Order', value: payment.order_id },
+            {
+              label: 'Paid (USD)',
+              value: `$${(payment.amount_minor / 100).toFixed(2)}`,
+              strong: true,
+            },
+          ],
+          ...(runtime.env.NEXT_PUBLIC_SITE_URL
+            ? {
+                button: {
+                  label: 'View my order',
+                  url: `${runtime.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')}/order-confirmation?id=${encodeURIComponent(payment.order_id)}`,
+                },
+              }
+            : {}),
+          notes:
+            payment.environment === 'sandbox'
+              ? ['This was a PayPal test payment. No real money moved.']
+              : [],
+          siteUrl: runtime.env.NEXT_PUBLIC_SITE_URL,
+        }),
       });
     } catch {
       await recordProblem(runtime.db, 'order_email');

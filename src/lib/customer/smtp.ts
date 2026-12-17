@@ -14,6 +14,8 @@ export interface MailMessage {
   to: string;
   subject: string;
   text: string;
+  /** Shown instead of `text` by mail programs that display HTML. */
+  html?: string;
 }
 
 export interface Socket {
@@ -81,24 +83,59 @@ function envelopeAddress(value: string): string {
   return value;
 }
 
+function encodedBody(value: string): string {
+  return (
+    base64(value)
+      .match(/.{1,76}/g)
+      ?.join('\r\n') ?? ''
+  );
+}
+
+function part(type: 'plain' | 'html', value: string): string[] {
+  return [
+    `Content-Type: text/${type}; charset=UTF-8`,
+    'Content-Transfer-Encoding: base64',
+    '',
+    encodedBody(value),
+  ];
+}
+
+/** Encoded only when needed, in pieces short enough for every mail program (RFC 2047). */
+function headerText(value: string): string {
+  if (/^[\x20-\x7e]*$/.test(value)) return value;
+  const characters = Array.from(value);
+  const words: string[] = [];
+  for (let start = 0; start < characters.length; start += 15) {
+    words.push(`=?UTF-8?B?${base64(characters.slice(start, start + 15).join(''))}?=`);
+  }
+  return words.join('\r\n ');
+}
+
 function formatMessage(config: SmtpConfig, message: MailMessage): string {
   const subject = safeHeader(message.subject);
   const fromName = safeHeader(config.fromName);
-  const body = base64(message.text)
-    .match(/.{1,76}/g)
-    ?.join('\r\n');
   const domain = config.from.slice(config.from.lastIndexOf('@') + 1);
+  // Base64 lines never start with "--", so a fixed-prefix boundary cannot clash with the content.
+  const boundary = `radikal-${crypto.randomUUID()}`;
+  const body = message.html
+    ? [
+        `Content-Type: multipart/alternative; boundary="${boundary}"`,
+        '',
+        `--${boundary}`,
+        ...part('plain', message.text),
+        `--${boundary}`,
+        ...part('html', message.html),
+        `--${boundary}--`,
+      ]
+    : part('plain', message.text);
   return [
     `Date: ${new Date().toUTCString().replace('GMT', '+0000')}`,
     `Message-ID: <${crypto.randomUUID()}@${domain}>`,
     `From: =?UTF-8?B?${base64(fromName)}?= <${config.from}>`,
     `To: <${message.to}>`,
-    `Subject: =?UTF-8?B?${base64(subject)}?=`,
+    `Subject: ${headerText(subject)}`,
     'MIME-Version: 1.0',
-    'Content-Type: text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding: base64',
-    '',
-    body ?? '',
+    ...body,
     '.',
     '',
   ].join('\r\n');

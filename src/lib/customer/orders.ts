@@ -1,4 +1,5 @@
 import { getShop } from '@/lib/content/runtime-loader';
+import { emailHtml } from '@/lib/email/template';
 import { payPalConfig } from '@/lib/payments/paypal';
 import { recordProblem } from '@/lib/problems';
 
@@ -280,6 +281,19 @@ function replay(order: OrderSummary, items: SubmittedItem[], shipping: unknown):
   return json(200, { order, emailSent: null, alreadyCreated: true });
 }
 
+/** A link to the order, when the site knows its own address. */
+function orderButton(env: Readonly<Record<string, string | undefined>>, id: string) {
+  const site = env.NEXT_PUBLIC_SITE_URL;
+  return site
+    ? {
+        button: {
+          label: 'View my order',
+          url: `${site.replace(/\/$/, '')}/order-confirmation?id=${encodeURIComponent(id)}`,
+        },
+      }
+    : {};
+}
+
 async function createOrder(
   db: CustomerDatabase,
   customer: CustomerAccountRow,
@@ -402,6 +416,30 @@ async function createOrder(
           ? 'Shipping is added at payment. No tax is added.'
           : 'Shipping and taxes are not included. Availability and delivery have not been confirmed.',
       ].join('\n'),
+      html: emailHtml({
+        preheader: online ? 'We saved your order.' : 'We recorded your demo order.',
+        title: online ? 'We saved your order' : 'Demo order recorded',
+        paragraphs: [
+          `Hello ${accountName(customer)},`,
+          online
+            ? `Order ${id} is saved. It is not paid until PayPal confirms; you get a second email then.`
+            : `Demo order ${id} is recorded. No payment was taken and this is not a confirmed purchase.`,
+        ],
+        lines: [
+          ...items.map((item) => ({
+            label: item.quantity > 1 ? `${item.name} × ${String(item.quantity)}` : item.name,
+            value: `$${((item.unitPriceMinor * item.quantity) / 100).toFixed(2)}`,
+          })),
+          { label: 'Subtotal (USD)', value: `$${(subtotalMinor / 100).toFixed(2)}`, strong: true },
+        ],
+        ...orderButton(runtimeEnv, id),
+        notes: [
+          online
+            ? 'Shipping is added at payment. No tax is added.'
+            : 'Shipping and taxes are not included. Availability and delivery have not been confirmed.',
+        ],
+        siteUrl: runtimeEnv.NEXT_PUBLIC_SITE_URL,
+      }),
     });
   } catch {
     emailSent = false;

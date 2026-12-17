@@ -69,6 +69,9 @@ function forwardedRequest(
   const headers = new Headers();
   const cookie = request.headers.get('cookie');
   const origin = request.headers.get('origin');
+  // The session check compares the origin with the address the browser asked for.
+  const host = request.headers.get('host');
+  if (host) headers.set('host', host);
   if (cookie) headers.set('cookie', cookie);
   if (origin) headers.set('origin', origin);
   if (body !== undefined) headers.set('content-type', 'application/json');

@@ -1,7 +1,7 @@
 # PayPal checkout
 
 Buyers pay on PayPal's own pages. No card details or PayPal scripts are on this site. It covers
-one-time product orders only: not donations, not the subscription bag.
+one-time product orders and one-time donations. Monthly gifts are not built.
 
 PayPal stays **off** until the client ID and secret are set. While it is off, checkout saves demo
 orders as before.

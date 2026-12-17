@@ -11,6 +11,7 @@ import { readJsonBody } from '@/lib/customer/security';
 import { sendCustomerEmail } from '@/lib/customer/smtp';
 import { recordProblem } from '@/lib/problems';
 
+import { applyDonationCapture, captureDonation, donationPage, findDonation } from './donations';
 import { type Capture, payPalClient, type PayPalConfig, payPalConfig } from './paypal';
 
 interface PaymentRow {
@@ -219,6 +220,26 @@ export async function handlePaymentReturn(
   const token = new URL(request.url).searchParams.get('token') ?? '';
   const payment =
     config && /^[A-Z0-9]{8,40}$/i.test(token) ? await findByPayPalOrder(runtime.db, token) : null;
+  if (config && !payment && /^[A-Z0-9]{8,40}$/i.test(token)) {
+    const donation = await findDonation(runtime.db, token);
+    if (donation) {
+      try {
+        const status = await captureDonation(runtime, config, donation, fetcher);
+        const outcome = {
+          paid: 'thanks',
+          pending: 'pending',
+          declined: 'declined',
+          failed: 'declined',
+          refunded: 'error',
+          created: 'error',
+        }[status];
+        return redirect(donationPage(origin, donation, outcome));
+      } catch {
+        await recordProblem(runtime.db, 'payment_failed');
+        return redirect(donationPage(origin, donation, 'error'));
+      }
+    }
+  }
   if (!config || !payment) return redirect(`${origin}/account#orders`);
   const page = `${origin}/order-confirmation?id=${encodeURIComponent(payment.order_id)}`;
   try {
@@ -265,6 +286,10 @@ export async function handlePaymentWebhook(
     if (type === 'CHECKOUT.ORDER.APPROVED' && resource.id) {
       const payment = await findByPayPalOrder(runtime.db, resource.id);
       if (payment) await capturePayment(runtime, config, payment, fetcher);
+      else {
+        const donation = await findDonation(runtime.db, resource.id);
+        if (donation) await captureDonation(runtime, config, donation, fetcher);
+      }
     } else if (type === 'PAYMENT.CAPTURE.REFUNDED' || type === 'PAYMENT.CAPTURE.REVERSED') {
       // A refund names its capture in the "up" link; a reversal is the capture itself.
       const captureId =
@@ -282,18 +307,26 @@ export async function handlePaymentWebhook(
               `UPDATE order_payments SET status = 'refunded', updated_at = ${NOW} WHERE capture_id = ?`,
             )
             .bind(captureId),
+          runtime.db
+            .prepare(
+              `UPDATE donations SET status = 'refunded', updated_at = ${NOW} WHERE capture_id = ?`,
+            )
+            .bind(captureId),
         ]);
       }
     } else if (type.startsWith('PAYMENT.CAPTURE.') && resource.id) {
       const orderId = resource.supplementary_data?.related_ids?.order_id;
       const payment = orderId ? await findByPayPalOrder(runtime.db, orderId) : null;
-      if (payment && resource.status) {
-        await applyCapture(runtime, payment, {
+      const donation = !payment && orderId ? await findDonation(runtime.db, orderId) : null;
+      if (resource.status && (payment || donation)) {
+        const capture = {
           id: resource.id,
           status: resource.status,
           amountMinor: Math.round(Number(resource.amount?.value) * 100),
           currency: resource.amount?.currency_code ?? '',
-        });
+        };
+        if (payment) await applyCapture(runtime, payment, capture);
+        else if (donation) await applyDonationCapture(runtime, donation, capture);
       }
     }
     return json(200, { received: true });

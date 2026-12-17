@@ -6,6 +6,7 @@ import { keyedHash } from '@/lib/customer/security';
 
 import { testDatabase } from '../../../test/stubs/d1';
 import { handlePaymentRequest, handlePaymentReturn, handlePaymentWebhook } from './checkout';
+import { handleDonationRequest } from './donations';
 import { payPalConfig } from './paypal';
 
 const sent: string[] = [];
@@ -199,5 +200,37 @@ describe('PayPal checkout', () => {
     );
     await handlePaymentReturn(back(), runtime, fetcher);
     expect(await status(runtime)).toBe('refunded');
+  });
+
+  it('takes a one-time donation without an account and returns the donor to the page', async () => {
+    const runtime = await setup();
+    const { fetcher, bodies } = payPal('350.00');
+    const give = (body: unknown, origin = ORIGIN) =>
+      new Request(`${ORIGIN}/api/donations`, {
+        method: 'POST',
+        headers: { Origin: origin },
+        body: JSON.stringify(body),
+      });
+    const gift = { program: 'invest-in-saradi', amountMinor: 35_000 };
+    const refused = await Promise.all(
+      [
+        give(gift, 'https://elsewhere.example'),
+        give({ ...gift, amountMinor: 50 }),
+        give({ ...gift, program: '../account' }),
+      ].map(async (request) => (await handleDonationRequest(request, runtime, fetcher)).status),
+    );
+    expect(refused).toEqual([403, 400, 400]);
+
+    const started = await handleDonationRequest(give(gift), runtime, fetcher);
+    expect(started.status).toBe(200);
+    expect(bodies.join('')).toContain('"value":"350.00"');
+    const returned = await handlePaymentReturn(back(), runtime, fetcher);
+    expect(returned.headers.get('location')).toBe(
+      `${ORIGIN}/invest-in-saradi?donation=thanks#make-a-difference`,
+    );
+    const saved = await runtime.db
+      .prepare('SELECT status, amount_minor FROM donations')
+      .first<{ status: string; amount_minor: number }>();
+    expect(saved).toEqual({ status: 'paid', amount_minor: 35_000 });
   });
 });

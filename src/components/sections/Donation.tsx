@@ -1,9 +1,13 @@
 'use client';
 
-import { Form } from '@/components/proto/Form';
+import { useSyncExternalStore } from 'react';
+
+import { sendDonation } from '@/components/proto/donate';
+import { Form, formValue } from '@/components/proto/Form';
 import { Photo } from '@/components/proto/Photo';
 import { Rich } from '@/components/proto/Rich';
 import { sectionClass, SectionTitle } from '@/components/proto/SectionTitle';
+import { usePayPal } from '@/components/sections/flow/PayPal';
 import { shareUrls } from '@/lib/share';
 
 import type { SectionProps } from './types';
@@ -14,12 +18,34 @@ const slug = (text: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-/** "Make a difference": pick a frequency and an amount. Online payment is not connected yet. */
+/** What the donor is told after PayPal sends them back. */
+const OUTCOMES: Record<string, string> = {
+  thanks: 'Thank you. Your donation was received.',
+  pending: 'Thank you. PayPal is still confirming your donation.',
+  cancelled: 'You left PayPal before giving. Nothing was charged.',
+  declined: 'PayPal declined that payment method. Nothing was charged.',
+  error:
+    'We could not confirm your donation. Please check your PayPal account before trying again.',
+};
+
+const noChanges = () => () => undefined;
+const readOutcome = () => new URLSearchParams(window.location.search).get('donation') ?? '';
+
+/**
+ * "Make a difference": pick an amount and give. With PayPal set up, a button whose link is an email
+ * or an in-page anchor pays on PayPal; a link to another donation page is left as it is.
+ */
 export function Donation({ section, headingLevel, headingId, context }: SectionProps<'donation'>) {
   const links = shareUrls(context.pageUrl);
   const share = context.site.share;
   const formId = `invest-${headingId}`;
   const [firstTier] = section.tiers;
+  const paypal = usePayPal();
+  const returned = useSyncExternalStore(noChanges, readOutcome, () => '');
+  const outcome = OUTCOMES[returned];
+  const { href } = section.button;
+  const payOnline =
+    !context.previewing && Boolean(paypal) && (href.startsWith('#') || href.startsWith('mailto:'));
   return (
     <section className={sectionClass(section.tone)} id={section.anchor} aria-labelledby={headingId}>
       <div className="invest-make container">
@@ -28,7 +54,8 @@ export function Donation({ section, headingLevel, headingId, context }: SectionP
             {section.heading}
           </SectionTitle>
           {section.body ? <Rich source={section.body} /> : null}
-          {section.frequencies.length ? (
+          {/* PayPal takes one-time gifts only, so no monthly choice is offered with it. */}
+          {section.frequencies.length && !payOnline ? (
             <fieldset className="invest-make__freq">
               <legend className="sr-only">{section.frequencyLabel ?? 'Frequency'}</legend>
               <span className="invest-make__label">{section.frequencyLabel ?? 'Frequency'}:</span>
@@ -50,8 +77,10 @@ export function Donation({ section, headingLevel, headingId, context }: SectionP
         </div>
         <Form
           id={formId}
-          onValid={() =>
-            'Online giving is not available yet, so nothing was charged. Please contact us to give.'
+          onValid={(form) =>
+            payOnline
+              ? sendDonation(formValue(new FormData(form), 'amount'))
+              : 'Online giving is not available yet, so nothing was charged. Please contact us to give.'
           }
         >
           <div className="invest-make__label" id={`${formId}-amount`}>
@@ -77,7 +106,7 @@ export function Donation({ section, headingLevel, headingId, context }: SectionP
           </div>
           <div className="invest-make__actions">
             {/* Donation buttons are links; an in-page anchor keeps the form's validation step. */}
-            {section.button.href.startsWith('#') ? (
+            {href.startsWith('#') || payOnline ? (
               <button
                 className="btn btn--solid"
                 type="submit"
@@ -105,7 +134,26 @@ export function Donation({ section, headingLevel, headingId, context }: SectionP
               </div>
             ) : null}
           </div>
-          {section.note ? <p className="plan-note">{section.note}</p> : null}
+          {payOnline ? (
+            <p className="plan-note">
+              A one-time gift, paid on PayPal’s page.
+              {paypal?.test ? ' PayPal test mode: no real money moves.' : ''}
+            </p>
+          ) : null}
+          {outcome ? (
+            <p
+              className={
+                returned === 'thanks' || returned === 'pending'
+                  ? 'form-status is-success'
+                  : 'field-error'
+              }
+              role="status"
+              ref={(element) => element?.scrollIntoView({ block: 'center' })}
+            >
+              {outcome}
+            </p>
+          ) : null}
+          {section.note && !payOnline ? <p className="plan-note">{section.note}</p> : null}
         </Form>
       </div>
     </section>

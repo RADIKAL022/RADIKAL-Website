@@ -120,3 +120,20 @@ test('with PayPal on, checkout shows the total and sends the buyer to pay', asyn
   await expect(page).toHaveURL(/sent-to-paypal$/);
   expect(paidFor).not.toBe('');
 });
+
+test('with PayPal on, the invest button sends the chosen amount to PayPal', async ({ page }) => {
+  let sent: unknown;
+  await page.route('**/api/payments/paypal', async (route) => {
+    await route.fulfill({ json: { paypal: { test: true, shippingMinor: 0 } } });
+  });
+  await page.route('**/api/donations', async (route) => {
+    sent = route.request().postDataJSON() as unknown;
+    await route.fulfill({ json: { approveUrl: '/shop?sent-to-paypal' } });
+  });
+  await page.goto('/invest-in-saradi');
+  await expect(page.getByText('A one-time gift, paid on PayPal’s page.')).toBeVisible();
+  await page.getByText('$875', { exact: true }).click();
+  await page.getByRole('button', { name: 'Invest', exact: true }).click();
+  await expect(page).toHaveURL(/sent-to-paypal$/);
+  expect(sent).toEqual({ program: 'invest-in-saradi', amountMinor: 87_500 });
+});

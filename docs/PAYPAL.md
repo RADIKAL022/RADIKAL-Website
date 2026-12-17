@@ -47,3 +47,10 @@ The sandbox app **RADIKAL Website** exists, with its webhook pointing at staging
 `733071248H558491U`). Do not use or edit the other app, **Saradi Staging**: it serves another system.
 Still to do on staging: deploy the latest `dev`, apply the database changes, and set the client ID,
 secret and webhook ID.
+
+## Tried against the PayPal sandbox on 17 December 2026
+
+On a local computer: a cancelled payment stayed unpaid; two $27.00 test payments ended as paid. In
+the first one, the automatic step after PayPal failed once for a reason that was not logged; pressing
+**Pay with PayPal** found the payment and marked the order paid without charging again. The server now
+logs PayPal's reason when this happens. Webhooks and refunds are not tried yet: they need staging.

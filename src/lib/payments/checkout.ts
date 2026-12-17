@@ -224,7 +224,8 @@ export async function handlePaymentReturn(
   try {
     const status = await capturePayment(runtime, config, payment, fetcher);
     return redirect(status === 'declined' ? `${page}&payment=declined` : page);
-  } catch {
+  } catch (error) {
+    console.error(`[paypal] return failed: ${error instanceof Error ? error.message : 'unknown'}`);
     await recordProblem(runtime.db, 'payment_failed');
     return redirect(`${page}&payment=error`);
   }

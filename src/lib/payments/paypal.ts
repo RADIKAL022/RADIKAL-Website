@@ -70,6 +70,7 @@ export interface PayPalOrderState {
 interface OrderBody {
   id?: string;
   status?: string;
+  debug_id?: string;
   links?: Link[];
   details?: { issue?: string }[];
   purchase_units?: {
@@ -211,6 +212,10 @@ export function payPalClient(config: PayPalConfig, fetcher: typeof fetch = fetch
         const current = await call(path, { method: 'GET' });
         return { capture: captureFrom(current.body) };
       }
+      // PayPal's own reason and reference, so a failure can be looked up. No personal data.
+      console.error(
+        `[paypal] capture refused: ${String(response.status)} ${issue ?? 'unknown'} ${body.debug_id ?? ''}`,
+      );
       throw new Error('PayPal could not take the payment.');
     },
 

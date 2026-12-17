@@ -40,6 +40,11 @@ export async function goToPayPal(orderId: string): Promise<string> {
       body: JSON.stringify({ orderId }),
     });
     const result = (await response.json()) as { approveUrl?: string; error?: string };
+    // The order turned out to be paid or waiting already: show its current state.
+    if (response.status === 409) {
+      window.location.reload();
+      return '';
+    }
     if (!response.ok || !result.approveUrl) return result.error ?? 'We could not reach PayPal.';
     window.location.assign(result.approveUrl);
     return '';

@@ -290,7 +290,8 @@ test('home carries the old radikal.co home page: welcome, Madan Sara, invest, In
     'Follow us on Instagram',
     'Our Podcast',
   ]) {
-    await expect(main.getByRole('heading', { name: heading, exact: true })).toBeAttached();
+    // The banner and the section below it share a title.
+    await expect(main.getByRole('heading', { name: heading, exact: true }).first()).toBeAttached();
   }
   // The photos of the old page are here, and the invest buttons lead to the Invest page.
   await expect(main.locator('img[src*="home-street-food-vendor"]')).toBeAttached();

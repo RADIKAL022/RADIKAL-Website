@@ -33,4 +33,11 @@ export interface CustomerOrder {
   shippingCountry: string;
   createdAt: string;
   items: CustomerOrderItem[];
+  /** Absent until the buyer is sent to PayPal. */
+  payment?: {
+    status: 'created' | 'pending' | 'paid' | 'failed' | 'refunded';
+    test: boolean;
+    shippingMinor: number;
+    amountMinor: number;
+  };
 }

@@ -84,3 +84,39 @@ test('contact and newsletter entries reach the team inbox', async ({ page }, tes
   await page.getByRole('button', { name: `Remove ${subscriber}` }).click();
   await expect(page.getByText(subscriber)).toHaveCount(0);
 });
+
+test('with PayPal on, checkout shows the total and sends the buyer to pay', async ({
+  page,
+}, testInfo) => {
+  // There are no PayPal keys here, so the two payment calls are answered by the test.
+  let paidFor = '';
+  await page.route('**/api/payments/paypal', async (route) => {
+    if (route.request().method() === 'GET') {
+      await route.fulfill({ json: { paypal: { test: true, shippingMinor: 500 } } });
+      return;
+    }
+    paidFor = (route.request().postDataJSON() as { orderId: string }).orderId;
+    await route.fulfill({ json: { approveUrl: '/shop?sent-to-paypal' } });
+  });
+  await page.goto('/login');
+  await page.getByRole('tab', { name: 'Create account' }).click();
+  await page.getByLabel('First name').fill('Pay');
+  await page.getByLabel('Last name').fill('Pal');
+  await page.getByLabel('Email address').first().fill(address('paypal', testInfo.project.name));
+  await page.getByRole('checkbox', { name: /I agree to the/ }).check();
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  await enterCode(page);
+
+  await page.goto('/product/rapadou-scrub');
+  await page.getByRole('button', { name: 'Add to Cart', exact: true }).click();
+  await page.goto('/checkout');
+  await expect(page.getByText('Total to pay')).toBeVisible();
+  await expect(page.getByText('$27.00')).toBeVisible();
+  await page.getByLabel('Street address').fill('1 Test Street');
+  await page.getByLabel('City').fill('Testville');
+  await page.getByLabel('Country').fill('Jordan');
+  await page.getByRole('checkbox', { name: /Terms of Use/ }).check();
+  await page.getByRole('button', { name: 'Continue to PayPal' }).click();
+  await expect(page).toHaveURL(/sent-to-paypal$/);
+  expect(paidFor).not.toBe('');
+});

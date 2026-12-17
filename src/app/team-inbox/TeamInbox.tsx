@@ -87,7 +87,7 @@ export function TeamInbox() {
             ) : null}
             <section aria-labelledby="inbox-orders">
               <h2 id="inbox-orders">Orders ({state.inbox.orders.length})</h2>
-              <p>Demo orders only: no payment was taken. The newest 200 are shown.</p>
+              <p>Send an order only when it says paid without “test”. The newest 200 are shown.</p>
               <ul className="mt-4 flex flex-col gap-4">
                 {state.inbox.orders.map((order) => (
                   <li key={order.id} className="rounded-lg border p-4 wrap-anywhere">
@@ -101,6 +101,7 @@ export function TeamInbox() {
                       {order.items} · ${(order.subtotalMinor / 100).toFixed(2)}
                     </p>
                     <p>{order.address}</p>
+                    <p>PayPal: {order.payment ?? 'not used, nothing was paid'}</p>
                     <p>
                       {when(order.createdAt)} · {order.id}
                     </p>

@@ -10,6 +10,7 @@ import { cart, useCartItems, useHydrated } from '@/lib/demo/store';
 import type { Shop } from '@/types/content';
 
 import { EmptyCart } from './CartPage';
+import { goToPayPal, usePayPal } from './PayPal';
 
 interface CustomerResult {
   customer?: {
@@ -32,6 +33,7 @@ export function CheckoutPage({ shop }: { shop: Shop }) {
   const hydrated = useHydrated();
   const router = useRouter();
   const idempotencyKey = useRef('');
+  const paypal = usePayPal();
   const [customer, setCustomer] = useState<CustomerResult['customer'] | null>(null);
   const [accountState, setAccountState] = useState<
     'loading' | 'signed-in' | 'signed-out' | 'error'
@@ -134,7 +136,13 @@ export function CheckoutPage({ shop }: { shop: Shop }) {
       }
       idempotencyKey.current = '';
       cart.clear();
-      const emailStatus = result.emailSent === false ? '&emailSent=false' : '';
+      let notOpened = '';
+      if (paypal) {
+        if (!(await goToPayPal(result.order.id))) return;
+        // The order page says so and offers to try again.
+        notOpened = '&payment=notopened';
+      }
+      const emailStatus = `${result.emailSent === false ? '&emailSent=false' : ''}${notOpened}`;
       router.push(`/order-confirmation?id=${encodeURIComponent(result.order.id)}${emailStatus}`);
     } catch {
       setProblem(
@@ -197,8 +205,7 @@ export function CheckoutPage({ shop }: { shop: Shop }) {
           Shipping details
         </h2>
         <p className="muted">
-          Saved with this demo order only. Shipping destinations and delivery have not been
-          confirmed.
+          Saved with this order only. Shipping destinations and delivery have not been confirmed.
         </p>
         <div className="form-grid">
           <Field
@@ -244,12 +251,19 @@ export function CheckoutPage({ shop }: { shop: Shop }) {
           Payment
         </h2>
         <p className="payment-note">
-          Payment is not connected yet. This creates a demo-only order request; no payment is taken,
-          no shipping or tax is calculated, and this is not a confirmed purchase.
+          {paypal
+            ? `You pay on PayPal’s own page. No card details are entered on this site.${paypal.test ? ' PayPal test mode: no real money moves.' : ''}`
+            : 'Payment is not connected yet. This creates a demo-only order request; no payment is taken, no shipping or tax is calculated, and this is not a confirmed purchase.'}
         </p>
         <div style={{ marginTop: 20 }}>
           <Check name="demoConsent" required>
-            I understand this is a demo order request, not a purchase or shipping confirmation.
+            {paypal ? (
+              <>
+                I agree to the <Link href="/terms-and-conditions">Terms of Use</Link>.
+              </>
+            ) : (
+              'I understand this is a demo order request, not a purchase or shipping confirmation.'
+            )}
           </Check>
         </div>
         {unavailable ? (
@@ -267,9 +281,9 @@ export function CheckoutPage({ shop }: { shop: Shop }) {
           className="btn btn--solid"
           type="submit"
           style={{ marginTop: 22 }}
-          disabled={busy || unavailable}
+          disabled={busy || unavailable || paypal === undefined}
         >
-          {busy ? 'Saving…' : 'Create demo order request'}
+          {busy ? 'Saving…' : paypal ? 'Continue to PayPal' : 'Create demo order request'}
         </button>
       </form>
 
@@ -289,25 +303,26 @@ export function CheckoutPage({ shop }: { shop: Shop }) {
         </ul>
         <dl>
           <div>
-            <dt>Preview subtotal (USD)</dt>
+            <dt>{paypal ? 'Subtotal (USD)' : 'Preview subtotal (USD)'}</dt>
             <dd>{money2(subtotal / 100)}</dd>
           </div>
           <div>
             <dt>Shipping</dt>
-            <dd>Not calculated</dd>
+            <dd>{paypal ? money2(paypal.shippingMinor / 100) : 'Not calculated'}</dd>
           </div>
           <div>
             <dt>Taxes</dt>
             <dd>Not calculated</dd>
           </div>
           <div className="total">
-            <dt>Final total</dt>
-            <dd>Not available</dd>
+            <dt>{paypal ? 'Total to pay' : 'Final total'}</dt>
+            <dd>{paypal ? money2((subtotal + paypal.shippingMinor) / 100) : 'Not available'}</dd>
           </div>
         </dl>
         <p className="summary__note">
-          The server rechecks catalog prices when saving. Shipping and taxes remain unknown until
-          RADIKAL confirms its policies.
+          {paypal
+            ? 'The server rechecks catalog prices before payment. No tax is added.'
+            : 'The server rechecks catalog prices when saving. Shipping and taxes remain unknown until RADIKAL confirms its policies.'}
         </p>
         <Link className="link-arrow" href="/cart">
           Edit cart

@@ -1,4 +1,5 @@
 import { getShop } from '@/lib/content/runtime-loader';
+import { payPalConfig } from '@/lib/payments/paypal';
 import { recordProblem } from '@/lib/problems';
 
 import {
@@ -38,6 +39,10 @@ interface OrderRow {
   product_name: string | null;
   unit_price_minor: number | null;
   quantity: number | null;
+  payment_status: string | null;
+  payment_environment: string | null;
+  payment_shipping_minor: number | null;
+  payment_amount_minor: number | null;
 }
 
 interface OrderItemSnapshot {
@@ -65,6 +70,12 @@ interface OrderSummary {
   shippingCountry: string;
   createdAt: string;
   items: OrderItemSnapshot[];
+  payment?: {
+    status: string;
+    test: boolean;
+    shippingMinor: number;
+    amountMinor: number;
+  };
 }
 
 function json(status: number, body: unknown, headers: HeadersInit = {}): Response {
@@ -159,6 +170,14 @@ function snapshot(row: OrderRow): OrderSummary {
     createdAt: row.created_at,
     items: [],
   };
+  if (row.payment_status !== null) {
+    result.payment = {
+      status: row.payment_status,
+      test: row.payment_environment === 'sandbox',
+      shippingMinor: row.payment_shipping_minor ?? 0,
+      amountMinor: row.payment_amount_minor ?? 0,
+    };
+  }
   if (
     row.product_id !== null &&
     row.product_name !== null &&
@@ -205,7 +224,7 @@ async function findOrder(
 ): Promise<OrderSummary | null> {
   const rows = await db
     .prepare(
-      'SELECT o.id, o.status, o.currency, o.subtotal_minor, o.shipping_minor, o.tax_minor, o.total_minor, o.contact_email, o.customer_name, o.shipping_address, o.shipping_city, o.shipping_region, o.shipping_postal_code, o.shipping_country, o.created_at, i.product_id, i.product_name, i.unit_price_minor, i.quantity FROM customer_orders o LEFT JOIN customer_order_items i ON i.order_id = o.id WHERE o.customer_id = ? AND o.id = ? ORDER BY i.product_name',
+      'SELECT o.id, o.status, o.currency, o.subtotal_minor, o.shipping_minor, o.tax_minor, o.total_minor, o.contact_email, o.customer_name, o.shipping_address, o.shipping_city, o.shipping_region, o.shipping_postal_code, o.shipping_country, o.created_at, i.product_id, i.product_name, i.unit_price_minor, i.quantity, p.status AS payment_status, p.environment AS payment_environment, p.shipping_minor AS payment_shipping_minor, p.amount_minor AS payment_amount_minor FROM customer_orders o LEFT JOIN customer_order_items i ON i.order_id = o.id LEFT JOIN order_payments p ON p.order_id = o.id WHERE o.customer_id = ? AND o.id = ? ORDER BY i.product_name',
     )
     .bind(customerId, id)
     .all<OrderRow>();
@@ -219,7 +238,7 @@ async function findOrder(
 async function listOrders(db: CustomerDatabase, customerId: string): Promise<OrderSummary[]> {
   const rows = await db
     .prepare(
-      'SELECT o.id, o.status, o.currency, o.subtotal_minor, o.shipping_minor, o.tax_minor, o.total_minor, o.contact_email, o.customer_name, o.shipping_address, o.shipping_city, o.shipping_region, o.shipping_postal_code, o.shipping_country, o.created_at, i.product_id, i.product_name, i.unit_price_minor, i.quantity FROM customer_orders o LEFT JOIN customer_order_items i ON i.order_id = o.id WHERE o.customer_id = ? ORDER BY o.created_at DESC, i.product_name',
+      'SELECT o.id, o.status, o.currency, o.subtotal_minor, o.shipping_minor, o.tax_minor, o.total_minor, o.contact_email, o.customer_name, o.shipping_address, o.shipping_city, o.shipping_region, o.shipping_postal_code, o.shipping_country, o.created_at, i.product_id, i.product_name, i.unit_price_minor, i.quantity, p.status AS payment_status, p.environment AS payment_environment, p.shipping_minor AS payment_shipping_minor, p.amount_minor AS payment_amount_minor FROM customer_orders o LEFT JOIN customer_order_items i ON i.order_id = o.id LEFT JOIN order_payments p ON p.order_id = o.id WHERE o.customer_id = ? ORDER BY o.created_at DESC, i.product_name',
     )
     .bind(customerId)
     .all<OrderRow>();
@@ -360,6 +379,7 @@ async function createOrder(
 
   const order = await findOrder(db, customer.id, id);
   if (!order) throw new Error('D1 did not return the newly-created order.');
+  const online = payPalConfig(runtimeEnv) !== null;
   let emailSent = true;
   try {
     const lines = items
@@ -367,16 +387,20 @@ async function createOrder(
       .join('\n');
     await sendCustomerEmail(runtimeEnv, {
       to: customer.email,
-      subject: `RADIKAL demo order ${id}`,
+      subject: online ? `RADIKAL order ${id}` : `RADIKAL demo order ${id}`,
       text: [
         `Hello ${accountName(customer)},`,
         '',
-        `We recorded demo order ${id}. No payment was taken and this is not a confirmed purchase.`,
+        online
+          ? `We saved order ${id}. It is not paid until PayPal confirms; you get a second email then.`
+          : `We recorded demo order ${id}. No payment was taken and this is not a confirmed purchase.`,
         '',
         lines,
         '',
         `USD subtotal: $${(subtotalMinor / 100).toFixed(2)}`,
-        'Shipping and taxes are not included. Availability and delivery have not been confirmed.',
+        online
+          ? 'Shipping is added at payment. No tax is added.'
+          : 'Shipping and taxes are not included. Availability and delivery have not been confirmed.',
       ].join('\n'),
     });
   } catch {
@@ -387,8 +411,8 @@ async function createOrder(
     order,
     emailSent,
     message: emailSent
-      ? 'Demo order recorded. No payment was taken.'
-      : 'Demo order recorded, but the confirmation email could not be sent.',
+      ? 'Order saved. No payment was taken yet.'
+      : 'Order saved, but the confirmation email could not be sent.',
   });
 }
 

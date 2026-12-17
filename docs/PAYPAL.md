@@ -1,0 +1,42 @@
+# PayPal checkout
+
+Buyers pay on PayPal's own pages. No card details or PayPal scripts are on this site. It covers
+one-time product orders only: not donations, not the subscription bag.
+
+PayPal stays **off** until the client ID and secret are set. While it is off, checkout saves demo
+orders as before.
+
+## Turn on test mode (staging)
+
+1. In the [PayPal developer dashboard](https://developer.paypal.com/dashboard/), open
+   **Apps & Credentials** with **Sandbox** selected, and create an app (type Merchant).
+2. Add a webhook to that app with the address `<site>/api/payments/paypal/webhook` and these
+   events: Checkout order approved; Payment capture completed, pending, denied, declined, refunded,
+   reversed. Copy the webhook ID.
+3. Set the values on the staging Worker. Type each value when asked; do not send it in chat.
+
+   ```powershell
+   npx wrangler secret put PAYPAL_CLIENT_ID --env staging
+   npx wrangler secret put PAYPAL_CLIENT_SECRET --env staging
+   npx wrangler secret put PAYPAL_WEBHOOK_ID --env staging
+   ```
+
+4. Apply the database change `0006`, deploy, and buy something with a sandbox buyer account
+   (Dashboard, **Testing Tools, Sandbox Accounts**).
+5. Check: the order shows paid and test on `/team-inbox`; a payment you cancel stays unpaid; a
+   refund made in the sandbox shows as refunded.
+
+## Before real money
+
+- Confirm shipping: set `SHOP_SHIPPING_FLAT_CENTS`. One flat fee for every order is the only rule
+  built. Tax is not calculated.
+- Publish real refund, shipping and terms pages, and replace sample products.
+- Create a **Live** app and webhook, and set the live values with `PAYPAL_ENV` set to `live`. Live
+  mode stays off if the shipping fee or webhook ID is missing.
+- Make one small real purchase and refund it.
+
+## Day to day
+
+- Send an order only when it says **paid** without "test".
+- Refunds are made in the PayPal account; the site updates from the webhook.
+- **Problems** on `/team-inbox` lists failed payment steps and amounts that do not match.

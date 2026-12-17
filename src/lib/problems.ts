@@ -11,6 +11,8 @@ export const PROBLEMS = {
   order_email: 'An order confirmation email could not be sent.',
   account_failed: 'A sign-in or account request failed.',
   order_failed: 'An order could not be loaded or saved.',
+  payment_failed: 'A PayPal payment step failed. Check the order in the PayPal account.',
+  payment_amount: 'PayPal reported an amount that does not match the order. Check it in PayPal.',
 } as const;
 
 export type ProblemCode = keyof typeof PROBLEMS;

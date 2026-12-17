@@ -12,8 +12,9 @@ catalog entries and subscription plans cannot be ordered. Orders are stored as
 `demo_unpaid` requests with immutable product and price snapshots.
 
 This is not a live store: no payment is processed, no stock is reserved, shipping and taxes are
-unset, and an order request is not a confirmed purchase or delivery commitment. PayPal is a later
-phase. Subscription billing and management are disabled until RADIKAL confirms the plan terms.
+unset, and an order request is not a confirmed purchase or delivery commitment. PayPal checkout is built
+but off until its keys are set (see [PayPal](./PAYPAL.md)).
+Subscription billing and management are disabled until RADIKAL confirms the plan terms.
 
 ## Runtime configuration
 
@@ -38,7 +39,7 @@ put secret values in `wrangler.jsonc` or source files.
 
 ## Local and staging setup
 
-The local and staging Wrangler environments already define D1. Apply migrations `0002` to `0005`
+The local and staging Wrangler environments already define D1. Apply migrations `0002` to `0006`
 to the intended environment before testing. Stop the local site runtime before migrating its D1
 database, as described in [D1/R2 storage](./D1-R2-STORAGE.md). Keep production data out of local
 tests.

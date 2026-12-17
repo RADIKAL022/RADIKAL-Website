@@ -10,6 +10,7 @@ import { formatDate } from '@/lib/demo/format';
 import { cart } from '@/lib/demo/store';
 
 import { OrderLines } from './OrderConfirmation';
+import { canPay, PayButton, paymentText, usePayPal } from './PayPal';
 
 const KEYS = ['dashboard', 'orders', 'subscription', 'details'] as const;
 const LABELS: Record<(typeof KEYS)[number], string> = {
@@ -89,6 +90,7 @@ function Signed({
   orders: CustomerOrder[];
   reload: () => Promise<void>;
 }) {
+  const paypal = usePayPal();
   const tabs = useTabs(KEYS, { hash: true });
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
@@ -228,13 +230,12 @@ function Signed({
               {orders.map((order) => (
                 <article className="order" key={order.id}>
                   <header>
-                    <h3>Demo order {order.id}</h3>
+                    <h3>Order {order.id}</h3>
                     <span className="muted">{formatDate(order.createdAt.slice(0, 10))}</span>
                   </header>
-                  <p className="payment-note">
-                    Demo only — unpaid. No payment was taken; shipping and taxes are not calculated.
-                  </p>
+                  <p className="payment-note">{paymentText(order)}</p>
                   <OrderLines order={order} />
+                  {canPay(order, paypal) ? <PayButton orderId={order.id} /> : null}
                   <Link className="link-arrow" href={`/order-confirmation?id=${order.id}`}>
                     View order details
                   </Link>

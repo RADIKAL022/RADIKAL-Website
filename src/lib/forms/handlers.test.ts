@@ -1,44 +1,19 @@
 // @vitest-environment node
-import { readdirSync, readFileSync } from 'node:fs';
-import { DatabaseSync } from 'node:sqlite';
 
 import { describe, expect, it } from 'vitest';
 
-import type { CustomerDatabase, CustomerRuntime, CustomerStatement } from '@/lib/customer/runtime';
+import type { CustomerRuntime } from '@/lib/customer/runtime';
 import { recordProblem } from '@/lib/problems';
 
+import { testDatabase } from '../../../test/stubs/d1';
 import { handleFormRequest } from './handlers';
 import { handleInboxRequest, type Inbox, readInbox } from './inbox';
-
-/** The real migrations on an in-memory SQLite, behind the parts of D1 the code uses. */
-function database(): CustomerDatabase {
-  const sqlite = new DatabaseSync(':memory:');
-  for (const file of readdirSync('migrations').sort()) {
-    sqlite.exec(readFileSync(`migrations/${file}`, 'utf8'));
-  }
-  const statement = (
-    query: string,
-    values: (string | number | null)[] = [],
-  ): CustomerStatement => ({
-    bind: (...next) => statement(query, next),
-    first: <T>() => Promise.resolve((sqlite.prepare(query).get(...values) ?? null) as T | null),
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- D1 row shape.
-    all: <T>() => Promise.resolve({ results: sqlite.prepare(query).all(...values) as T[] }),
-  });
-  return {
-    prepare: (query) => statement(query),
-    batch: async (statements) => {
-      // RETURNING-free writes: `all` runs them.
-      return Promise.all(statements.map((item) => item.all()));
-    },
-  };
-}
 
 const ORIGIN = 'https://radikal.example';
 
 function runtime(): CustomerRuntime {
   return {
-    db: database(),
+    db: testDatabase(),
     env: { CUSTOMER_AUTH_SECRET: 'x'.repeat(40), NEXT_PUBLIC_SITE_URL: ORIGIN },
   };
 }

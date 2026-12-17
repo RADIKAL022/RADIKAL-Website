@@ -29,6 +29,8 @@ export interface InboxOrder {
   address: string;
   subtotalMinor: number;
   items: string;
+  /** Null for an order that never went to PayPal. */
+  payment: string | null;
 }
 
 export interface InboxProblem {
@@ -70,7 +72,10 @@ export async function readInbox(db: CustomerDatabase): Promise<Inbox> {
            CASE WHEN o.shipping_postal_code = '' THEN '' ELSE ' ' || o.shipping_postal_code END ||
            ', ' || o.shipping_country AS address,
          (SELECT group_concat(i.product_name || ' x ' || i.quantity, '; ')
-            FROM customer_order_items i WHERE i.order_id = o.id) AS items
+            FROM customer_order_items i WHERE i.order_id = o.id) AS items,
+         (SELECT p.status || ' $' || printf('%.2f', p.amount_minor / 100.0) ||
+              CASE p.environment WHEN 'sandbox' THEN ' (test)' ELSE '' END
+            FROM order_payments p WHERE p.order_id = o.id) AS payment
        FROM customer_orders o ORDER BY o.created_at DESC LIMIT ${LIMIT}`,
     ),
     rows<InboxMessage>(

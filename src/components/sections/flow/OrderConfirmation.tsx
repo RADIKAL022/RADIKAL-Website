@@ -7,6 +7,8 @@ import { useEffect, useState } from 'react';
 import type { CustomerOrder } from '@/lib/customer/types';
 import { formatDate, money2 } from '@/lib/demo/format';
 
+import { canPay, PayButton, paymentText, usePayPal } from './PayPal';
+
 function minorUnits(amount: number): string {
   return money2(amount / 100);
 }
@@ -42,6 +44,8 @@ export function OrderConfirmation() {
   const search = useSearchParams();
   const id = search.get('id');
   const emailSent = search.get('emailSent');
+  const returned = search.get('payment');
+  const paypal = usePayPal();
   const [order, setOrder] = useState<CustomerOrder | null>(null);
   const [message, setMessage] = useState(
     id ? 'Loading your order…' : 'No order number was provided.',
@@ -84,17 +88,42 @@ export function OrderConfirmation() {
 
   return (
     <div className="oc">
-      <h2 className="section-title">Demo Order Confirmation</h2>
+      <h2 className="section-title">
+        {paypal || order.payment ? 'Order Confirmation' : 'Demo Order Confirmation'}
+      </h2>
       <p>
         <strong>{order.id}</strong> · <span>{formatDate(order.createdAt.slice(0, 10))}</span>
       </p>
       <div className="panel-card">
-        <h3>Payment not connected</h3>
-        <p className="payment-note">
-          This is a demo order request only. No payment was taken and this is not a confirmed
-          purchase. Shipping and taxes are not included; delivery availability has not been
-          confirmed.
-        </p>
+        {paypal || order.payment ? (
+          <>
+            <h3>Payment</h3>
+            {returned && order.payment?.status !== 'paid' ? (
+              <p className="field-error" role="alert">
+                {returned === 'declined'
+                  ? 'PayPal declined that payment method. Please try another one.'
+                  : returned === 'cancelled'
+                    ? 'You left PayPal before paying.'
+                    : returned === 'notopened'
+                      ? 'Your order is saved, but PayPal could not be opened. Please try again.'
+                      : 'We could not confirm the payment. Check your PayPal account before paying again.'}
+              </p>
+            ) : null}
+            <p className="payment-note" role="status">
+              {paymentText(order)}
+            </p>
+            {canPay(order, paypal) ? <PayButton orderId={order.id} /> : null}
+          </>
+        ) : (
+          <>
+            <h3>Payment not connected</h3>
+            <p className="payment-note">
+              This is a demo order request only. No payment was taken and this is not a confirmed
+              purchase. Shipping and taxes are not included; delivery availability has not been
+              confirmed.
+            </p>
+          </>
+        )}
         {emailSent === 'false' ? (
           <p className="field-error" role="alert">
             The order was saved, but we could not send its confirmation email. You can still view it
@@ -108,11 +137,11 @@ export function OrderConfirmation() {
       <dl className="order__details">
         <div>
           <dt>Status</dt>
-          <dd>Demo only — unpaid</dd>
+          <dd>{order.payment?.status ?? (paypal ? 'unpaid' : 'Demo only — unpaid')}</dd>
         </div>
         <div>
           <dt>Shipping</dt>
-          <dd>Not calculated</dd>
+          <dd>{order.payment ? minorUnits(order.payment.shippingMinor) : 'Not calculated'}</dd>
         </div>
         <div>
           <dt>Taxes</dt>

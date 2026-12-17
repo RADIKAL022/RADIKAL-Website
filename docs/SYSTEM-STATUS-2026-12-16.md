@@ -24,7 +24,7 @@ Nothing here was checked on the live site or on staging.
 
 ## Not built
 
-- Payment (PayPal).
+- PayPal: built on 17 December and off until the keys are set. Not yet tried against PayPal.
 - Stock quantities.
 - Subscriptions ("Get the Bag" leads to disabled buttons).
 - Sign-in with Google (future).

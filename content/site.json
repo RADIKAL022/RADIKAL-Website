@@ -27,7 +27,7 @@
     },
     {
       "label": "The Bag",
-      "href": "/#get-the-bag",
+      "href": "/the-bag",
       "kind": "link",
       "children": [],
       "activeOn": ["/the-bag"]

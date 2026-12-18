@@ -5557,3 +5557,14 @@ main
   --line-strong: rgba(68, 93, 74, 0.36);
   color: var(--text);
 }
+
+/* Home banner: just the logo and the welcome line, centred */
+.home-hero .container {
+  text-align: center;
+}
+.home-hero__logo {
+  margin-inline: auto;
+}
+.home-hero__title {
+  margin-inline: auto;
+}

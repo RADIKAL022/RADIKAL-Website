@@ -5568,3 +5568,16 @@ main
 .home-hero__title {
   margin-inline: auto;
 }
+
+/* The home banner shows only the logo; the page title stays for screen readers and search. */
+.home-hero__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

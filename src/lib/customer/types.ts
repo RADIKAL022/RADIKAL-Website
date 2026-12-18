@@ -38,6 +38,7 @@ export interface CustomerOrder {
     status: 'created' | 'pending' | 'paid' | 'failed' | 'refunded';
     test: boolean;
     shippingMinor: number;
+    taxMinor: number;
     amountMinor: number;
   };
 }

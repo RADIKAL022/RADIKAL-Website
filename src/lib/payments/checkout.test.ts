@@ -6,6 +6,7 @@ import { keyedHash } from '@/lib/customer/security';
 
 import { testDatabase } from '../../../test/stubs/d1';
 import { handlePaymentRequest, handlePaymentReturn, handlePaymentWebhook } from './checkout';
+import { handleDonationRequest } from './donations';
 import { payPalConfig } from './paypal';
 
 const sent: string[] = [];
@@ -84,11 +85,25 @@ function payPal(captured = '49.00', verification = 'SUCCESS') {
         }),
       );
     }
+    if (url.includes('/v1/billing/subscriptions/')) {
+      return Promise.resolve(Response.json({ status: 'ACTIVE' }));
+    }
     if (init?.method === 'GET') {
       return Promise.resolve(
         Response.json({
           status: 'PAYER_ACTION_REQUIRED',
           links: [{ rel: 'payer-action', href: 'https://www.sandbox.paypal.com/checkoutnow' }],
+        }),
+      );
+    }
+    if (url.includes('/v1/catalogs/products'))
+      return Promise.resolve(Response.json({ id: 'PROD1' }));
+    if (url.includes('/v1/billing/plans')) return Promise.resolve(Response.json({ id: 'P-PLAN1' }));
+    if (url.endsWith('/v1/billing/subscriptions')) {
+      return Promise.resolve(
+        Response.json({
+          id: 'I-SUB000001',
+          links: [{ rel: 'approve', href: 'https://www.sandbox.paypal.com/subscribe' }],
         }),
       );
     }
@@ -199,5 +214,71 @@ describe('PayPal checkout', () => {
     );
     await handlePaymentReturn(back(), runtime, fetcher);
     expect(await status(runtime)).toBe('refunded');
+  });
+
+  it('takes a one-time donation without an account and returns the donor to the page', async () => {
+    const runtime = await setup();
+    const { fetcher, bodies } = payPal('350.00');
+    const give = (body: unknown, origin = ORIGIN) =>
+      new Request(`${ORIGIN}/api/donations`, {
+        method: 'POST',
+        headers: { Origin: origin },
+        body: JSON.stringify(body),
+      });
+    const gift = { program: 'invest-in-saradi', amountMinor: 35_000 };
+    const refused = await Promise.all(
+      [
+        give(gift, 'https://elsewhere.example'),
+        give({ ...gift, amountMinor: 50 }),
+        give({ ...gift, program: '../account' }),
+      ].map(async (request) => (await handleDonationRequest(request, runtime, fetcher)).status),
+    );
+    expect(refused).toEqual([403, 400, 400]);
+
+    const started = await handleDonationRequest(give(gift), runtime, fetcher);
+    expect(started.status).toBe(200);
+    expect(bodies.join('')).toContain('"value":"350.00"');
+    const returned = await handlePaymentReturn(back(), runtime, fetcher);
+    expect(returned.headers.get('location')).toBe(
+      `${ORIGIN}/invest-in-saradi?donation=thanks#make-a-difference`,
+    );
+    const saved = await runtime.db
+      .prepare('SELECT status, amount_minor FROM donations')
+      .first<{ status: string; amount_minor: number }>();
+    expect(saved).toEqual({ status: 'paid', amount_minor: 35_000 });
+  });
+
+  it('sets up a monthly gift once per amount and records when it stops', async () => {
+    const runtime = await setup();
+    const { fetcher } = payPal();
+    const give = () =>
+      new Request(`${ORIGIN}/api/donations`, {
+        method: 'POST',
+        headers: { Origin: ORIGIN },
+        body: JSON.stringify({ program: 'invest-in-saradi', amountMinor: 35_000, monthly: true }),
+      });
+    expect((await handleDonationRequest(give(), runtime, fetcher)).status).toBe(200);
+    const back = new Request(`${ORIGIN}/api/payments/paypal/return?subscription_id=I-SUB000001`);
+    const returned = await handlePaymentReturn(back, runtime, fetcher);
+    expect(returned.headers.get('location')).toBe(
+      `${ORIGIN}/invest-in-saradi?donation=monthly#make-a-difference`,
+    );
+    await handlePaymentWebhook(
+      hook({
+        event_type: 'BILLING.SUBSCRIPTION.CANCELLED',
+        resource: { id: 'I-SUB000001', status: 'CANCELLED' },
+      }),
+      runtime,
+      fetcher,
+    );
+    const saved = await runtime.db
+      .prepare('SELECT status, monthly, cancelled_at AS stopped FROM donations')
+      .first<{ status: string; monthly: number; stopped: string | null }>();
+    expect(saved?.status).toBe('paid');
+    expect(saved?.stopped).not.toBeNull();
+    const plans = fetcher.mock.calls.filter(
+      ([url]) => typeof url === 'string' && url.endsWith('/v1/billing/plans'),
+    );
+    expect(plans).toHaveLength(1);
   });
 });

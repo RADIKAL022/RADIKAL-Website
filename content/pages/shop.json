@@ -19,19 +19,6 @@
       "type": "collection",
       "tone": "cream",
       "kind": "catalog"
-    },
-    {
-      "type": "textBlock",
-      "tone": "mint",
-      "layout": "overlap",
-      "heading": "Prefer a Surprise?",
-      "lead": "Every six weeks, get a bag full of your soon-to-be favorite products delivered straight to your door.",
-      "button": {
-        "label": "Get the Bag",
-        "href": "/the-bag#subscribe"
-      },
-      "buttonStyle": "solid",
-      "showBag": true
     }
   ]
 }

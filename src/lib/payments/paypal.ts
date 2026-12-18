@@ -3,6 +3,8 @@
  * on PayPal's own pages, so no card data and no PayPal script ever touches this site.
  */
 
+import { parseTaxRates, type TaxRates } from '@/lib/shop/us';
+
 type Env = Readonly<Record<string, string | undefined>>;
 
 export interface PayPalConfig {
@@ -11,6 +13,7 @@ export interface PayPalConfig {
   environment: 'sandbox' | 'live';
   webhookId: string | null;
   shippingMinor: number;
+  taxRates: TaxRates;
 }
 
 const BASE = {
@@ -31,8 +34,20 @@ export function payPalConfig(env: Env): PayPalConfig | null {
   const webhookId = hook === '' ? null : hook;
   const shipping = env.SHOP_SHIPPING_FLAT_CENTS?.trim() ?? '';
   if (shipping && !/^\d{1,6}$/.test(shipping)) return null;
-  if (environment === 'live' && (!shipping || !webhookId)) return null;
-  return { clientId, clientSecret, environment, webhookId, shippingMinor: Number(shipping) };
+  // Tax must be written down too: a forgotten setting would silently charge none.
+  if (environment === 'live' && (!shipping || !webhookId || !env.SHOP_TAX_RATES?.trim())) {
+    return null;
+  }
+  const taxRates = parseTaxRates(env.SHOP_TAX_RATES);
+  if (!taxRates) return null;
+  return {
+    clientId,
+    clientSecret,
+    environment,
+    webhookId,
+    shippingMinor: Number(shipping),
+    taxRates,
+  };
 }
 
 export interface Capture {
@@ -48,6 +63,7 @@ export interface NewPayPalOrder {
   orderId: string;
   items: { name: string; unitPriceMinor: number; quantity: number }[];
   shippingMinor: number;
+  taxMinor?: number;
   returnUrl: string;
   cancelUrl: string;
 }
@@ -150,8 +166,12 @@ export function payPalClient(config: PayPalConfig, fetcher: typeof fetch = fetch
             {
               custom_id: order.orderId,
               amount: {
-                ...usd(itemTotal + order.shippingMinor),
-                breakdown: { item_total: usd(itemTotal), shipping: usd(order.shippingMinor) },
+                ...usd(itemTotal + order.shippingMinor + (order.taxMinor ?? 0)),
+                breakdown: {
+                  item_total: usd(itemTotal),
+                  shipping: usd(order.shippingMinor),
+                  tax_total: usd(order.taxMinor ?? 0),
+                },
               },
               items: order.items.map((item) => ({
                 name: item.name.slice(0, 127),
@@ -179,6 +199,77 @@ export function payPalClient(config: PayPalConfig, fetcher: typeof fetch = fetch
         throw new Error('PayPal did not create the order.');
       }
       return { id: body.id, approveUrl };
+    },
+
+    /** A product that monthly plans hang from. */
+    async createProduct(name: string): Promise<string> {
+      const { response, body } = await call('/v1/catalogs/products', {
+        method: 'POST',
+        body: JSON.stringify({ name, type: 'SERVICE' }),
+      });
+      if (!response.ok || !body.id) throw new Error('PayPal did not create the product.');
+      return body.id;
+    },
+
+    async createMonthlyPlan(productId: string, amountMinor: number): Promise<string> {
+      const { response, body } = await call('/v1/billing/plans', {
+        method: 'POST',
+        body: JSON.stringify({
+          product_id: productId,
+          name: `Monthly gift of $${dollars(amountMinor)}`,
+          billing_cycles: [
+            {
+              frequency: { interval_unit: 'MONTH', interval_count: 1 },
+              tenure_type: 'REGULAR',
+              sequence: 1,
+              // Zero means until the donor cancels.
+              total_cycles: 0,
+              pricing_scheme: { fixed_price: usd(amountMinor) },
+            },
+          ],
+          payment_preferences: { auto_bill_outstanding: true },
+        }),
+      });
+      if (!response.ok || !body.id) throw new Error('PayPal did not create the plan.');
+      return body.id;
+    },
+
+    async createSubscription(
+      planId: string,
+      customId: string,
+      returnUrl: string,
+      cancelUrl: string,
+    ): Promise<{ id: string; approveUrl: string }> {
+      const { response, body } = await call('/v1/billing/subscriptions', {
+        method: 'POST',
+        requestId: customId,
+        body: JSON.stringify({
+          plan_id: planId,
+          custom_id: customId,
+          application_context: {
+            brand_name: 'RADIKAL',
+            shipping_preference: 'NO_SHIPPING',
+            user_action: 'SUBSCRIBE_NOW',
+            return_url: returnUrl,
+            cancel_url: cancelUrl,
+          },
+        }),
+      });
+      const approveUrl = approveLink(body);
+      if (!response.ok || !body.id || !approveUrl) {
+        throw new Error('PayPal did not create the subscription.');
+      }
+      return { id: body.id, approveUrl };
+    },
+
+    /** APPROVAL_PENDING, APPROVED, ACTIVE, SUSPENDED, CANCELLED or EXPIRED. */
+    async subscriptionStatus(subscriptionId: string): Promise<string> {
+      const { response, body } = await call(
+        `/v1/billing/subscriptions/${encodeURIComponent(subscriptionId)}`,
+        { method: 'GET' },
+      );
+      if (!response.ok || !body.status) throw new Error('PayPal did not show the subscription.');
+      return body.status;
     },
 
     /** Null when PayPal no longer has the order (unapproved orders expire). */

@@ -40,8 +40,20 @@ export interface InboxProblem {
   lastAt: string;
 }
 
+export interface InboxDonation {
+  id: string;
+  createdAt: string;
+  program: string;
+  amountMinor: number;
+  status: string;
+  test: number;
+  monthly: number;
+  cancelledAt: string | null;
+}
+
 export interface Inbox {
   problems: InboxProblem[];
+  donations: InboxDonation[];
   orders: InboxOrder[];
   messages: InboxMessage[];
   subscribers: InboxSubscriber[];
@@ -58,7 +70,14 @@ async function rows<T>(db: CustomerDatabase, query: string): Promise<T[]> {
 }
 
 export async function readInbox(db: CustomerDatabase): Promise<Inbox> {
-  const [problems, orders, messages, subscribers] = await Promise.all([
+  const [donations, problems, orders, messages, subscribers] = await Promise.all([
+    // Unfinished attempts are left out: nothing was given.
+    rows<InboxDonation>(
+      db,
+      `SELECT id, created_at AS createdAt, program, amount_minor AS amountMinor, status,
+         environment = 'sandbox' AS test, monthly, cancelled_at AS cancelledAt
+       FROM donations WHERE status <> 'created' ORDER BY created_at DESC LIMIT ${LIMIT}`,
+    ),
     rows<Omit<InboxProblem, 'message'>>(
       db,
       'SELECT code, occurrences, last_at AS lastAt FROM system_problems ORDER BY last_at DESC',
@@ -99,6 +118,7 @@ export async function readInbox(db: CustomerDatabase): Promise<Inbox> {
       ...problem,
       message: PROBLEMS[problem.code],
     })),
+    donations,
     orders,
     messages,
     subscribers,

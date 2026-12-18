@@ -1,6 +1,8 @@
 import { getShop } from '@/lib/content/runtime-loader';
+import { emailHtml } from '@/lib/email/template';
 import { payPalConfig } from '@/lib/payments/paypal';
 import { recordProblem } from '@/lib/problems';
+import { isUsState, isUsZip, US_COUNTRY } from '@/lib/shop/us';
 
 import {
   type CustomerAccountRow,
@@ -43,6 +45,7 @@ interface OrderRow {
   payment_environment: string | null;
   payment_shipping_minor: number | null;
   payment_amount_minor: number | null;
+  payment_tax_minor: number | null;
 }
 
 interface OrderItemSnapshot {
@@ -74,6 +77,7 @@ interface OrderSummary {
     status: string;
     test: boolean;
     shippingMinor: number;
+    taxMinor: number;
     amountMinor: number;
   };
 }
@@ -104,13 +108,6 @@ function text(value: unknown, key: string, maxLength: number): string {
     throw new CustomerRequestError(400, `Enter a valid ${key}.`);
   }
   return cleaned;
-}
-
-function optionalText(value: unknown, maxLength: number): string {
-  if (typeof value !== 'string' || value.length > maxLength || containsControlCharacters(value)) {
-    throw new CustomerRequestError(400, 'Check the order details and try again.');
-  }
-  return value.trim();
 }
 
 function submittedItems(value: unknown): SubmittedItem[] {
@@ -175,6 +172,7 @@ function snapshot(row: OrderRow): OrderSummary {
       status: row.payment_status,
       test: row.payment_environment === 'sandbox',
       shippingMinor: row.payment_shipping_minor ?? 0,
+      taxMinor: row.payment_tax_minor ?? 0,
       amountMinor: row.payment_amount_minor ?? 0,
     };
   }
@@ -224,7 +222,7 @@ async function findOrder(
 ): Promise<OrderSummary | null> {
   const rows = await db
     .prepare(
-      'SELECT o.id, o.status, o.currency, o.subtotal_minor, o.shipping_minor, o.tax_minor, o.total_minor, o.contact_email, o.customer_name, o.shipping_address, o.shipping_city, o.shipping_region, o.shipping_postal_code, o.shipping_country, o.created_at, i.product_id, i.product_name, i.unit_price_minor, i.quantity, p.status AS payment_status, p.environment AS payment_environment, p.shipping_minor AS payment_shipping_minor, p.amount_minor AS payment_amount_minor FROM customer_orders o LEFT JOIN customer_order_items i ON i.order_id = o.id LEFT JOIN order_payments p ON p.order_id = o.id WHERE o.customer_id = ? AND o.id = ? ORDER BY i.product_name',
+      'SELECT o.id, o.status, o.currency, o.subtotal_minor, o.shipping_minor, o.tax_minor, o.total_minor, o.contact_email, o.customer_name, o.shipping_address, o.shipping_city, o.shipping_region, o.shipping_postal_code, o.shipping_country, o.created_at, i.product_id, i.product_name, i.unit_price_minor, i.quantity, p.status AS payment_status, p.environment AS payment_environment, p.shipping_minor AS payment_shipping_minor, p.amount_minor AS payment_amount_minor, p.tax_minor AS payment_tax_minor FROM customer_orders o LEFT JOIN customer_order_items i ON i.order_id = o.id LEFT JOIN order_payments p ON p.order_id = o.id WHERE o.customer_id = ? AND o.id = ? ORDER BY i.product_name',
     )
     .bind(customerId, id)
     .all<OrderRow>();
@@ -238,7 +236,7 @@ async function findOrder(
 async function listOrders(db: CustomerDatabase, customerId: string): Promise<OrderSummary[]> {
   const rows = await db
     .prepare(
-      'SELECT o.id, o.status, o.currency, o.subtotal_minor, o.shipping_minor, o.tax_minor, o.total_minor, o.contact_email, o.customer_name, o.shipping_address, o.shipping_city, o.shipping_region, o.shipping_postal_code, o.shipping_country, o.created_at, i.product_id, i.product_name, i.unit_price_minor, i.quantity, p.status AS payment_status, p.environment AS payment_environment, p.shipping_minor AS payment_shipping_minor, p.amount_minor AS payment_amount_minor FROM customer_orders o LEFT JOIN customer_order_items i ON i.order_id = o.id LEFT JOIN order_payments p ON p.order_id = o.id WHERE o.customer_id = ? ORDER BY o.created_at DESC, i.product_name',
+      'SELECT o.id, o.status, o.currency, o.subtotal_minor, o.shipping_minor, o.tax_minor, o.total_minor, o.contact_email, o.customer_name, o.shipping_address, o.shipping_city, o.shipping_region, o.shipping_postal_code, o.shipping_country, o.created_at, i.product_id, i.product_name, i.unit_price_minor, i.quantity, p.status AS payment_status, p.environment AS payment_environment, p.shipping_minor AS payment_shipping_minor, p.amount_minor AS payment_amount_minor, p.tax_minor AS payment_tax_minor FROM customer_orders o LEFT JOIN customer_order_items i ON i.order_id = o.id LEFT JOIN order_payments p ON p.order_id = o.id WHERE o.customer_id = ? ORDER BY o.created_at DESC, i.product_name',
     )
     .bind(customerId)
     .all<OrderRow>();
@@ -270,7 +268,7 @@ function replay(order: OrderSummary, items: SubmittedItem[], shipping: unknown):
     same(address.city, order.shippingCity) &&
     same(address.region, order.shippingRegion) &&
     same(address.postalCode, order.shippingPostalCode) &&
-    same(address.country, order.shippingCountry);
+    order.shippingCountry === US_COUNTRY;
   if (!unchanged) {
     return json(409, {
       error:
@@ -278,6 +276,19 @@ function replay(order: OrderSummary, items: SubmittedItem[], shipping: unknown):
     });
   }
   return json(200, { order, emailSent: null, alreadyCreated: true });
+}
+
+/** A link to the order, when the site knows its own address. */
+function orderButton(env: Readonly<Record<string, string | undefined>>, id: string) {
+  const site = env.NEXT_PUBLIC_SITE_URL;
+  return site
+    ? {
+        button: {
+          label: 'View my order',
+          url: `${site.replace(/\/$/, '')}/order-confirmation?id=${encodeURIComponent(id)}`,
+        },
+      }
+    : {};
 }
 
 async function createOrder(
@@ -333,9 +344,16 @@ async function createOrder(
   const customerName = text(address.name, 'name', 160);
   const shippingAddress = text(address.address, 'street address', 200);
   const shippingCity = text(address.city, 'city', 100);
-  const shippingRegion = optionalText(address.region, 100);
-  const shippingPostalCode = optionalText(address.postalCode, 32);
-  const shippingCountry = text(address.country, 'country', 80);
+  const shippingRegion = text(address.region, 'state', 2);
+  if (!isUsState(shippingRegion)) {
+    throw new CustomerRequestError(
+      400,
+      'Choose a US state. We ship within the United States only.',
+    );
+  }
+  const shippingPostalCode = text(address.postalCode, 'ZIP code', 10);
+  if (!isUsZip(shippingPostalCode)) throw new CustomerRequestError(400, 'Enter a valid ZIP code.');
+  const shippingCountry = US_COUNTRY;
   const id = randomToken(18);
 
   const statements = [
@@ -399,9 +417,33 @@ async function createOrder(
         '',
         `USD subtotal: $${(subtotalMinor / 100).toFixed(2)}`,
         online
-          ? 'Shipping is added at payment. No tax is added.'
+          ? 'Shipping, and sales tax where it applies, are added at payment.'
           : 'Shipping and taxes are not included. Availability and delivery have not been confirmed.',
       ].join('\n'),
+      html: emailHtml({
+        preheader: online ? 'We saved your order.' : 'We recorded your demo order.',
+        title: online ? 'We saved your order' : 'Demo order recorded',
+        paragraphs: [
+          `Hello ${accountName(customer)},`,
+          online
+            ? `Order ${id} is saved. It is not paid until PayPal confirms; you get a second email then.`
+            : `Demo order ${id} is recorded. No payment was taken and this is not a confirmed purchase.`,
+        ],
+        lines: [
+          ...items.map((item) => ({
+            label: item.quantity > 1 ? `${item.name} × ${String(item.quantity)}` : item.name,
+            value: `$${((item.unitPriceMinor * item.quantity) / 100).toFixed(2)}`,
+          })),
+          { label: 'Subtotal (USD)', value: `$${(subtotalMinor / 100).toFixed(2)}`, strong: true },
+        ],
+        ...orderButton(runtimeEnv, id),
+        notes: [
+          online
+            ? 'Shipping, and sales tax where it applies, are added at payment.'
+            : 'Shipping and taxes are not included. Availability and delivery have not been confirmed.',
+        ],
+        siteUrl: runtimeEnv.NEXT_PUBLIC_SITE_URL,
+      }),
     });
   } catch {
     emailSent = false;

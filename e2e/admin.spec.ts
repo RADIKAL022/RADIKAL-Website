@@ -133,8 +133,8 @@ test('admin provides a focused, keyboard-accessible Pages dashboard', async ({ p
     window.scrollTo(0, document.documentElement.scrollHeight);
   });
   const listScrollPosition = await page.evaluate(() => window.scrollY);
-  const bagPage = page.locator('a[href="#/collections/pages/entries/the-bag"]');
-  await bagPage.click();
+  const lastPage = page.locator('a[href^="#/collections/pages/entries/"]').last();
+  await lastPage.click();
   await expect(page.getByLabel('Page name')).toBeVisible({ timeout: 30_000 });
   await page.goBack();
   await expect(page).toHaveURL(/#\/collections\/pages\/?$/);
@@ -316,13 +316,6 @@ test('Our Voice page links directly to its shared article editors', async ({ pag
       ],
     },
     {
-      slug: 'the-bag',
-      links: [
-        ['Edit subscription bags', '#/collections/bags/entries/bags'],
-        ['Edit products', '#/collections/products/entries/products'],
-      ],
-    },
-    {
       slug: 'lookbook',
       links: [['Edit lookbooks', '#/collections/lookbooks/entries/lookbooks']],
     },
@@ -347,7 +340,7 @@ test('Our Voice page links directly to its shared article editors', async ({ pag
   await page.goto('/admin#/collections/pages/entries/our-voice');
   await page.getByRole('link', { name: 'Edit Our Voice articles' }).click();
   await expect(page).toHaveURL(/#\/collections\/voice\/entries\/voice$/);
-  await expect(page.getByText('9 articles')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText('8 articles')).toBeVisible({ timeout: 30_000 });
 });
 
 test('editor can open every collection and a page with its sections', async ({ page }) => {
@@ -370,17 +363,7 @@ test('editor can open every collection and a page with its sections', async ({ p
   // Every section of the dashboard is in the sidebar, under its group. One group is open at a time.
   for (const [group, names] of [
     ['Pages', ['Page text & photos', 'Home page', 'Our Impact page']],
-    [
-      'Shop',
-      [
-        'Prices',
-        'Subscription bags',
-        'Products',
-        'Product page defaults',
-        'Shop categories',
-        'Partner brands',
-      ],
-    ],
+    ['Shop', ['Prices', 'Products', 'Product page defaults', 'Shop categories', 'Partner brands']],
     [
       'Stories & help',
       [
@@ -419,7 +402,7 @@ test('editor can open every collection and a page with its sections', async ({ p
   await expect(page.getByText('Page sections (top to bottom)').first()).toBeVisible({
     timeout: 30_000,
   });
-  await expect(page.getByText('Luxury products, RADIKAL-Y Produced').first()).toBeVisible();
+  await expect(page.getByText('Welcome to RADIKAL').first()).toBeVisible();
 
   await page.goto('/admin#/collections/nav/entries/nav');
   await expect(page.getByText('Main menu').first()).toBeVisible({ timeout: 30_000 });
@@ -781,36 +764,36 @@ test('"Search all" searches every collection when Enter is pressed', async ({ pa
   await expect(page.getByRole('main').getByText('Our Story')).toBeVisible({ timeout: 30_000 });
 });
 
-test('Prices shows every bag and product price in one table, and saves only prices', async ({
+test('Prices shows every product price in one table, and saves only prices', async ({
   page,
   request,
   baseURL,
 }) => {
   const file = 'content/shop.json';
   const original = await readDocument(request, file);
+  const before = JSON.parse(original.raw) as ShopFile;
+  const first = before.products[0];
+  if (!first) throw new Error('The shop fixture has no products');
   try {
     // A sidebar link to a single-file collection opens its editor; here we go there directly.
     await page.goto('/admin#/collections/prices/entries/prices');
-    const essential = page.getByLabel('Essential, 3 Month Plan, price per month in US dollars');
-    await expect(essential).toHaveValue('15', { timeout: 30_000 });
-    await expect(page.getByText('No price yet: shows “register interest”')).toBeVisible();
+    const price = page.getByLabel(`${first.name}, price in US dollars`);
+    await expect(price).toHaveValue(String(first.price), { timeout: 30_000 });
 
-    await essential.fill('16');
+    await price.fill(String(first.price + 1));
     await page.getByRole('button', { name: 'Publish' }).click();
     await page.getByRole('menuitem', { name: 'Publish now' }).click();
     // Wait for the D1 revision to reflect the new price.
     const savedPrice = async () => {
       try {
-        return (JSON.parse((await readDocument(request, file)).raw) as ShopFile).plans.tiers[0]
-          ?.prices[0]?.price;
+        return (JSON.parse((await readDocument(request, file)).raw) as ShopFile).products[0]?.price;
       } catch {
         return undefined;
       }
     };
-    await expect.poll(savedPrice, { timeout: 30_000 }).toBe(16);
+    await expect.poll(savedPrice, { timeout: 30_000 }).toBe(first.price + 1);
 
     // Everything else in the file is untouched (only the order of keys inside a product may change).
-    const before = JSON.parse(original.raw) as ShopFile;
     const after = JSON.parse((await readDocument(request, file)).raw) as ShopFile;
     const sorted = (value: unknown): unknown =>
       Array.isArray(value)
@@ -822,8 +805,8 @@ test('Prices shows every bag and product price in one table, and saves only pric
                 .map(([key, inner]) => [key, sorted(inner)]),
             )
           : value;
-    const tier = after.plans.tiers[0];
-    if (tier?.prices[0]) tier.prices[0].price = 15;
+    const changed = after.products[0];
+    if (changed) changed.price = first.price;
     expect(sorted(after)).toEqual(sorted(before));
   } finally {
     await restoreDocument(request, original, new URL(baseURL ?? page.url()).origin);
@@ -831,7 +814,7 @@ test('Prices shows every bag and product price in one table, and saves only pric
 });
 
 interface ShopFile {
-  plans: { tiers: { prices: { price: number }[] }[] };
+  products: { name: string; price: number }[];
 }
 
 test('every dashboard section has a working live preview', async ({ page }) => {
@@ -840,7 +823,6 @@ test('every dashboard section has a working live preview', async ({ page }) => {
 
   const cases: { entry: string; heading?: string | RegExp; own?: boolean }[] = [
     { entry: 'prices/entries/prices', heading: 'SHOP RADIKAL' },
-    { entry: 'bags/entries/bags', heading: 'The Bag' },
     { entry: 'products/entries/products', heading: 'Cocoa Butter Body Bar' },
     { entry: 'productDefaults/entries/productDefaults', heading: /\S/ },
     { entry: 'lookbooks/entries/lookbooks', heading: 'Lookbooks' },
@@ -849,7 +831,7 @@ test('every dashboard section has a working live preview', async ({ page }) => {
     { entry: 'settings/entries/settings', own: true },
     { entry: 'nav/entries/nav', own: true },
     { entry: 'footer/entries/footer', own: true },
-    { entry: 'home/entries/home', heading: 'Luxury products, RADIKAL-Y Produced' },
+    { entry: 'home/entries/home', heading: 'Welcome to RADIKAL' },
     { entry: 'impact/entries/our-impact', heading: 'Our Impact' },
     { entry: 'faqs/entries/faq', heading: 'FAQs' },
     { entry: 'shipping/entries/shipping', heading: 'Shipping' },

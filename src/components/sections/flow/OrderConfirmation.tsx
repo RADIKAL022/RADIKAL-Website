@@ -144,8 +144,8 @@ export function OrderConfirmation() {
           <dd>{order.payment ? minorUnits(order.payment.shippingMinor) : 'Not calculated'}</dd>
         </div>
         <div>
-          <dt>Taxes</dt>
-          <dd>Not calculated</dd>
+          <dt>Sales tax</dt>
+          <dd>{order.payment ? minorUnits(order.payment.taxMinor) : 'Not calculated'}</dd>
         </div>
         <div>
           <dt>Ship to</dt>

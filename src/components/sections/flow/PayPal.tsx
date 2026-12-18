@@ -4,10 +4,12 @@ import { useEffect, useState } from 'react';
 
 import type { CustomerOrder } from '@/lib/customer/types';
 import { money2 } from '@/lib/demo/format';
+import type { TaxRates } from '@/lib/shop/us';
 
 export interface PayPalSettings {
   test: boolean;
   shippingMinor: number;
+  taxRates?: TaxRates;
 }
 
 /** Undefined while loading; null when online payment is not set up. */

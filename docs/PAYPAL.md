@@ -1,7 +1,7 @@
 # PayPal checkout
 
 Buyers pay on PayPal's own pages. No card details or PayPal scripts are on this site. It covers
-one-time product orders only: not donations, not the subscription bag.
+one-time product orders, one-time donations and monthly gifts (PayPal subscriptions).
 
 PayPal stays **off** until the client ID and secret are set. While it is off, checkout saves demo
 orders as before.
@@ -58,3 +58,13 @@ logs PayPal's reason when this happens. Webhooks and refunds are not tried yet: 
 A sandbox refund was also made, and PayPal's real refund notification moved a test order to
 refunded when run through the site's code. Delivery of notifications from PayPal to the site, and
 their signature check, are still untried: they need a public address (staging).
+
+## Monthly gifts, US checkout and tax (17 December 2026)
+
+- For monthly gifts the webhook also needs: Billing subscription activated, cancelled, suspended
+  and expired. Add them to the sandbox webhook before testing on staging, and to the live one.
+- The shop takes US addresses only. Sales tax: set `SHOP_TAX_RATES`, such as `NY:8.875,CA:7.25`,
+  for the states RADIKAL must collect in. It is charged on the goods, not on shipping, with one rate
+  per state: county and city rates are not included.
+- A monthly gift shows as **active** here. Each month’s charge and any refund of it are visible
+  only in the PayPal account. Live mode also needs `SHOP_TAX_RATES` to be set.

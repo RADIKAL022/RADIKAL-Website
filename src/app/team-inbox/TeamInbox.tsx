@@ -85,6 +85,24 @@ export function TeamInbox() {
                 </ul>
               </section>
             ) : null}
+            <section aria-labelledby="inbox-donations">
+              <h2 id="inbox-donations">Donations ({state.inbox.donations.length})</h2>
+              <ul className="mt-4 flex flex-col gap-2">
+                {state.inbox.donations.map((donation) => (
+                  <li key={donation.id} className="wrap-anywhere">
+                    ${(donation.amountMinor / 100).toFixed(2)} · {donation.program} ·{' '}
+                    {donation.monthly ? 'every month, ' : ''}
+                    {donation.cancelledAt
+                      ? 'stopped'
+                      : donation.monthly && donation.status === 'paid'
+                        ? 'active'
+                        : donation.status}
+                    {donation.test ? ' (test)' : ''} · {when(donation.createdAt)}
+                  </li>
+                ))}
+              </ul>
+            </section>
+
             <section aria-labelledby="inbox-orders">
               <h2 id="inbox-orders">Orders ({state.inbox.orders.length})</h2>
               <p>Send an order only when it says paid without “test”. The newest 200 are shown.</p>

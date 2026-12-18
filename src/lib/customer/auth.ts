@@ -1,3 +1,4 @@
+import { emailHtml } from '@/lib/email/template';
 import { recordProblem } from '@/lib/problems';
 
 import { type CustomerDatabase, type CustomerRuntime } from './runtime';
@@ -314,6 +315,17 @@ async function sendCode(
         '',
         runtime.env.NEXT_PUBLIC_SITE_URL ?? '',
       ].join('\n'),
+      html: emailHtml({
+        preheader: `Your sign-in code is ${code}.`,
+        title: 'Your sign-in code',
+        paragraphs: ['Enter this code on the sign-in page to continue.'],
+        code,
+        notes: [
+          `The code expires in ${String(CODE_MINUTES)} minutes and can be used once.`,
+          'If you did not ask for it, you can ignore this message. Nobody can sign in without it.',
+        ],
+        siteUrl: runtime.env.NEXT_PUBLIC_SITE_URL,
+      }),
     });
   } catch {
     await recordProblem(runtime.db, 'sign_in_email');

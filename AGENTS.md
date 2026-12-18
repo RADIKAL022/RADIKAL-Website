@@ -52,7 +52,7 @@ RADIKAL's public informational website, rebuilt from Wix. Public pages read publ
 - The CMS preview keeps draft images visible in both the full page and Reading mode. See `docs/CONTENT-GUIDE.md`.
 - Keep Page details collapsed by default while preserving the visible Page name, keyboard expansion, and metadata click-to-edit in both preview modes.
 - Do not hand-edit generated `public/admin/config.yml`; edit its builder instead. Preserve existing user changes in the worktree.
-- Donation buttons are links only; do not imply payment processing exists.
+- Donation buttons pay one-time gifts through PayPal when its keys are set; otherwise they are plain links. Never imply a payment happened unless PayPal confirmed it.
 
 ## Environments and deploy
 

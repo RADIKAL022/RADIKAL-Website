@@ -2,7 +2,7 @@
   "title": "FAQs",
   "seo": {
     "title": "FAQs",
-    "description": "Frequently asked questions about The Bag, orders, shipping and RADIKAL’s impact."
+    "description": "Frequently asked questions about orders, shipping and RADIKAL’s impact."
   },
   "sections": [
     {
@@ -126,36 +126,6 @@
           "question": "Does RADIKAL have any idea of donors interested in joining the project?",
           "answer": "RADIKAL is currently in talks with the Kellogg Foundation, who have shown an interest in our project.",
           "pending": false
-        },
-        {
-          "group": "The Bag",
-          "question": "What is in the bag?",
-          "answer": "Every six weeks you get a bag full of soon-to-be favorite products — goodies like luscious 100% cocoa butter body bars, exhilarating rapadou scrubs and purifying volcanic ash masks. Exact contents and sample sizes are pending confirmation.",
-          "pending": false
-        },
-        {
-          "group": "The Bag",
-          "question": "How often will I receive a bag?",
-          "answer": "Every six weeks, delivered straight to your door. (RADIKAL to confirm how the six-week cadence relates to monthly billing.)",
-          "pending": false
-        },
-        {
-          "group": "The Bag",
-          "question": "What do the plans cost?",
-          "answer": "Example pricing: $15/month on a 3-month plan, $14/month on a 6-month plan and $13/month on a 12-month plan, billed monthly. Final pricing and Luxe pricing are pending.",
-          "pending": false
-        },
-        {
-          "group": "The Bag",
-          "question": "What is the difference between Essential and Luxe?",
-          "answer": "Essential holds medium-sized samples in a hand-woven white and blue clutch; Luxe holds deluxe samples in a hand-woven white and gold clutch. Counts and sizes are pending.",
-          "pending": false
-        },
-        {
-          "group": "The Bag",
-          "question": "Does my subscription renew automatically?",
-          "answer": "Pending — RADIKAL to confirm renewal and cancellation terms (legal language is required here).",
-          "pending": true
         },
         {
           "group": "Orders & Shipping",

@@ -183,6 +183,22 @@ function pagesCollection() {
   };
 }
 
+/** Editor hint for the donation block's Give button. */
+const DONATION_BUTTON_HINT =
+  'When PayPal is set up, this button takes the donor to PayPal. An email or # link here is used only while PayPal is off. A full web address (https://…) is always opened as written.';
+
+/** Section types for Decap: the donation block's Give button gets the PayPal hint. */
+const SECTION_TYPES = Object.values(SECTION_BLOCKS).map((block) =>
+  block.name === 'donation'
+    ? {
+        ...block,
+        fields: block.fields.map((field) =>
+          field.name === 'button' ? { ...field, hint: DONATION_BUTTON_HINT } : field,
+        ),
+      }
+    : block,
+);
+
 function pageFields(): CmsField[] {
   return [
     stringField('title', 'Page name', {
@@ -227,7 +243,7 @@ function pageFields(): CmsField[] {
       hint: 'Drag sections to reorder them. Use "Add section" to add one.',
       // A new page starts with a Hero, whose required heading becomes the page title (h1).
       default: [{ type: 'hero', tone: 'cream' }],
-      types: Object.values(SECTION_BLOCKS),
+      types: SECTION_TYPES,
     },
   ];
 }
@@ -321,7 +337,7 @@ function siteFields(): CmsField[] {
           required: false,
           default: [],
           max: 8,
-          field: urlField('page', 'Page', { hint: 'e.g. /the-bag' }),
+          field: urlField('page', 'Page', { hint: 'e.g. /shop' }),
         },
         {
           name: 'children',
@@ -589,13 +605,6 @@ function shopCollections() {
   const file = 'content/shop.json';
   return [
     dataFileCollection(
-      'bags',
-      'Subscription bags',
-      'The bags people can subscribe to, their plan lengths and wording.',
-      file,
-      part('bagImage', 'plans'),
-    ),
-    dataFileCollection(
       'products',
       'Products',
       'Every product in the shop: name, picture, short text and price.',
@@ -658,22 +667,18 @@ function voiceCollection() {
 
 /**
  * "Prices": every price on the site in one place, as in the design's dashboard. It edits the same
- * file as Products and Subscription bags but shows only the prices; names are shown for context.
+ * file as Products but shows only the prices; names are shown for context. The subscription bag is
+ * no longer sold, so its plans stay in the file but are not offered for editing.
  */
 function pricesCollection() {
-  // Both fields use the table widgets in public/admin/prices.js.
+  // The table widget is in public/admin/prices.js.
   const fields: CmsField[] = [
-    {
-      name: 'plans',
-      label: 'Subscription bags (price per month)',
-      widget: 'priceTable',
-    },
     { name: 'products', label: 'Shop products', widget: 'productPrices' },
   ];
   return dataFileCollection(
     'prices',
     'Prices',
-    'Every price on the site in one place: subscription bags and shop products.',
+    'Every shop price in one place.',
     'content/shop.json',
     fields,
   );

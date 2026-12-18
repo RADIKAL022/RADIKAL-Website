@@ -39,7 +39,7 @@ put secret values in `wrangler.jsonc` or source files.
 
 ## Local and staging setup
 
-The local and staging Wrangler environments already define D1. Apply migrations `0002` to `0006`
+The local and staging Wrangler environments already define D1. Apply migrations `0002` to `0007`
 to the intended environment before testing. Stop the local site runtime before migrating its D1
 database, as described in [D1/R2 storage](./D1-R2-STORAGE.md). Keep production data out of local
 tests.
@@ -85,3 +85,24 @@ requests as paid orders.
 - Email is only sent by the Worker runtime (`npm run start`), not by `npm run dev`.
 - Without SMTP settings, the local launcher (`npm start`) shows the sign-in code on the sign-in screen.
   This flag (`CUSTOMER_LOG_CODES`) must never be set on a hosted Worker.
+
+## Email through Google (chosen 17 December 2026)
+
+The owner chose to send from a `radikal.co` Google mailbox.
+
+1. On that mailbox turn on **2-Step Verification**, then create an **app password** at
+   <https://myaccount.google.com/apppasswords>. Google shows 16 letters; enter them without spaces.
+2. If the site should send from another address such as `no-reply@radikal.co`, add it to the mailbox
+   as a "Send mail as" alias first.
+3. In Cloudflare, open the Worker, then **Settings, Variables and Secrets**, and add as secrets:
+
+   | Name             | Value                             |
+   | ---------------- | --------------------------------- |
+   | `SMTP_HOST`      | `smtp.gmail.com`                  |
+   | `SMTP_PORT`      | `587`                             |
+   | `SMTP_USER`      | the mailbox address               |
+   | `SMTP_PASSWORD`  | the app password                  |
+   | `SMTP_FROM`      | the mailbox address, or its alias |
+   | `SMTP_FROM_NAME` | `RADIKAL`                         |
+
+4. Sign up on the site with your own email and check that the code arrives (also look in spam).

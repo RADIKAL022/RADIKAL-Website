@@ -8,6 +8,7 @@ import { createContentStore } from '@/lib/storage/content-store';
 import { shopSchema, voiceSchema } from './data-schemas';
 import { parseContent } from './parse';
 import { pageSchema, siteSchema } from './schemas';
+import { withoutSubscriptionLinks } from './subscription-visibility';
 
 export { HOME_SLUG, pathForSlug } from './paths';
 
@@ -24,7 +25,7 @@ async function required(path: string): Promise<unknown> {
 
 export const getSite = cache(async () => {
   const path = 'content/site.json';
-  return parseContent(siteSchema, await required(path), path);
+  return withoutSubscriptionLinks(parseContent(siteSchema, await required(path), path));
 });
 
 export const getShop = cache(async () => {

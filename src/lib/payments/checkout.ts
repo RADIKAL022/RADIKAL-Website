@@ -9,8 +9,17 @@ import {
 import type { CustomerDatabase, CustomerRuntime } from '@/lib/customer/runtime';
 import { readJsonBody } from '@/lib/customer/security';
 import { sendCustomerEmail } from '@/lib/customer/smtp';
+import { emailHtml } from '@/lib/email/template';
 import { recordProblem } from '@/lib/problems';
+import { taxMinor } from '@/lib/shop/us';
 
+import {
+  applyDonationCapture,
+  captureDonation,
+  donationPage,
+  findDonation,
+  setMonthlyStatus,
+} from './donations';
 import { type Capture, payPalClient, type PayPalConfig, payPalConfig } from './paypal';
 
 interface PaymentRow {
@@ -55,7 +64,11 @@ export async function handlePaymentRequest(
   if (request.method === 'GET') {
     return json(200, {
       paypal: config
-        ? { test: config.environment === 'sandbox', shippingMinor: config.shippingMinor }
+        ? {
+            test: config.environment === 'sandbox',
+            shippingMinor: config.shippingMinor,
+            taxRates: config.taxRates,
+          }
         : null,
     });
   }
@@ -106,21 +119,27 @@ export async function handlePaymentRequest(
       }
     }
 
+    const address = await runtime.db
+      .prepare('SELECT shipping_region AS state FROM customer_orders WHERE id = ?')
+      .bind(orderId)
+      .first<{ state: string }>();
+    const subtotal = items.reduce((sum, item) => sum + item.unitPriceMinor * item.quantity, 0);
+    const tax = taxMinor(subtotal, address?.state ?? '', config.taxRates);
+
     const back = `${siteOrigin(request, runtime)}/order-confirmation?id=${encodeURIComponent(orderId)}`;
     const created = await client.createOrder({
       orderId,
       items,
       shippingMinor: config.shippingMinor,
+      taxMinor: tax,
       returnUrl: `${siteOrigin(request, runtime)}/api/payments/paypal/return`,
       cancelUrl: `${back}&payment=cancelled`,
     });
-    const amount =
-      config.shippingMinor +
-      items.reduce((sum, item) => sum + item.unitPriceMinor * item.quantity, 0);
+    const amount = subtotal + config.shippingMinor + tax;
     await runtime.db.batch([
       runtime.db
         .prepare(
-          `INSERT INTO order_payments (order_id, paypal_order_id, environment, shipping_minor, amount_minor) VALUES (?, ?, ?, ?, ?) ON CONFLICT(order_id) DO UPDATE SET paypal_order_id = excluded.paypal_order_id, status = 'created', environment = excluded.environment, shipping_minor = excluded.shipping_minor, amount_minor = excluded.amount_minor, capture_id = NULL, updated_at = ${NOW} WHERE order_payments.status = 'failed' OR (order_payments.status = 'created' AND order_payments.paypal_order_id = ?)`,
+          `INSERT INTO order_payments (order_id, paypal_order_id, environment, shipping_minor, amount_minor, tax_minor) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(order_id) DO UPDATE SET tax_minor = excluded.tax_minor, paypal_order_id = excluded.paypal_order_id, status = 'created', environment = excluded.environment, shipping_minor = excluded.shipping_minor, amount_minor = excluded.amount_minor, capture_id = NULL, updated_at = ${NOW} WHERE order_payments.status = 'failed' OR (order_payments.status = 'created' AND order_payments.paypal_order_id = ?)`,
         )
         .bind(
           orderId,
@@ -128,6 +147,7 @@ export async function handlePaymentRequest(
           config.environment,
           config.shippingMinor,
           amount,
+          tax,
           existing?.paypal_order_id ?? '',
         ),
     ]);
@@ -183,6 +203,32 @@ async function applyCapture(
             ? ['', 'This was a PayPal test payment. No real money moved.']
             : []),
         ].join('\n'),
+        html: emailHtml({
+          preheader: 'We received your payment.',
+          title: 'Payment received',
+          paragraphs: ['Thank you. Your PayPal payment went through and your order is paid.'],
+          lines: [
+            { label: 'Order', value: payment.order_id },
+            {
+              label: 'Paid (USD)',
+              value: `$${(payment.amount_minor / 100).toFixed(2)}`,
+              strong: true,
+            },
+          ],
+          ...(runtime.env.NEXT_PUBLIC_SITE_URL
+            ? {
+                button: {
+                  label: 'View my order',
+                  url: `${runtime.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')}/order-confirmation?id=${encodeURIComponent(payment.order_id)}`,
+                },
+              }
+            : {}),
+          notes:
+            payment.environment === 'sandbox'
+              ? ['This was a PayPal test payment. No real money moved.']
+              : [],
+          siteUrl: runtime.env.NEXT_PUBLIC_SITE_URL,
+        }),
       });
     } catch {
       await recordProblem(runtime.db, 'order_email');
@@ -216,9 +262,45 @@ export async function handlePaymentReturn(
 ): Promise<Response> {
   const origin = siteOrigin(request, runtime);
   const config = payPalConfig(runtime.env);
-  const token = new URL(request.url).searchParams.get('token') ?? '';
+  const params = new URL(request.url).searchParams;
+  const token = params.get('token') ?? '';
+  const subscription = params.get('subscription_id') ?? '';
+  if (config && /^I-[A-Z0-9]{6,40}$/.test(subscription)) {
+    const gift = await findDonation(runtime.db, subscription);
+    if (gift) {
+      try {
+        // PayPal is asked: the address bar alone never marks a gift as active.
+        const status = await payPalClient(config, fetcher).subscriptionStatus(subscription);
+        await setMonthlyStatus(runtime, subscription, status);
+        return redirect(donationPage(origin, gift, status === 'ACTIVE' ? 'monthly' : 'pending'));
+      } catch {
+        await recordProblem(runtime.db, 'payment_failed');
+        return redirect(donationPage(origin, gift, 'error'));
+      }
+    }
+  }
   const payment =
     config && /^[A-Z0-9]{8,40}$/i.test(token) ? await findByPayPalOrder(runtime.db, token) : null;
+  if (config && !payment && /^[A-Z0-9]{8,40}$/i.test(token)) {
+    const donation = await findDonation(runtime.db, token);
+    if (donation) {
+      try {
+        const status = await captureDonation(runtime, config, donation, fetcher);
+        const outcome = {
+          paid: 'thanks',
+          pending: 'pending',
+          declined: 'declined',
+          failed: 'declined',
+          refunded: 'error',
+          created: 'error',
+        }[status];
+        return redirect(donationPage(origin, donation, outcome));
+      } catch {
+        await recordProblem(runtime.db, 'payment_failed');
+        return redirect(donationPage(origin, donation, 'error'));
+      }
+    }
+  }
   if (!config || !payment) return redirect(`${origin}/account#orders`);
   const page = `${origin}/order-confirmation?id=${encodeURIComponent(payment.order_id)}`;
   try {
@@ -262,9 +344,16 @@ export async function handlePaymentWebhook(
     }
     const resource = event.resource ?? {};
     const type = event.event_type ?? '';
+    if (type.startsWith('BILLING.SUBSCRIPTION.') && resource.id && resource.status) {
+      await setMonthlyStatus(runtime, resource.id, resource.status);
+    }
     if (type === 'CHECKOUT.ORDER.APPROVED' && resource.id) {
       const payment = await findByPayPalOrder(runtime.db, resource.id);
       if (payment) await capturePayment(runtime, config, payment, fetcher);
+      else {
+        const donation = await findDonation(runtime.db, resource.id);
+        if (donation) await captureDonation(runtime, config, donation, fetcher);
+      }
     } else if (type === 'PAYMENT.CAPTURE.REFUNDED' || type === 'PAYMENT.CAPTURE.REVERSED') {
       // A refund names its capture in the "up" link; a reversal is the capture itself.
       const captureId =
@@ -282,18 +371,26 @@ export async function handlePaymentWebhook(
               `UPDATE order_payments SET status = 'refunded', updated_at = ${NOW} WHERE capture_id = ?`,
             )
             .bind(captureId),
+          runtime.db
+            .prepare(
+              `UPDATE donations SET status = 'refunded', updated_at = ${NOW} WHERE capture_id = ?`,
+            )
+            .bind(captureId),
         ]);
       }
     } else if (type.startsWith('PAYMENT.CAPTURE.') && resource.id) {
       const orderId = resource.supplementary_data?.related_ids?.order_id;
       const payment = orderId ? await findByPayPalOrder(runtime.db, orderId) : null;
-      if (payment && resource.status) {
-        await applyCapture(runtime, payment, {
+      const donation = !payment && orderId ? await findDonation(runtime.db, orderId) : null;
+      if (resource.status && (payment || donation)) {
+        const capture = {
           id: resource.id,
           status: resource.status,
           amountMinor: Math.round(Number(resource.amount?.value) * 100),
           currency: resource.amount?.currency_code ?? '',
-        });
+        };
+        if (payment) await applyCapture(runtime, payment, capture);
+        else if (donation) await applyDonationCapture(runtime, donation, capture);
       }
     }
     return json(200, { received: true });

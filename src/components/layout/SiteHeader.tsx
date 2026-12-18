@@ -6,6 +6,7 @@ import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 
 import { Icon, type IconName } from '@/components/proto/Icon';
 import { useToast } from '@/components/proto/SiteProviders';
+import { isBagHref } from '@/lib/content/subscription-visibility';
 import { cx } from '@/lib/cx';
 import { cartCount, useCartItems } from '@/lib/demo/store';
 import type { MenuItem, Site } from '@/types/content';
@@ -316,9 +317,11 @@ export function SiteHeader({ site, shop }: { site: Site; shop: ShopMenuData }) {
               <Icon name="bag" />
               <span className={cx('cart-count', count === 0 && 'is-empty')}>{count}</span>
             </Link>
-            <Link className="btn btn--solid btn--small header-cta" href={site.header.button.href}>
-              {site.header.button.label}
-            </Link>
+            {isBagHref(site.header.button.href) ? null : (
+              <Link className="btn btn--solid btn--small header-cta" href={site.header.button.href}>
+                {site.header.button.label}
+              </Link>
+            )}
           </div>
         </div>
         <div
@@ -450,9 +453,11 @@ export function SiteHeader({ site, shop }: { site: Site; shop: ShopMenuData }) {
               <Icon name="bag" />
               Cart ({count})
             </Link>
-            <Link className="btn btn--solid" href={site.header.button.href}>
-              {site.header.button.label}
-            </Link>
+            {isBagHref(site.header.button.href) ? null : (
+              <Link className="btn btn--solid" href={site.header.button.href}>
+                {site.header.button.label}
+              </Link>
+            )}
           </div>
         </div>
       </div>

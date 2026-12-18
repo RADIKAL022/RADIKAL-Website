@@ -258,9 +258,6 @@ export function LoginPage() {
           Orders are currently demo-only. No payment is taken, and delivery and taxes are not yet
           confirmed.
         </p>
-        <Link className="link-arrow" href="/the-bag">
-          About The Bag
-        </Link>
       </aside>
     </div>
   );

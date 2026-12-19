@@ -31,7 +31,7 @@ test('Terms page details stay accessible while collapsed and in Reading mode', a
   const live = preview.frameLocator('iframe.rk-frame');
   const details = live.locator('[aria-label="Page details"] details');
   const summary = details.locator('summary');
-  const searchTitle = page.getByLabel('Title in search results', { exact: true });
+  const searchTitle = page.getByLabel('Browser tab and search title', { exact: true });
 
   await expect(details).not.toHaveAttribute('open');
   await expect(searchTitle).toBeHidden();
@@ -42,7 +42,7 @@ test('Terms page details stay accessible while collapsed and in Reading mode', a
   await expect(details).toHaveAttribute('open', '');
   await expect(searchTitle).toBeHidden();
 
-  await live.getByRole('button', { name: 'Title in search results' }).click();
+  await live.getByRole('button', { name: 'Browser tab and search title' }).click();
   await expect(searchTitle).toBeVisible();
   await expect(searchTitle).toBeFocused();
   await searchTitle.fill('Terms of Use preview regression');

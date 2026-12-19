@@ -60,7 +60,7 @@ export function PageDetails({
           )}
           {row(
             'seo.title',
-            'Title in search results',
+            'Browser tab and search title',
             <span className="block text-[0.95rem] text-moss">
               {site.seo.titleTemplate.replace('%s', page.seo.title)}
             </span>,

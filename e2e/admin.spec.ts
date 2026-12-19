@@ -508,7 +508,7 @@ test('editor can create a new page, and the site accepts the file', async ({ pag
   for (let i = 0; i < 5 && (await expand.count()) > 0; i += 1) {
     await expand.first().click();
   }
-  await page.getByLabel('Title in search results').fill('E2E test page');
+  await page.getByLabel('Browser tab and search title').fill('E2E test page');
   await page.getByLabel('Description in search results').fill('Created by the e2e test.');
   await page.getByLabel('Heading', { exact: true }).fill('A page made in the CMS');
 

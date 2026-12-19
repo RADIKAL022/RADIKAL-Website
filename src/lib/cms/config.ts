@@ -211,9 +211,9 @@ function pageFields(): CmsField[] {
       widget: 'object',
       collapsed: true,
       fields: [
-        stringField('title', 'Title in search results', {
+        stringField('title', 'Browser tab and search title', {
           max: 70,
-          hint: '"| RADIKAL" is added automatically.',
+          hint: '"| RADIKAL" is added after it. Type just RADIKAL to show the name alone.',
         }),
         textField('description', 'Description in search results', {
           max: 200,

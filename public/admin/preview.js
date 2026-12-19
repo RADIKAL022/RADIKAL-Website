@@ -501,7 +501,7 @@
   /** The page-level labels (not inside any section) the preview's page details card can open. */
   const PAGE_LABELS = {
     title: 'Page name',
-    'seo.title': 'Title in search results',
+    'seo.title': 'Browser tab and search title',
     'seo.description': 'Description in search results',
     'seo.image': 'Picture when shared on social media',
     'seo.noindex': 'Hide this page from search engines',

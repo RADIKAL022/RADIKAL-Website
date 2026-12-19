@@ -29,7 +29,8 @@ for (const route of ROUTES) {
     expect(await page.locator('html').getAttribute('lang')).toBe('en');
 
     // Unique, non-empty metadata.
-    await expect(page).toHaveTitle(/\S.* \| RADIKAL$/);
+    // The home page is titled with the site name alone.
+    await expect(page).toHaveTitle(route === '/' ? 'RADIKAL' : /\S.* \| RADIKAL$/);
     const description = await page.locator('meta[name="description"]').getAttribute('content');
     expect(description?.length ?? 0).toBeGreaterThan(10);
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);

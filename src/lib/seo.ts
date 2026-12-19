@@ -16,7 +16,9 @@ export function buildPageMetadata({ site, page, pathname, origin }: PageMetadata
   const canonical = absoluteUrl(pathname, origin);
   const image = page.seo.image ?? site.seo.shareImage;
   const imageUrl = absoluteUrl(image.src, origin);
-  const title = site.seo.titleTemplate.replace('%s', page.seo.title);
+  // A page titled with the site name alone is not given the name a second time.
+  const title =
+    page.seo.title === site.name ? site.name : site.seo.titleTemplate.replace('%s', page.seo.title);
 
   return {
     title: { absolute: title },
